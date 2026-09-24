@@ -1,0 +1,137 @@
+"""Data validator. Hard failures raise; soft issues are reported.
+
+Hard: unsorted/duplicate timestamps, NaNs, OHLC inconsistency, non-positive raw prices,
+      too many bad prints, unadjusted roll jumps, coverage below threshold.
+Soft: large intra-session gaps (listed), zero-volume bars.
+Survivorship bias: N/A for continuous futures, crypto majors and SPY/QQQ (index ETFs don't delist);
+it becomes a hard requirement if a stock universe is ever added.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from .sessions import ET
+
+
+class DataValidationError(Exception):
+    pass
+
+
+@dataclass
+class Report:
+    symbol: str
+    bars: int
+    start: str
+    end: str
+    hard: list[str] = field(default_factory=list)
+    soft: list[str] = field(default_factory=list)
+    stats: dict = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return not self.hard
+
+    def __str__(self) -> str:
+        lines = [f"[{'PASS' if self.ok else 'FAIL'}] {self.symbol}: {self.bars:,} bars {self.start} -> {self.end}"]
+        lines += [f"  {k}: {v}" for k, v in self.stats.items()]
+        lines += [f"  HARD: {h}" for h in self.hard] + [f"  soft: {s}" for s in self.soft]
+        return "\n".join(lines)
+
+
+def _futures_open(ts: pd.DatetimeIndex) -> np.ndarray:
+    """True where CME equity futures are normally open (ignores exchange holidays)."""
+    et = ts.tz_convert(ET)
+    h, wd = et.hour, et.weekday
+    maint = h == 17
+    weekend = (wd == 5) | ((wd == 4) & (h >= 17)) | ((wd == 6) & (h < 18))
+    return ~(maint | weekend)
+
+
+def validate(df: pd.DataFrame, symbol: str, kind: str = "futures", bar_minutes: int = 1,
+             spike_sigma: float = 20.0, max_bad_prints: int = 5, min_coverage: float = 0.80) -> Report:
+    r = Report(symbol, len(df), str(df.index.min()), str(df.index.max()))
+    if df.empty:
+        r.hard.append("empty frame")
+        return r
+    idx = df.index
+    if idx.tz is None:
+        r.hard.append("index is not timezone-aware (must be UTC)")
+    if not idx.is_monotonic_increasing:
+        r.hard.append("timestamps not sorted")
+    if idx.has_duplicates:
+        r.hard.append(f"{idx.duplicated().sum()} duplicate timestamps")
+    ohlc = df[["open", "high", "low", "close"]]
+    if ohlc.isna().any().any():
+        r.hard.append(f"{int(ohlc.isna().any(axis=1).sum())} bars with NaN prices")
+    bad = (df["high"] < ohlc[["open", "close"]].max(axis=1) - 1e-9) | (df["low"] > ohlc[["open", "close"]].min(axis=1) + 1e-9)
+    if bad.any():
+        r.hard.append(f"{int(bad.sum())} bars where high/low don't contain open/close, first {bad.idxmax()}")
+    raw_low = df["low"] - df["adj"] if "adj" in df else df["low"]
+    if (raw_low <= 0).any():
+        r.hard.append(f"{int((raw_low <= 0).sum())} non-positive raw prices")
+
+    # Bad prints: huge move that immediately reverses (a spike, not a real repricing).
+    ret = np.log(df["close"].where(df["close"] > 0)).diff()
+    mad = (ret - ret.median()).abs().rolling(500, min_periods=50).median() * 1.4826
+    z = (ret / mad.replace(0, np.nan)).abs()
+    spikes = (z > spike_sigma) & (z.shift(-1) > spike_sigma) & (np.sign(ret) != np.sign(ret.shift(-1)))
+    roll = df["roll"].fillna(False).astype(bool) if "roll" in df else None
+    if roll is not None:
+        spikes &= ~roll
+    r.stats["bad_prints"] = int(spikes.sum())
+    if spikes.sum() > max_bad_prints:
+        r.hard.append(f"{int(spikes.sum())} spike bad prints (first {spikes.idxmax()})")
+    elif spikes.any():
+        r.soft.append(f"{int(spikes.sum())} spike bad prints at {list(spikes[spikes].index[:5])}")
+
+    # Roll integrity: after back-adjustment, returns across roll bars must look like ordinary returns.
+    if roll is not None and roll.any():
+        rz = z[roll]
+        r.stats["rolls"] = int(roll.sum())
+        r.stats["max_roll_z"] = round(float(rz.max()), 1) if rz.notna().any() else None
+        jumps = rz[rz > 10]
+        if len(jumps):
+            r.hard.append(f"{len(jumps)} roll jumps look unadjusted (z>10) at {list(jumps.index[:5])}")
+    elif kind == "futures":
+        r.soft.append("no roll column: cannot verify back-adjustment (vendor continuous series?)")
+
+    # Coverage and gaps.
+    step = pd.Timedelta(minutes=bar_minutes)
+    if kind == "futures":
+        full = pd.date_range(idx.min().floor(step), idx.max(), freq=step, tz=idx.tz)
+        expected = full[_futures_open(full)]
+    elif kind == "crypto":
+        expected = pd.date_range(idx.min(), idx.max(), freq=step, tz=idx.tz)
+    else:  # equities RTH only
+        full = pd.date_range(idx.min().floor(step), idx.max(), freq=step, tz=idx.tz)
+        et = full.tz_convert(ET)
+        hm = et.hour + et.minute / 60
+        expected = full[(et.weekday < 5) & (hm >= 9.5) & (hm < 16)]
+    cov = len(idx.intersection(expected)) / max(len(expected), 1)
+    r.stats["coverage"] = f"{cov:.1%} of expected {bar_minutes}m bars"
+    if cov < min_coverage:
+        r.hard.append(f"coverage {cov:.1%} < {min_coverage:.0%}")
+    gaps = pd.Series(idx[1:] - idx[:-1], index=idx[1:])
+    big = gaps[gaps > pd.Timedelta(minutes=30)]
+    if kind == "futures" and len(big):
+        # Keep gaps whose start is inside normal trading hours (weekend/maintenance are expected).
+        starts = big.index - big.values + step
+        big = big[_futures_open(pd.DatetimeIndex(starts))]
+    r.stats["gaps_over_30m"] = int(len(big))
+    if len(big):
+        top = big.sort_values(ascending=False).head(5)
+        r.soft.append("largest gaps (incl. holidays): " + ", ".join(f"{t} ({g})" for t, g in top.items()))
+    zero = int((df["volume"] == 0).sum()) if "volume" in df else 0
+    if zero:
+        r.soft.append(f"{zero} zero-volume bars")
+    return r
+
+
+def validate_or_raise(df: pd.DataFrame, symbol: str, **kw) -> Report:
+    r = validate(df, symbol, **kw)
+    if not r.ok:
+        raise DataValidationError(str(r))
+    return r

@@ -1,0 +1,15 @@
+store_root: data/parquet
+base_timeframe: 1m            # everything is downloaded at 1m and resampled locally
+timeframes: [1m, 5m, 15m, 1h, 1d]
+futures:
+  symbols: [MNQ, NQ, MES, ES]
+  source: databento           # databento | yahoo (yahoo = ~60 days of intraday only)
+  dataset: GLBX.MDP3
+  roll: volume                # roll to the next contract when its daily volume is higher
+  adjust: difference          # back-adjust by price difference at the roll (keeps point P&L exact)
+crypto:
+  symbols: [BTC/USDT, ETH/USDT, SOL/USDT]
+equities:
+  symbols: [SPY, QQQ]
+regime:
+  yahoo: {VIX: ^VIX, DXY: DX-Y.NYB}

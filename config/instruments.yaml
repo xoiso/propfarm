@@ -1,0 +1,17 @@
+# Cost model per instrument. Costs are applied PER SIDE (entry and exit each).
+# slippage_ticks: assumed adverse fill per side, in ticks.
+# commission: round-turn is 2x this. Futures values ~ typical prop-firm (Tradovate/Rithmic) all-in
+# rates incl. exchange + NFA fees; override with your firm's actual schedule.
+futures:
+  MNQ: {tick_size: 0.25, tick_value: 0.50,  commission: 0.85, slippage_ticks: 0.5, databento: MNQ.FUT, yahoo: MNQ=F}
+  NQ:  {tick_size: 0.25, tick_value: 5.00,  commission: 2.25, slippage_ticks: 0.5, databento: NQ.FUT,  yahoo: NQ=F}
+  MES: {tick_size: 0.25, tick_value: 1.25,  commission: 0.85, slippage_ticks: 0.5, databento: MES.FUT, yahoo: MES=F}
+  ES:  {tick_size: 0.25, tick_value: 12.50, commission: 2.25, slippage_ticks: 0.5, databento: ES.FUT,  yahoo: ES=F}
+crypto:
+  # fee_bps per side (taker), slippage_bps per side, funding applied separately from funding-rate data
+  BTC/USDT: {fee_bps: 5.0, slippage_bps: 1.0, exchange: binance}
+  ETH/USDT: {fee_bps: 5.0, slippage_bps: 1.5, exchange: binance}
+  SOL/USDT: {fee_bps: 5.0, slippage_bps: 3.0, exchange: binance}
+equities:
+  SPY: {commission_per_share: 0.0, slippage_bps: 1.0}
+  QQQ: {commission_per_share: 0.0, slippage_bps: 1.0}
