@@ -8,10 +8,15 @@
   python main.py data validate --symbol MNQ --timeframe 5m
   python main.py gate phase1 --symbol MNQ
   python main.py setup key          # save Databento key, hidden input
+  python main.py lab audit          # lookahead audit of every strategy family
+  python main.py lab run all        # walk-forward verdicts (pre-vault data only)
+  python main.py lab ledger         # total trials ever run
+  python main.py vault status
 """
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import sys
@@ -169,6 +174,55 @@ def phase1_gate(symbol: str, timeframe: str = "5m") -> pd.DataFrame:
     return t
 
 
+def cmd_lab_run(a) -> None:
+    """Evaluate preregistered families on PRE-VAULT data only -> PASS / FAIL / INCONCLUSIVE."""
+    from propfarm.lab import pipeline
+    from propfarm.lab.data import load_research
+    from propfarm.lab.registry import FAMILIES
+    m1, d1 = load_research(a.symbol)
+    names = list(FAMILIES) if a.family == "all" else [a.family]
+    for n in names:
+        print(f"== {n}")
+        ev = pipeline.evaluate(FAMILIES[n], m1, d1, symbol=a.symbol)
+        print(f"   VERDICT: {ev['verdict']}  " + "; ".join((ev.get("fail_reasons") or ev.get("pass_gaps") or ev.get("reasons") or [])[:3]))
+
+
+def cmd_lab_audit(a) -> None:
+    """Lookahead audit of every family (+ engine) on synthetic data. Exit code 1 on any failure."""
+    import random
+    from propfarm.engine.fast import Market
+    from propfarm.lab.audit import audit, audit_engine, cutoffs
+    from propfarm.lab.execution import ExecutionModel
+    from propfarm.lab.registry import FAMILIES, Context
+    from tests.synth import make
+    m1, d1 = make(days=120, seed=a.seed)
+    ctx = Context(m1, d1)
+    random.seed(a.seed)
+    cases = [(f, p) for f in FAMILIES.values() for p in random.sample(f.variants(), min(a.per_family, len(f.variants())))]
+    cuts = cutoffs(ctx, n_random=a.cutoffs, seed=a.seed)
+    fails = audit(cases, ctx, cuts)
+    em, mkt = ExecutionModel.load("MNQ"), Market(m1)
+    for fam, p in cases[:: max(1, len(cases) // 5)]:
+        fails += audit_engine(mkt, m1, fam.signals(ctx, p), em, cuts)
+    print(f"{len(fails)} lookahead failures across {len(cases)} strategy cases x {len(cuts)} cutoffs (+ engine)")
+    for f in fails[:20]:
+        print("  ", f)
+    sys.exit(1 if fails else 0)
+
+
+def cmd_lab_ledger(a) -> None:
+    from propfarm.lab import ledger
+    print(json.dumps(ledger.totals(), indent=2))
+
+
+def cmd_vault_status(a) -> None:
+    from propfarm.engine import vault
+    c = vault.config()
+    print(f"Vault: trading days on/after {c['start']} are locked. Contaminated families: {c.get('contaminated', [])}")
+    for e in vault.log():
+        print("  ", e)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -205,6 +259,19 @@ def main() -> None:
     d.add_parser("list").set_defaults(fn=lambda a: print("\n".join(f"{s} {t}" for s, t in store.available()) or "empty"))
     su = sub.add_parser("setup").add_subparsers(dest="what", required=True)
     su.add_parser("key", help="save Databento API key with hidden input").set_defaults(fn=cmd_setup_key)
+    lab = sub.add_parser("lab", help="honest research: walk-forward, nulls, robustness, verdicts").add_subparsers(dest="lab", required=True)
+    lr = lab.add_parser("run")
+    lr.add_argument("family", help="family name or 'all' (see propfarm/lab/registry.py)")
+    lr.add_argument("--symbol", default="MNQ")
+    lr.set_defaults(fn=cmd_lab_run)
+    la = lab.add_parser("audit")
+    la.add_argument("--seed", type=int, default=0)
+    la.add_argument("--cutoffs", type=int, default=8)
+    la.add_argument("--per-family", type=int, default=3)
+    la.set_defaults(fn=cmd_lab_audit)
+    lab.add_parser("ledger").set_defaults(fn=cmd_lab_ledger)
+    vs = sub.add_parser("vault").add_subparsers(dest="v", required=True)
+    vs.add_parser("status").set_defaults(fn=cmd_vault_status)
     g = sub.add_parser("gate").add_subparsers(dest="phase", required=True)
     g1 = g.add_parser("phase1")
     g1.add_argument("--symbol", default="MNQ")

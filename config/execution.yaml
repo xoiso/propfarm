@@ -1,0 +1,21 @@
+# Execution assumptions (all configurable; every run records this file's hash).
+# Reference fills come from the engine (bar opens, trigger levels, targets). Costs below are applied on top.
+MNQ:
+  commission_per_side: 0.85     # USD per contract per side. VERIFY against Lucid's actual schedule.
+  spread_ticks:                 # full bid-ask width; a market/stop order pays HALF of it
+    rth: 1.0                    # 09:30-16:00 ET
+    eth: 2.0                    # overnight: thinner book
+  extra_slippage_ticks:         # beyond the half-spread
+    market: 0.0                 # market entries / time exits / flat exits
+    stop: 1.0                   # stop entries and stop-loss exits trigger into momentum
+    limit: 0.0                  # limits fill at their price (only if price trades THROUGH, see engine)
+  latency_bars: 0               # extra 1m bars between decision and order arrival
+  limit_fill_prob: 1.0          # probability a traded-through limit actually fills (queue risk)
+  # Not modelled: partial fills. At <= 40 MNQ in liquid hours the top of book absorbs orders; revisit for size.
+NQ:
+  commission_per_side: 2.25
+  spread_ticks: {rth: 1.0, eth: 1.5}
+  extra_slippage_ticks: {market: 0.0, stop: 1.0, limit: 0.0}
+  latency_bars: 0
+  limit_fill_prob: 1.0
+stress_multiplier: 1.5          # cost stress test: commissions + spread + slippage all x this

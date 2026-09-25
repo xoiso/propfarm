@@ -1,0 +1,13 @@
+# Walk-forward design (frozen into each family's preregistration).
+walk_forward:
+  train_days: 504        # ~2 years to select on
+  val_days: 126          # ~6 months to confirm the selection
+  test_days: 126         # ~6 months untouched test per fold; folds roll forward by test_days
+selection:
+  score: t_stat          # pick the variant with the highest TRAIN t-stat...
+  min_train_trades: 40   # ...among variants with enough trades
+  min_val_trades: 10
+  val_rule: expectancy_gt_0   # if the pick loses in validation, stand aside for that fold's test
+nulls:
+  reps: 200
+  seed: 12345

@@ -1,0 +1,103 @@
+"""Prop-firm evaluation simulator (LucidFlex-style rules; see config/firms.yaml).
+
+Works on a per-day table (P&L and worst intraday point) so the same logic serves:
+  - rolling starts over real history (start the eval on every day in the sample), and
+  - Monte Carlo (bootstrap whole days, which keeps each day's intraday path intact).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from ..data.sessions import trading_day
+
+CFG = Path(__file__).resolve().parents[2] / "config" / "firms.yaml"
+
+
+def load_rules(name: str = "lucid_50k_flex") -> dict:
+    return yaml.safe_load(CFG.read_text())[name]
+
+
+def day_table(trades: pd.DataFrame, days: pd.Index) -> pd.DataFrame:
+    """Per trading day: pnl (net) and low (worst point vs. that morning's balance, incl. open-trade drawdown)."""
+    rows = {d: (0.0, 0.0) for d in days}
+    if not trades.empty:
+        t = trades.sort_values("entry_time")
+        tdays = trading_day(pd.DatetimeIndex(t["exit_time"]))
+        for d, g in t.groupby(tdays, sort=False):
+            cum, low = 0.0, 0.0
+            for pnl, mae in zip(g["net_pnl"], g["mae_usd"]):
+                low = min(low, cum - mae)
+                cum += pnl
+                low = min(low, cum)
+            rows[d] = (cum, low)
+    out = pd.DataFrame.from_dict(rows, orient="index", columns=["pnl", "low"]).sort_index()
+    return out.loc[out.index.isin(days)]
+
+
+@dataclass
+class EvalResult:
+    status: str        # PASSED | FAILED | INCOMPLETE
+    days: int          # trading days used
+    reason: str
+    profit: float
+
+
+def run_eval(pnl: np.ndarray, low: np.ndarray, rules: dict) -> EvalResult:
+    start = rules["start_balance"]
+    bal, floor, locked = start, start - rules["max_loss"], False
+    best_day = 0.0
+    dll = rules.get("daily_loss_limit")
+    for i, (p, lo) in enumerate(zip(pnl, low)):
+        if bal + lo <= floor:
+            return EvalResult("FAILED", i + 1, "max loss hit intraday", bal + lo - start)
+        if dll is not None and lo <= -dll:
+            p = max(p, -dll)  # DLL flattens the day; account survives
+        bal += p
+        best_day = max(best_day, p)
+        if bal <= floor:
+            return EvalResult("FAILED", i + 1, "max loss hit at close", bal - start)
+        if not locked:
+            if bal >= rules["lock_trigger"]:
+                floor, locked = rules["lock_level"], True
+            else:
+                floor = max(floor, bal - rules["max_loss"])
+        profit = bal - start
+        if profit >= rules["profit_target"] and best_day <= rules["consistency"] * profit:
+            return EvalResult("PASSED", i + 1, "target + consistency met", profit)
+    return EvalResult("INCOMPLETE", len(pnl), "ran out of data", bal - start)
+
+
+def rolling(days_df: pd.DataFrame, rules: dict, step: int = 1) -> pd.DataFrame:
+    """Start a fresh eval on every `step`-th day of real history."""
+    p, lo = days_df["pnl"].to_numpy(), days_df["low"].to_numpy()
+    res = [run_eval(p[i:], lo[i:], rules) for i in range(0, len(p), step)]
+    return pd.DataFrame([r.__dict__ for r in res], index=days_df.index[::step])
+
+
+def monte_carlo(days_df: pd.DataFrame, rules: dict, n: int = 5000, horizon: int = 120, seed: int = 0) -> pd.DataFrame:
+    """Bootstrap whole trading days (with replacement) into `n` hypothetical evals of up to `horizon` days."""
+    rng = np.random.default_rng(seed)
+    p, lo = days_df["pnl"].to_numpy(), days_df["low"].to_numpy()
+    res = []
+    for _ in range(n):
+        k = rng.integers(0, len(p), horizon)
+        res.append(run_eval(p[k], lo[k], rules).__dict__)
+    return pd.DataFrame(res)
+
+
+def summarize(results: pd.DataFrame) -> dict:
+    done = results[results.status != "INCOMPLETE"]
+    passed = results[results.status == "PASSED"]
+    return {
+        "evals": len(results),
+        "pass_rate": len(passed) / len(results) if len(results) else np.nan,
+        "fail_rate": (results.status == "FAILED").mean() if len(results) else np.nan,
+        "incomplete_rate": (results.status == "INCOMPLETE").mean() if len(results) else np.nan,
+        "pass_rate_of_finished": len(passed) / len(done) if len(done) else np.nan,
+        "median_days_to_pass": float(passed.days.median()) if len(passed) else np.nan,
+    }

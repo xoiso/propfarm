@@ -173,7 +173,11 @@ def test_gate_counts_full_year_inclusive(tmp_path, monkeypatch, capsys):
 
 
 def test_key_lookup_prefers_env(monkeypatch):
+    # stub the registry so the operator's real key is never read (or printed on failure)
+    monkeypatch.setattr(sources, "_windows_user_env", lambda name: "db-registry")
     monkeypatch.setenv("DATABENTO_API_KEY", "db-test")
     assert sources.databento_key() == "db-test"
     monkeypatch.delenv("DATABENTO_API_KEY")
-    assert sources.databento_key() is None  # non-Windows: no registry fallback
+    assert sources.databento_key() == "db-registry"
+    monkeypatch.setattr(sources, "_windows_user_env", lambda name: None)
+    assert sources.databento_key() is None

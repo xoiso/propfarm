@@ -1,0 +1,24 @@
+# Prop firm evaluation rules. Sources: Lucid help center + LucidFlex guides (checked 2026-09-24).
+# Re-verify before buying: firms change rules.
+lucid_50k_flex:
+  start_balance: 50000
+  profit_target: 3000
+  max_loss: 2000              # trails END-OF-DAY balance; breach is checked intraday
+  lock_trigger: 52100         # once an EOD balance reaches this...
+  lock_level: 50100           # ...the loss floor locks here and stops trailing
+  consistency: 0.50           # largest winning day must be <= 50% of total profit to pass
+  daily_loss_limit: null      # optional add-on at checkout (DLL ON/OFF)
+  max_contracts: {minis: 4, micros: 40}
+
+# Funded stage (LucidFlex 50K). Sources as above; re-verify before relying on it.
+lucid_50k_flex_funded:
+  start_balance: 50000
+  max_loss: 2000
+  lock_trigger: 52100
+  lock_level: 50100
+  payout_min_days: 5          # days with >= payout_min_day_profit since the last payout
+  payout_min_day_profit: 150
+  payout_frac: 0.5            # max 50% of profit per payout...
+  payout_max: 2000            # ...capped at $2,000 per cycle
+  payout_min_request: 500
+  profit_split: 0.9           # trader keeps 90%

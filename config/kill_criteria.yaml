@@ -1,0 +1,24 @@
+# PREDEFINED verdict rules. Frozen into each family's preregistration before its first run; editing this file
+# afterwards makes every registered family refuse to run until re-registered as a NEW version (new trials).
+version: 1
+evidence_floor:
+  min_oos_trades: 100            # stitched walk-forward test trades; fewer -> INCONCLUSIVE (not enough evidence)
+  min_folds: 3
+fail_if_any:                     # any one -> FAIL
+  oos_expectancy_net_le: 0.0     # net $/trade on stitched walk-forward test <= 0
+  oos_t_stat_lt: 1.0
+  cost_stress_expectancy_le: 0.0 # still losing money when all costs x stress_multiplier
+  null_pctile_lt: 0.90           # worse than 90% of any null family (day-shuffle / random-direction / time-shift)
+  robustness_frac_lt: 0.5        # < half of one-step parameter perturbations profitable in test
+  folds_positive_frac_lt: 0.5    # fewer than half of traded folds profitable
+  catastrophic_regime:           # any regime cell with enough trades and a significantly negative result
+    min_trades: 30
+    t_stat_le: -2.0
+pass_requires_all:               # all -> PASS (else INCONCLUSIVE)
+  oos_t_stat_ge: 2.0
+  oos_profit_factor_ge: 1.2
+  dsr_ge: 0.95                   # deflated Sharpe vs the number of family-level evaluations ever run
+  null_pctile_ge: 0.95
+  robustness_frac_ge: 0.7
+  folds_positive_frac_ge: 0.6
+  cost_stress_expectancy_gt: 0.0

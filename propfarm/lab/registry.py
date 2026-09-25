@@ -1,0 +1,134 @@
+"""Strategy family registry + the data context families read from.
+
+A Family is fully specified BEFORE any test: hypothesis, parameter grid, component ablations. Its spec hash is
+frozen at preregistration; changing anything means a new version (and new trials in the ledger).
+"""
+from __future__ import annotations
+
+import hashlib
+import inspect
+import itertools
+import json
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import Callable
+
+import numpy as np
+import pandas as pd
+
+from ..data.resample import resample
+from ..data.sessions import trading_day
+from ..strategies import iv_walls as iv
+from ..strategies import session as S
+from ..strategies import sweep_reclaim as sr
+from ..strategies.common import Days
+
+
+class Context:
+    """Market data available to a strategy. `truncate(T)` gives exactly what was knowable at time T."""
+
+    def __init__(self, m1: pd.DataFrame, d1: pd.DataFrame):
+        self.m1, self.d1 = m1, d1
+
+    @cached_property
+    def m15(self):
+        return resample(self.m1[["open", "high", "low", "close", "volume"]], "15m")
+
+    @cached_property
+    def h1(self):
+        return resample(self.m1[["open", "high", "low", "close", "volume"]], "1h")
+
+    @cached_property
+    def days(self):
+        return Days(self.m1, self.d1)
+
+    @cached_property
+    def first_bar(self) -> pd.Series:
+        """First 1m bar time of each trading day."""
+        return pd.Series(self.m1.index, index=trading_day(self.m1.index)).groupby(level=0).first()
+
+    def poison(self, T: pd.Timestamp, seed: int = 0) -> "Context":
+        """Same data, but every bar that had NOT closed by T (and every daily row of the unfinished and later
+        trading days) is replaced with random prices. Signals decided at or before T must not change."""
+        rng = np.random.default_rng(seed)
+        m1 = self.m1.copy()
+        fut = m1.index >= T
+        if fut.any():
+            k = fut.sum()
+            base = m1["close"].to_numpy()[~fut][-1] if (~fut).any() else m1["close"].iloc[0]
+            c = base * np.exp(np.cumsum(rng.normal(0, 0.004, k)))
+            o = np.r_[base, c[:-1]]
+            w = np.abs(rng.normal(0, 0.003, k)) * base
+            m1.loc[fut, "open"], m1.loc[fut, "close"] = o, c
+            m1.loc[fut, "high"] = np.maximum(o, c) + w
+            m1.loc[fut, "low"] = np.minimum(o, c) - w
+        td = pd.Timestamp(trading_day(pd.DatetimeIndex([T]))[0])
+        d1 = self.d1.copy()
+        d_idx = d1.index.tz_localize(None) if d1.index.tz is not None else d1.index
+        futd = d_idx >= td
+        if futd.any():
+            f = np.exp(rng.normal(0, 0.03, futd.sum()))
+            for col in ("open", "high", "low", "close"):
+                d1.loc[futd, col] = d1.loc[futd, col].to_numpy() * f
+        return Context(m1, d1)
+
+    def truncate(self, T: pd.Timestamp) -> "Context":
+        """Bars that had CLOSED by T (1m bar at t closes at t+1m), and daily bars of COMPLETED trading days."""
+        m1 = self.m1[self.m1.index + pd.Timedelta(minutes=1) <= T]
+        td = pd.Timestamp(trading_day(pd.DatetimeIndex([T]))[0])
+        d_idx = self.d1.index.tz_localize(None) if self.d1.index.tz is not None else self.d1.index
+        return Context(m1, self.d1[d_idx < td])
+
+
+@dataclass
+class Family:
+    name: str
+    version: int
+    hypothesis: str
+    grid: dict
+    fn: Callable[[Context, dict], pd.DataFrame]
+    ablations: dict = field(default_factory=dict)   # component -> param overrides that REMOVE it
+
+    def variants(self) -> list[dict]:
+        return [dict(zip(self.grid, v)) for v in itertools.product(*self.grid.values())]
+
+    def signals(self, ctx: Context, params: dict) -> pd.DataFrame:
+        return self.fn(ctx, params)
+
+    @property
+    def key(self) -> str:
+        return f"{self.name}@v{self.version}"
+
+    def spec_hash(self) -> str:
+        spec = {"name": self.name, "version": self.version, "hypothesis": self.hypothesis, "grid": self.grid,
+                "ablations": self.ablations, "code": inspect.getsource(self.fn)}
+        return hashlib.sha256(json.dumps(spec, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+    def neighbours(self, params: dict) -> list[dict]:
+        """One-step perturbations: each parameter moved to the adjacent grid value (both sides)."""
+        out = []
+        for k, vals in self.grid.items():
+            i = vals.index(params[k])
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(vals):
+                    out.append({**params, k: vals[j]})
+        return out
+
+
+def _doc(obj) -> str:
+    return " ".join((inspect.getdoc(obj) or "").split())
+
+
+FAMILIES: dict[str, Family] = {f.name: f for f in [
+    Family("orb", 1, _doc(S.ORB), S.ORB.GRID, lambda c, p: S.ORB.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}, "trailing_stop": {"trail": "none"}, "profit_target": {"target": "none"}}),
+    Family("intraday_momentum", 1, _doc(S.IntradayMomentum), S.IntradayMomentum.GRID,
+           lambda c, p: S.IntradayMomentum.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}, "threshold": {"thr": 0.0}, "late_confirm": {"confirm": "none"}}),
+    Family("open_fade", 1, _doc(S.OpenFade), S.OpenFade.GRID, lambda c, p: S.OpenFade.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}, "gap_filter": {"g": 0.0}, "open_delay": {"delay": 0}}),
+    Family("iv_walls", 1, _doc(iv), iv.DEFAULT_GRID, lambda c, p: iv.signals(c.d1, c.m1.index, first_bar=c.first_bar, **p),
+           {"rth_only": {"session": "all"}}),
+    Family("sweep_reclaim", 1, _doc(sr), sr.DEFAULT_GRID, lambda c, p: sr.signals(c.m15, c.h1, **p),
+           {"htf_bias": {"use_bias": False}, "ny_session": {"session": "all"}, "reclaim_buffer": {"reclaim_atr": 0.0}}),
+]}

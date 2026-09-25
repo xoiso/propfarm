@@ -1,0 +1,5 @@
+# The vault: the most recent data, never used for searching. Only final candidates get ONE look.
+start: "2025-09-01"          # trading days on/after this date are vault
+# Families whose design or selection already saw vault data (their vault result is not clean evidence):
+contaminated: [sweep_reclaim, iv_walls]
+min_research_days: 500       # refuse to run the factory with less history than this outside the vault

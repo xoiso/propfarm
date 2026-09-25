@@ -5,3 +5,5 @@ __pycache__/
 .env
 *.key
 graphify-out/
+results/*.csv
+results/runs/*/oos_trades.csv

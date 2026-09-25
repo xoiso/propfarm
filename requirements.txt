@@ -6,3 +6,5 @@ databento>=0.40
 yfinance>=0.2.40
 ccxt>=4.0
 pytest>=8
+scipy>=1.11
+numba>=0.60
