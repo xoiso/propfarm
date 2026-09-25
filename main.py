@@ -4,6 +4,7 @@
   python main.py data fetch --asset futures --symbols MNQ --source yahoo      # quick look, ~60d intraday
   python main.py data import-csv --file nq.csv --symbol NQ --kind futures --tz America/New_York
   python main.py data list
+  python main.py data rebuild --symbol MNQ   # re-derive from all raw downloads, no cost
   python main.py data credit [--set 118.40]
   python main.py data validate --symbol MNQ --timeframe 5m
   python main.py gate phase1 --symbol MNQ
@@ -251,6 +252,9 @@ def main() -> None:
     i.add_argument("--timeframe", default="1m", choices=["1m", "5m", "15m", "1h"])
     i.add_argument("--tz", default="UTC", help="timezone of naive timestamps in the file")
     i.set_defaults(fn=cmd_import)
+    rb = d.add_parser("rebuild", help="rebuild continuous series + timeframes from all raw downloads (free)")
+    rb.add_argument("--symbol", required=True)
+    rb.set_defaults(fn=lambda a: print("\n".join(pipeline.rebuild(a.symbol))))
     v = d.add_parser("validate")
     v.add_argument("--symbol", required=True)
     v.add_argument("--timeframe", default="1m")

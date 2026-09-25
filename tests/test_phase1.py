@@ -181,3 +181,35 @@ def test_key_lookup_prefers_env(monkeypatch):
     assert sources.databento_key() == "db-registry"
     monkeypatch.setattr(sources, "_windows_user_env", lambda name: None)
     assert sources.databento_key() is None
+
+
+def test_new_download_merges_with_existing_history(tmp_path, monkeypatch):
+    """A second paid download must extend history, never replace it; rolls are rebuilt across the join."""
+    monkeypatch.setattr(store, "ROOT", tmp_path / "parquet")
+    raw_root = tmp_path / "raw"
+    full = synth_contracts("2025-06-01", "2025-11-01", roll="2025-09-12", seed=4)
+    later = full[full.index >= "2025-09-01"]           # "first" download (like our 2025-09.. file)
+    earlier = full[full.index < "2025-09-01"]          # "second" download of older history
+    (raw_root).mkdir()
+    later.to_parquet(raw_root / "MNQ_contracts_1m.parquet")
+    monkeypatch.setattr(sources, "databento_futures", lambda *a, **k: earlier)
+    pipeline.futures_databento("MNQ", "2025-06-01", "2025-09-01", approve=lambda c: True, root=raw_root)
+    assert (raw_root / "MNQ" / "2025-06-01_2025-09-01.parquet").exists()      # paid chunk kept
+    got = store.read("MNQ", "1m")
+    want = build_continuous(full, "MNQ")
+    assert got.index.min() == want.index.min() and got.index.max() == want.index.max()
+    assert np.allclose(got["close"].to_numpy(), want["close"].to_numpy())
+
+
+def test_failed_validation_keeps_paid_chunk_and_old_store(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "ROOT", tmp_path / "parquet")
+    raw_root = tmp_path / "raw"
+    good = synth_contracts("2025-06-01", "2025-08-01", roll="2025-07-01", seed=5)
+    pipeline.ingest(build_continuous(good, "MNQ"), "MNQ", "futures")
+    before = store.read("MNQ", "1m")
+    bad = good.iloc[::3]                                       # far too many missing bars -> validator fails
+    monkeypatch.setattr(sources, "databento_futures", lambda *a, **k: bad)
+    with pytest.raises(DataValidationError):
+        pipeline.futures_databento("MNQ", "2025-06-01", "2025-08-01", approve=lambda c: True, root=raw_root)
+    assert (raw_root / "MNQ" / "2025-06-01_2025-08-01.parquet").exists()
+    pd.testing.assert_frame_equal(store.read("MNQ", "1m"), before)

@@ -32,14 +32,38 @@ def ingest(df: pd.DataFrame, symbol: str, kind: str, timeframes=TFS, base: str =
     return reports
 
 
-def futures_databento(symbol: str, start: str, end: str, max_cost: float = 25.0, approve=None) -> list[str]:
-    parent = INSTR["futures"][symbol]["databento"]
-    raw = sources.databento_futures(parent, start, end, CFG["futures"]["dataset"], max_cost, approve)
-    (ROOT / "data" / "raw").mkdir(parents=True, exist_ok=True)
-    raw.to_parquet(ROOT / "data" / "raw" / f"{symbol}_contracts_1m.parquet")
+RAW = ROOT / "data" / "raw"
+
+
+def raw_chunks(symbol: str, root: Path | None = None) -> list[Path]:
+    """Every raw contract download for a symbol (each paid download is kept forever as its own chunk)."""
+    r = root or RAW
+    legacy = r / f"{symbol}_contracts_1m.parquet"            # first download (2025-09 -> 2026-09)
+    return ([legacy] if legacy.exists() else []) + sorted((r / symbol).glob("*.parquet"))
+
+
+def rebuild(symbol: str, root: Path | None = None) -> list[str]:
+    """Rebuild the continuous series and all timeframes from ALL raw chunks. No API calls, no cost.
+    Rolls/back-adjustment are recomputed across the whole history. If validation fails nothing is overwritten."""
+    chunks = raw_chunks(symbol, root)
+    if not chunks:
+        raise FileNotFoundError(f"No raw downloads for {symbol}")
+    raw = pd.concat([pd.read_parquet(c) for c in chunks])
+    raw.index.name = "ts"
+    raw = (raw.reset_index().drop_duplicates(["ts", "symbol"], keep="last").set_index("ts").sort_index())
     cont = build_continuous(raw, symbol)
     rolls = "\n".join(f"  roll {d.date()} {o}->{n} adj {a:+.2f}" for d, o, n, a in cont.attrs["rolls"])
-    return ingest(cont, symbol, "futures") + ([rolls] if rolls else [])
+    return ingest(cont, symbol, "futures") + [f"  built from {len(chunks)} raw download(s)"] + ([rolls] if rolls else [])
+
+
+def futures_databento(symbol: str, start: str, end: str, max_cost: float = 25.0, approve=None,
+                      root: Path | None = None) -> list[str]:
+    parent = INSTR["futures"][symbol]["databento"]
+    raw_new = sources.databento_futures(parent, start, end, CFG["futures"]["dataset"], max_cost, approve)
+    chunk = (root or RAW) / symbol / f"{start}_{end}.parquet"
+    chunk.parent.mkdir(parents=True, exist_ok=True)
+    raw_new.to_parquet(chunk)          # saved BEFORE anything can fail: paid data is never lost
+    return rebuild(symbol, root)
 
 
 def futures_yahoo(symbol: str) -> list[str]:
