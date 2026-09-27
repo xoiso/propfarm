@@ -3,6 +3,19 @@
 Owner: Iso (operator). Claude = architect/builder. Goal: find strategies with real, cost-adjusted,
 out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, then paper -> live.
 
+## Research principle (owner, 2026-09-27)
+The goal is NOT a pretty backtest. It is: find an edge, establish it is likely real, measure how much capital it can
+absorb, and scale it without destroying it. If the evidence does not support an edge, say so and KILL it - never
+optimise until it looks profitable.
+Deployment gate, in order (no step skipped): walk-forward PASS under frozen kill criteria -> one-look vault confirm
+-> CAPACITY REPORT (size ladder 1/5/10/40 MNQ then NQ; size-dependent slippage from top-of-book depth and minute
+volume; net edge, drawdown and eval pass rate per size; size where edge halves / vanishes; minimum account from
+Monte Carlo drawdowns; never assume profit scales linearly) -> fast replay of the live bot code on recorded data ->
+untouched-market replication where possible (ES/YM/RTY) -> live SIM forward test sized by trade count (>= 50-100
+trades) with kill conditions frozen in advance -> real money at minimum size.
+Speed choices (owner wants the wait minimised): build the live bot core in parallel with research; prefer strategies
+that trade several times a day (faster forward validation); forward-test candidates side by side.
+
 ## Non-negotiables
 - MONEY RULE (owner's instruction): never run anything that can charge Iso's card or spend Databento credit
   without asking him first in chat with the exact estimate. `data fetch --source databento` asks him to type 'yes'
@@ -134,3 +147,20 @@ then parquet is used anywhere.
   did not continue. These 3 families can never use the vault again. Batch 4 retired (evaluated under v3).
   Scoreboard: 14 families + 1 basket, 0 PASS. OHLCV-only NQ day-trading ideas at this level look exhausted;
   next real shot is order flow.
+- 2026-09-27 ORDER-FLOW PILOT (exploration, protocol frozen + hashed before looking, 24 tests logged as trials):
+  SIGNAL, NOT TRADABLE -> order flow at 1-minute resolution is CLOSED (buy no more trades data; flow may only be a
+  filter inside a future family, as new trials). One minute of one-sided aggression is followed by a small real
+  reversal (IC -0.03, t -4..-5, same on mid prices so not bid/ask bounce) worth 0.2-0.6 pts vs 1.10 pts round-trip
+  cost. Big lots add nothing. Top-of-book imbalance (2010-2025): nothing tradable. Method flaw found and logged: the
+  daily IC is biased for LEVEL features (cumulative delta: a random walk gives the same negative IC); `daily_ic`
+  warns, a test pins it. Files: results/studies/orderflow_pilot/.
+- 2026-09-27 COST MODEL IS OPTIMISTIC: NQ RTH quoted spread was 1 tick in 2010-2019 but median 2 ticks since 2020
+  (1-tick share 4% in 2025). execution.yaml assumes 1 tick. No past verdict changes (all failed; higher costs only
+  hurt). Need MNQ bbo-1m (we only have NQ's book) before the next family run, then update execution.yaml as a
+  documented cost change (more conservative, never to rescue a strategy).
+- 2026-09-27 capacity model v1 (propfarm/farm/capacity.py, scripts/capacity_ladder.py): spread + max(book walk,
+  square-root impact beyond the best level), per 30-min RTH bucket, Jun-Aug 2025. Round-trip slippage per contract:
+  MNQ 1-10 = 0.53 pts ($2.77 all-in), MNQ 40 = 1.29 pts ($4.28), NQ 1 = 0.53, NQ 5 = 1.46, NQ 10 = 2.04, NQ 25 =
+  3.41, NQ 50 = 6.53 pts. Best-level NQ size is only ~2 contracts. Inside Lucid's 40-micro cap, capacity is not the
+  binding constraint - edge is. `capacity.limits` (size where the edge halves / vanishes) and `min_account`
+  (bootstrap drawdown) are ready for the first candidate.

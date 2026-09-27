@@ -157,23 +157,27 @@ def build_bbo(symbol: str, price_symbol: str | None = None, root: Path | None = 
     files = sorted(((root or RAW) / f"{symbol}_{schema}").glob("*.parquet"))
     if not files:
         raise FileNotFoundError(f"No raw {schema} for {symbol}")
-    parts = []
-    for f in files:
+    front_all = store.read(price_symbol or symbol, "1m")["contract"]
+    parts, n_have, n_all = [], 0, 0
+    for f in files:                                   # one file at a time: keep only the front contract's rows
         r = pd.read_parquet(f)
         ts = pd.DatetimeIndex(r["ts_recv"] if "ts_recv" in r else r.index).tz_convert("UTC")
         keep = {k: v for k, v in BBO_COLS.items() if k in r}
         x = r[list(keep)].rename(columns=keep)
         x.index = (ts - pd.Timedelta(seconds=1)).floor("1min").rename("ts")   # snapshot at the bar's close
         x["symbol"] = r["symbol"].astype(str).to_numpy()
-        parts.append(outrights(x, symbol))
-    b = pd.concat(parts).reset_index().drop_duplicates(["ts", "symbol"], keep="last").set_index(["ts", "symbol"])
-    front = store.read(price_symbol or symbol, "1m")["contract"]
-    tsl = b.index.get_level_values("ts")
-    front = front[(front.index >= tsl.min()) & (front.index <= tsl.max())]
-    key = pd.MultiIndex.from_arrays([front.index, symbol + expiry(front)], names=["ts", "symbol"])
-    out = b.reindex(key).droplevel("symbol")
-    have = out.notna().all(axis=1) if len(out.columns) else pd.Series(False, index=out.index)
-    out = out[have].astype(float)
+        x = outrights(x, symbol).reset_index().drop_duplicates(["ts", "symbol"], keep="last").set_index(["ts", "symbol"])
+        tsl = x.index.get_level_values("ts")
+        front = front_all[(front_all.index >= tsl.min()) & (front_all.index <= tsl.max())]
+        key = pd.MultiIndex.from_arrays([front.index, symbol + expiry(front)], names=["ts", "symbol"])
+        o = x.reindex(key).droplevel("symbol")
+        have = o.notna().all(axis=1) if len(o.columns) else pd.Series(False, index=o.index)
+        n_have, n_all = n_have + int(have.sum()), n_all + len(have)
+        parts.append(o[have].astype(float))
+        del r, x
+    out = pd.concat(parts)
+    out = out[~out.index.duplicated(keep="last")].sort_index()
+    have = pd.Series([n_have / max(n_all, 1)])
     if {"bid_sz", "ask_sz"} <= set(out):
         tot = (out["bid_sz"] + out["ask_sz"]).replace(0, np.nan)
         out["imbalance"] = (out["bid_sz"] - out["ask_sz"]) / tot
