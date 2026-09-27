@@ -181,7 +181,10 @@ def cmd_lab_run(a) -> None:
     from propfarm.lab.data import load_research
     from propfarm.lab.registry import FAMILIES
     m1, d1 = load_research(a.symbol)
-    names = list(FAMILIES) if a.family == "all" else [a.family]
+    from propfarm.lab.registry import active
+    names = active() if a.family == "all" else [a.family]
+    if a.family != "all" and FAMILIES[a.family].retired:
+        sys.exit(f"{a.family} is retired (evaluated under older frozen criteria). Re-testing it needs a new version.")
     for n in names:
         print(f"== {n}")
         ev = pipeline.evaluate(FAMILIES[n], m1, d1, symbol=a.symbol)

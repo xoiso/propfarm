@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from ..costs import FuturesCost
-from .backtest import ExecConfig, _flat_mask
+from .backtest import ExecConfig, _flat_mask, early_close_bars
 
 KIND = {"market": 0, "stop": 1, "limit": 2}
 
@@ -49,7 +49,7 @@ def _entries(o, h, l, flat, i0, d, kind, lvl, valid, tick, fill_u, fill_p):
 
 
 @nb.njit(cache=True)
-def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_hold, tick):
+def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_hold, tick, kind):
     n = len(o)
     m = len(order)
     out_e = np.full(m, -1, np.int64)
@@ -71,7 +71,12 @@ def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_
         stop = stop0[k]
         risk = (px - stop) * dd
         if risk <= 0 or (tgt[k] - px) * dd <= 0:
-            continue
+            if kind[k] == 0:  # market order filled beyond its own stop/target: out at once, costs paid
+                busy = e
+                out_e[cnt] = k; out_x[cnt] = e; out_px[cnt] = px; out_reason[cnt] = 1 if risk <= 0 else 2
+                out_mae[cnt] = 0.0; out_mfe[cnt] = 0.0; out_risk[cnt] = max(abs(risk), tick)
+                cnt += 1
+            continue  # stop/limit entry beyond its stop/target: invalid setup, never placed
         last = n - 1 if max_hold[k] <= 0 else min(n - 1, e + max_hold[k])
         xb = exit_by[k]
         mae = 0.0
@@ -121,10 +126,12 @@ REASONS = np.array(["", "stop", "target", "flat", "time", "exit_time"], dtype=ob
 class Market:
     """Pre-extracted arrays for one instrument so thousands of variants reuse them."""
 
-    def __init__(self, bars_1m: pd.DataFrame, cfg: ExecConfig = ExecConfig()):
+    def __init__(self, bars_1m: pd.DataFrame, cfg: ExecConfig = ExecConfig(), early_close: pd.DatetimeIndex | None = None):
         self.index = bars_1m.index
         self.o, self.h, self.l, self.c = (bars_1m[k].to_numpy(np.float64) for k in ("open", "high", "low", "close"))
-        self.flat = _flat_mask(self.index, cfg.flat_et)
+        # exchange calendar (holiday early closes): from this series unless handed the full-history calendar
+        self.early_close = early_close_bars(self.index, cfg.flat_et) if early_close is None else early_close
+        self.flat = _flat_mask(self.index, cfg.flat_et, self.early_close)
         self.cfg = cfg
 
 
@@ -167,7 +174,7 @@ def simulate_fast(mkt: Market, signals: pd.DataFrame, cost, seed: int = 0) -> pd
     ei, ep = _entries(mkt.o, mkt.h, mkt.l, mkt.flat, i0, d, kind, lvl, valid, tick, fill_u, fill_p)
     order = np.argsort(np.where(ei < 0, np.iinfo(np.int64).max, ei), kind="stable")
     k, xi, xpx, rs, mae, mfe, risk = _manage(mkt.o, mkt.h, mkt.l, mkt.c, mkt.flat, order, ei, ep, d, stop, tgt,
-                                               trail, xb, mh, tick)
+                                               trail, xb, mh, tick, kind)
     t = pd.DataFrame({
         "entry_time": idx[ei[k]], "exit_time": idx[xi], "direction": d[k], "entry_price": ep[k],
         "exit_price": xpx, "stop": stop[k], "target": tgt[k], "qty": cfg.qty, "entry_kind": kinds[k],

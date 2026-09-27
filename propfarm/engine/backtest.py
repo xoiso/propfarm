@@ -5,7 +5,8 @@
   through it, and are only valid for `valid_bars` 1m bars.
 - If stop and target are both touched inside the same 1m bar, the STOP is assumed to fill first.
 - Limit targets need price to trade 1 tick THROUGH the target (a touch is not a fill).
-- Everything is flat at `flat_et` (US/Eastern) each day - prop firms don't allow holding through the close.
+- Everything is flat at `flat_et` (US/Eastern) each day - Lucid auto-liquidates at 16:45 ET, so we leave at the
+  open of the 16:44 bar - and before any EARLY close (holiday half-days), per the exchange calendar.
 - One position at a time; signals arriving while in a trade are skipped.
 Costs (commission + slippage) are applied afterwards by propfarm.costs.
 """
@@ -23,17 +24,37 @@ from ..data.sessions import ET
 @dataclass(frozen=True)
 class ExecConfig:
     valid_bars: int = 15          # life of a stop-entry order, in 1m bars
-    flat_et: str = "16:50"        # force-flat time each session (ET)
+    flat_et: str = "16:44"        # force-flat time each session (ET); Lucid auto-flat is 16:45
     max_hold_min: int | None = None
     qty: int = 1
 
 
-def _flat_mask(index: pd.DatetimeIndex, flat_et: str) -> np.ndarray:
-    """True on 1m bars at/after the daily flat time and before the 18:00 ET reopen."""
+def early_close_bars(index: pd.DatetimeIndex, flat_et: str = "16:44") -> pd.DatetimeIndex:
+    """Last 1m bar of every session that ended EARLY (holiday half-days, e.g. 13:00/13:15 ET, or any halt that
+    runs into the next trading day): a gap of more than 60 min after which the CME trading day has changed, starting
+    before the normal flat time (measured in minutes since the 18:00 ET session start). Only bar TIMESTAMPS are used
+    - the exchange calendar, published in advance, not price information. Compute it once on the full series and
+    pass it on (see Market) so truncated copies of the data still know the calendar."""
+    if len(index) < 2:
+        return index[:0]
+    from ..data.sessions import trading_day
+    et = index.tz_convert(ET)
+    h, m = map(int, flat_et.split(":"))
+    sess_min = (et.hour * 60 + et.minute + 6 * 60) % (24 * 60)          # 18:00 ET -> 0
+    flat_sess = (h * 60 + m + 6 * 60) % (24 * 60)
+    td = np.asarray(trading_day(index))
+    gap = (index[1:] - index[:-1]) > pd.Timedelta(minutes=60)
+    return index[:-1][gap & (td[1:] != td[:-1]) & (sess_min[:-1] < flat_sess)]
+
+
+def _flat_mask(index: pd.DatetimeIndex, flat_et: str, early: pd.DatetimeIndex | None = None) -> np.ndarray:
+    """True on 1m bars at/after the daily flat time and before the 18:00 ET reopen, and on the last bar before an
+    early close. A position is closed at the OPEN of the first flat bar; no order can fill on a flat bar."""
     et = index.tz_convert(ET)
     h, m = map(int, flat_et.split(":"))
     mins = et.hour * 60 + et.minute
-    return (mins >= h * 60 + m) & (mins < 18 * 60)
+    early = early_close_bars(index, flat_et) if early is None else early
+    return ((mins >= h * 60 + m) & (mins < 18 * 60)) | index.isin(early)
 
 
 def _find_entry(s, d: int, i0: int, n: int, o, h, l, flat, tick: float, valid: int):
@@ -78,17 +99,21 @@ def simulate(bars_1m: pd.DataFrame, signals: pd.DataFrame, cost: FuturesCost, cf
         valid = int(s["valid_bars"]) if "valid_bars" in s and pd.notna(s["valid_bars"]) else cfg.valid_bars
         e = _find_entry(s, d, i0, n, o, h, l, flat, tick, valid)
         if e is not None:
-            cands.append((e[0], e[1], d, float(s["stop"]), float(s["target"])))
+            cands.append((e[0], e[1], d, float(s["stop"]), float(s["target"]), s.get("entry", "market")))
     cands.sort(key=lambda x: x[0])
     # Phase 2: take fills in time order, skipping any that arrive while a position is open.
     out = []
     busy_until = -1
-    for entry_i, entry_px, d, stop, target in cands:
+    for entry_i, entry_px, d, stop, target, kind in cands:
         if entry_i <= busy_until:
             continue
         risk = (entry_px - stop) * d
         if risk <= 0 or (target - entry_px) * d <= 0:
-            continue  # gapped past stop/target before entry: invalid setup
+            if kind == "market" or pd.isna(kind):   # filled beyond its own stop/target: out at once, costs paid
+                busy_until = entry_i
+                out.append([idx[entry_i], idx[entry_i], d, entry_px, entry_px, stop, target, cfg.qty,
+                            "stop" if risk <= 0 else "target", 0.0, 0.0, max(abs(risk), tick)])
+            continue  # stop/limit entry beyond its stop/target: invalid setup, never placed
         exit_i, exit_px, reason = None, None, None
         mae = mfe = 0.0
         last = n - 1 if cfg.max_hold_min is None else min(n - 1, entry_i + cfg.max_hold_min)

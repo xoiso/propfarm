@@ -49,6 +49,7 @@ one-step with one-time fee.
   anything still open (this is not a failure). Trading resumes 6:00 PM ET Sun-Thu. On holidays with early closes,
   positions must be closed before that close. No overnight or weekend holds.
 - NOT enforced in the 2026-09-26 v2 runs (sweep_reclaim held 100 test trades past the cutoff, orb 11 - mostly
-  holiday early closes, iv_walls 5, open_fade 1). Logged in results/ledger/corrections.jsonl. To be enforced in the
-  engine (forced exit at the cutoff) before any further family is evaluated.
+  holiday early closes, iv_walls 5, open_fade 1). Logged in results/ledger/corrections.jsonl.
+- ENFORCED from kill criteria v3 (2026-09-26): exit at the open of the 16:44 ET bar, and at the open of the last bar
+  before any early close; no new entries until the 18:00 ET reopen. Pinned by tests/test_prop_rules.py.
 - Source: https://support.lucidtrading.com/en/articles/11404729-allowed-trading-times

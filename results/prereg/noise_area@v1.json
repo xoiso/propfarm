@@ -1,0 +1,93 @@
+{
+  "family": "noise_area@v1",
+  "spec_hash": "abfbbfc88ee2b8e6",
+  "hypothesis": "Intraday momentum beyond the 'noise area' (Zarattini, Aziz & Barbon 2024, 'Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)'). Hypothesis: ordinary intraday wandering has a typical size for each time of day; a move beyond it signals an order-flow imbalance that tends to persist into the close. Rules: s(t) = mean over the prior `lookback` FULL cash sessions (a 16:00 bar exists; holiday half-days are skipped) of |price(t) / open(09:30) - 1| at the same time of day. Upper band = max(open, prior close) x (1 + mult x s(t)); lower = min(open, prior close) x (1 - mult x s(t)). At each checkpoint (every `check` min from 10:00 to 15:30), if price is above the upper band go long, below the lower band go short (market). Stop: open = back through the day's reference (max/min of open and prior close) | half = halfway back to it. Exit 15:55. SIMPLIFIED vs the paper: a fixed stop instead of the paper's checkpoint exit at max(band, VWAP), and no volatility sizing.",
+  "grid": {
+    "lookback": [
+      10,
+      14,
+      20
+    ],
+    "mult": [
+      1.0,
+      1.5
+    ],
+    "check": [
+      30,
+      60
+    ],
+    "stop": [
+      "open",
+      "half"
+    ],
+    "vol": [
+      "none",
+      "skip_high"
+    ]
+  },
+  "ablations": {
+    "vol_filter": {
+      "vol": "none"
+    },
+    "noise_band": {
+      "mult": 0.0
+    }
+  },
+  "kill_criteria": {
+    "version": 3,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1,
+      "flat_by_et": "16:44"
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "4ad14733f201e86b",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-27T01:15:38+00:00"
+}

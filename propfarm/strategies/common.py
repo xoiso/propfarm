@@ -38,6 +38,7 @@ class Days:
         self.h = m1["high"].to_numpy(float)
         self.l = m1["low"].to_numpy(float)
         self.c = m1["close"].to_numpy(float)
+        self.v = m1["volume"].to_numpy(float) if "volume" in m1 else np.ones(len(m1))
         td = pd.Index(trading_day(self.idx))
         # trading days that have a regular (09:30 ET) session bar
         self.days = pd.Index(sorted(set(td))).tz_localize(None) if getattr(td, "tz", None) else pd.Index(sorted(set(td)))
@@ -53,9 +54,11 @@ class Days:
 
     @lru_cache(maxsize=64)
     def ts(self, clock: str) -> pd.DatetimeIndex:
-        """UTC timestamps of `clock` (HH:MM ET) on each trading day's calendar date."""
+        """UTC timestamps of `clock` (HH:MM ET) inside each trading day's Globex session. The CME day D runs from
+        18:00 ET on the evening BEFORE D, so clocks from 18:00 land on the previous calendar evening."""
         hh, mm = map(int, clock.split(":"))
-        local = pd.DatetimeIndex(self.days) + pd.Timedelta(hours=hh, minutes=mm)
+        back = pd.Timedelta(days=1) if hh >= 18 else pd.Timedelta(0)
+        local = pd.DatetimeIndex(self.days) - back + pd.Timedelta(hours=hh, minutes=mm)
         return local.tz_localize(ET, ambiguous="NaT", nonexistent="NaT").tz_convert("UTC")
 
     @lru_cache(maxsize=64)

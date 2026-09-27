@@ -53,10 +53,10 @@ def test_stop_entry_expires_and_triggers():
 
 
 def test_flat_before_close():
-    # 20:45 UTC = 16:45 ET (June, EDT). Flat at 16:50 ET.
-    b = bars([(100, 100.5, 99.5, 100)] * 10, start="2025-06-10 20:45")
-    t = simulate(b, sig("2025-06-10 20:45", 1, 90, 120), COST)
-    assert t.exit_reason.iloc[0] == "flat" and t.exit_time.iloc[0] == pd.Timestamp("2025-06-10 20:50", tz="UTC")
+    # 20:40 UTC = 16:40 ET (June, EDT). Lucid auto-flattens at 16:45 ET; we leave at the 16:44 bar open.
+    b = bars([(100, 100.5, 99.5, 100)] * 10, start="2025-06-10 20:40")
+    t = simulate(b, sig("2025-06-10 20:40", 1, 90, 120), COST)
+    assert t.exit_reason.iloc[0] == "flat" and t.exit_time.iloc[0] == pd.Timestamp("2025-06-10 20:44", tz="UTC")
 
 
 def test_costs_and_R():

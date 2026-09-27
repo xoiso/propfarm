@@ -35,8 +35,9 @@ out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, t
   config/firms.yaml (lucid_pro_* official + *_owner variants), explained in docs/lucid_rules.md. Official and
   owner-stated versions differ on the MLL lock point and eval consistency - both are enforced until Iso decides.
   Re-verify on Lucid's site before ANY live eval and flag Iso if numbers differ.
-  Lucid auto-flattens at 4:45 PM ET (earlier on holiday early closes); no overnight holds. NOT yet enforced by the
-  engine - must be before the next family is evaluated (see docs/lucid_rules.md).
+  Lucid auto-flattens at 4:45 PM ET (earlier on holiday early closes); no overnight holds. ENFORCED by the engine
+  since kill criteria v3: exit at the 16:44 bar open, and at the last bar before any early close (exchange calendar
+  from bar timestamps, passed to truncated copies via Market(early_close=...)); no entries 16:44-18:00.
 
 ## Layout
 - `propfarm/data/` sources, continuous, validate, resample, sessions, store, pipeline
@@ -46,6 +47,7 @@ out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, t
 - `propfarm/farm/simulator.py` + `config/firms.yaml` prop eval rules (LucidPro hard constraints; LucidFlex kept for reference)
 - `docs/lucid_rules.md` human-readable Lucid rules, sources, verification date, owner-vs-official differences
 - `propfarm/strategies/` signal generators: session.py (orb, intraday_momentum, open_fade), iv_walls, sweep_reclaim
+  (all RETIRED v2), flows.py (batch 3: overnight_drift, turn_of_month, late_day_momentum, noise_area, vwap_reversion)
 - `propfarm/lab/` registry (families + Context), audit (lookahead), execution (costs: spread/slippage/latency/
   limit fill prob, gross vs net), pipeline (walk-forward, nulls, robustness, regimes, ablations, verdict),
   ledger, prereg, provenance, data (vault-enforced loader)
@@ -79,3 +81,14 @@ out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, t
 ## Environment note
 The Claude cloud sandbox cannot reach market-data vendors; downloads run on the operator's machine,
 then parquet is used anywhere.
+- 2026-09-26 kill criteria v3 + engine: Lucid 16:45 flat enforced; market orders filled beyond their own stop are
+  booked as an immediate stop-out (were silently dropped - optimistic); walk-forward gets a final partial test
+  window (research.yaml final_test_min_days 60 -> 8 folds, tests 2021-10..2025-08). v2 families RETIRED
+  (`lab run all` runs only active families).
+- 2026-09-26 batch 3 (flows.py, independent code review before the run, 0 lookahead failures): 0 PASS.
+  overnight_drift FAIL (-$1.76/trade), turn_of_month FAIL (t 0.30, day-shuffle 57%), late_day_momentum FAIL
+  (-$3.43), vwap_reversion FAIL (-$16.22). noise_area FAIL on the Lucid max-loss breach only (2025-06-23, after 2
+  passed evals): 378 trades, $13.54/trade, t 1.43, nulls 96-99%, but DSR 0.44, PBO 0.57 -> would be INCONCLUSIVE.
+  Pattern across batches: intraday trend-following after the NY open is weakly positive (orb t 1.23, noise_area
+  t 1.43; fading the open lost, t -2.85) but far from significant on 3.9 years of test. Ledger: 1553 trials, 12
+  family evaluations, 0 PASS. Biggest constraint now is sample size (MNQ only from 2019-05).

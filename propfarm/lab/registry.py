@@ -21,6 +21,7 @@ from ..data.sessions import trading_day
 from ..strategies import iv_walls as iv
 from ..strategies import session as S
 from ..strategies import sweep_reclaim as sr
+from ..strategies import flows as F
 from ..strategies.common import Days
 
 
@@ -88,6 +89,7 @@ class Family:
     grid: dict
     fn: Callable[[Context, dict], pd.DataFrame]
     ablations: dict = field(default_factory=dict)   # component -> param overrides that REMOVE it
+    retired: bool = False    # evaluated under older frozen criteria; kept for the record, never re-run
 
     def variants(self) -> list[dict]:
         return [dict(zip(self.grid, v)) for v in itertools.product(*self.grid.values())]
@@ -120,6 +122,8 @@ def _doc(obj) -> str:
 
 
 # v2 (2026-09-26): kill criteria v2 added LucidPro hard constraints; v1 registrations stay in the ledger as history.
+# The v2 families were evaluated 2026-09-26 (0 PASS) and are RETIRED: kill criteria v3 (Lucid 16:45 flat) changed
+# after their run, so re-testing any of them needs a new version and counts as new trials.
 FAMILIES: dict[str, Family] = {f.name: f for f in [
     Family("orb", 2, _doc(S.ORB), S.ORB.GRID, lambda c, p: S.ORB.signals(c.days, **p),
            {"vol_filter": {"vol": "none"}, "trailing_stop": {"trail": "none"}, "profit_target": {"target": "none"}}),
@@ -133,3 +137,29 @@ FAMILIES: dict[str, Family] = {f.name: f for f in [
     Family("sweep_reclaim", 2, _doc(sr), sr.DEFAULT_GRID, lambda c, p: sr.signals(c.m15, c.h1, **p),
            {"htf_bias": {"use_bias": False}, "ny_session": {"session": "all"}, "reclaim_buffer": {"reclaim_atr": 0.0}}),
 ]}
+for _n in ("orb", "intraday_momentum", "open_fade", "iv_walls", "sweep_reclaim"):   # set apart: keeps spec hashes
+    FAMILIES[_n].retired = True
+
+# Batch 3 (2026-09-26): designed and frozen before any test, under kill criteria v3 (Lucid 16:45 flat enforced).
+for _f in [
+    Family("overnight_drift", 1, _doc(F.OvernightDrift), F.OvernightDrift.GRID,
+           lambda c, p: F.OvernightDrift.signals(c.days, **p),
+           {"weak_close_condition": {"cond": "always"}}),
+    Family("turn_of_month", 1, _doc(F.TurnOfMonth), F.TurnOfMonth.GRID,
+           lambda c, p: F.TurnOfMonth.signals(c.days, **p),
+           {"month_turn_window": {"window": "all"}}),
+    Family("late_day_momentum", 1, _doc(F.LateDayMomentum), F.LateDayMomentum.GRID,
+           lambda c, p: F.LateDayMomentum.signals(c.days, **p),
+           {"threshold": {"thr": 0.0}}),
+    Family("noise_area", 1, _doc(F.NoiseArea), F.NoiseArea.GRID,
+           lambda c, p: F.NoiseArea.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}, "noise_band": {"mult": 0.0}}),
+    Family("vwap_reversion", 1, _doc(F.VwapReversion), F.VwapReversion.GRID,
+           lambda c, p: F.VwapReversion.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}}),
+]:
+    FAMILIES[_f.name] = _f
+
+
+def active() -> list[str]:
+    return [n for n, f in FAMILIES.items() if not f.retired]

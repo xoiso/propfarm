@@ -1,10 +1,12 @@
 # PREDEFINED verdict rules. Frozen into each family's preregistration before its first run; editing this file
 # afterwards makes every registered family refuse to run until re-registered as a NEW version (new trials).
-version: 2
+version: 3
 # v2 (2026-09-26): LucidPro evaluation rules added as HARD constraints at the owner's instruction.
+# v3 (2026-09-26): Lucid session rule enforced by the engine: flat by 16:45 ET and before holiday early closes.
 prop_hard_constraints:           # any breach anywhere in the stitched walk-forward test -> FAIL (not a lower score)
   profiles: [lucid_pro_50k, lucid_pro_50k_owner]   # official + owner-stated (see docs/lucid_rules.md); all must hold
   contracts_micros: 1            # position size the strategies are tested at (MNQ micros)
+  flat_by_et: "16:44"            # leave at the 16:44 bar open (Lucid auto-liquidates 16:45 ET); no entries until 18:00
 evidence_floor:
   min_oos_trades: 100            # stitched walk-forward test trades; fewer -> INCONCLUSIVE (not enough evidence)
   min_folds: 3

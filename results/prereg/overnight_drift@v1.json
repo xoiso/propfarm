@@ -1,0 +1,88 @@
+{
+  "family": "overnight_drift@v1",
+  "spec_hash": "c92491d900443ece",
+  "hypothesis": "Overnight drift after end-of-day selling (Boyarchenko, Larsen & Whelan 2023, 'The Overnight Drift', RFS). Hypothesis: dealers who absorb end-of-day selling pressure demand compensation, so US index futures earn much of their return overnight, concentrated around the European open (~02:00-03:00 ET), and more so after the cash session closed weak. Long only (a risk premium, not a directional forecast). Conditions: (prior cash session closed weak, `cond`) + (overnight time window). No unconditional variant in the grid: the claim under test is that the weak-close condition adds to a plain time-of-day premium (the ablation measures the unconditional version). cond: down_close = prior 09:30->16:00 return < 0 | down_last_hour = prior 15:00->16:00 return < 0 | down_big = prior 09:30->16:00 return < -0.5 sigma. Rules: buy at `entry` (market), exit at `exit` (before the cash open). Catastrophe stop `stop` x sigma_pts below the entry price.",
+  "grid": {
+    "entry": [
+      "18:05",
+      "21:00",
+      "01:00"
+    ],
+    "exit": [
+      "03:30",
+      "08:00",
+      "09:25"
+    ],
+    "cond": [
+      "down_close",
+      "down_last_hour",
+      "down_big"
+    ],
+    "stop": [
+      1.0,
+      3.0
+    ]
+  },
+  "ablations": {
+    "weak_close_condition": {
+      "cond": "always"
+    }
+  },
+  "kill_criteria": {
+    "version": 3,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1,
+      "flat_by_et": "16:44"
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "4ad14733f201e86b",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-27T01:14:42+00:00"
+}

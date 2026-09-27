@@ -52,6 +52,9 @@ def make_folds(days: pd.Index, wf: dict) -> list[Fold]:
         out.append(Fold(k, days[s:s + tr], days[s + tr:s + tr + va], days[s + tr + va:s + tr + va + te]))
         s += te
         k += 1
+    rest = len(days) - (s + tr + va)
+    if "final_test_min_days" in wf and rest >= wf["final_test_min_days"]:
+        out.append(Fold(k, days[s:s + tr], days[s + tr:s + tr + va], days[s + tr + va:]))
     return out
 
 
@@ -200,7 +203,8 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     em = ExecutionModel.load(symbol)
     ctx = Context(m1, d1)
     prop_cfg = kc.get("prop_hard_constraints") or {}
-    mkt = Market(m1, ExecConfig(qty=int(prop_cfg.get("contracts_micros", 1))))
+    mkt = Market(m1, ExecConfig(qty=int(prop_cfg.get("contracts_micros", 1)),
+                                flat_et=str(prop_cfg.get("flat_by_et", ExecConfig.flat_et))))
     prov = {"run_id": run_id, "family": fam.key, "spec_hash": reg["spec_hash"], "code_hash": provenance.code_hash(),
             "config_hashes": provenance.config_hashes(), "data_hash_m1": provenance.data_hash(m1),
             "data_hash_d1": provenance.data_hash(d1), "research_range": [str(days[0].date()), str(days[-1].date())] if len(days) else None,

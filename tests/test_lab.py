@@ -213,3 +213,21 @@ def test_time_shift_null_does_not_see_the_future():
     days = pd.Index(sorted(set(trading_day(pd.DatetimeIndex(t["entry_time"])))))
     null = _null_runs("time_shift", t, days, mkt, em, reps=20, seed=3)
     assert np.nanmean(null) < 0.5, f"time_shift null averages ${np.nanmean(null):.2f}/trade on a random walk"
+
+
+def test_noise_area_band_survives_holiday_half_days():
+    """A half-day (no afternoon bars) must not blank the noise band for the following weeks."""
+    from propfarm.data.sessions import ET
+    from propfarm.lab.registry import FAMILIES, Context
+    m1, d1 = make(days=160, seed=4)
+    et = m1.index.tz_convert(ET)
+    days = sorted(set(et.normalize()))
+    halfs = [days[i] for i in (40, 70, 100)]
+    cut = pd.Series(False, index=m1.index)
+    for h in halfs:                                             # drop 13:00-17:00 ET on those days
+        cut |= (et.normalize() == h) & (et.hour >= 13) & (et.hour < 17)
+    m1h = m1[~cut.to_numpy()]
+    fam = FAMILIES["noise_area"]
+    p = {"lookback": 20, "mult": 1.0, "check": 30, "stop": "open", "vol": "none"}
+    late = lambda m: (lambda s: (s.index.tz_convert(ET).hour >= 13).sum())(fam.signals(Context(m, d1), p))
+    assert late(m1h) >= 0.8 * late(m1)

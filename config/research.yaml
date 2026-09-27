@@ -3,6 +3,7 @@ walk_forward:
   train_days: 504        # ~2 years to select on
   val_days: 126          # ~6 months to confirm the selection
   test_days: 126         # ~6 months untouched test per fold; folds roll forward by test_days
+  final_test_min_days: 60  # leftover research days (>= this many) become one last, shorter test window
 selection:
   score: t_stat          # pick the variant with the highest TRAIN t-stat...
   min_train_trades: 40   # ...among variants with enough trades

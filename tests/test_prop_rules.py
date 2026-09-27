@@ -95,3 +95,76 @@ def test_breach_forces_FAIL_verdict_even_if_everything_else_passes():
 def test_kill_criteria_enforce_both_profiles():
     kc = yaml.safe_load(prereg.KILL.read_text())
     assert set(kc["prop_hard_constraints"]["profiles"]) == {"lucid_pro_50k", "lucid_pro_50k_owner"}
+
+
+# ---- Lucid session rule: flat by 16:45 ET (we leave at the 16:44 bar open) and before any early close ----
+def _half_day_bars():
+    """Day after Thanksgiving 2025: CME equity futures close 13:00 ET (18:00 UTC); reopen Sunday 18:00 ET."""
+    import numpy as np
+    a = pd.date_range("2025-11-28 17:40", "2025-11-28 17:59", freq="1min", tz="UTC")     # 12:40-12:59 ET
+    b = pd.date_range("2025-11-30 23:00", "2025-11-30 23:30", freq="1min", tz="UTC")     # Sunday 18:00 ET reopen
+    idx = a.append(b)
+    px = 100 + np.arange(len(idx)) * 0.25
+    return pd.DataFrame({"open": px, "high": px + 0.5, "low": px - 0.5, "close": px, "volume": 10.0}, index=idx)
+
+
+def test_positions_close_before_a_holiday_early_close_in_both_engines():
+    from propfarm.costs import load_cost
+    from propfarm.engine.backtest import simulate
+    from propfarm.engine.fast import Market, simulate_fast
+    m1 = _half_day_bars()
+    sig = pd.DataFrame({"direction": [1], "entry": ["market"], "stop": [90.0], "target": [1e9]},
+                       index=pd.DatetimeIndex([pd.Timestamp("2025-11-28 17:45", tz="UTC")]))
+    cost = load_cost("MNQ")
+    for t in (simulate(m1, sig, cost), simulate_fast(Market(m1), sig, cost)):
+        assert t.exit_reason.iloc[0] == "flat"
+        assert t.exit_time.iloc[0] == pd.Timestamp("2025-11-28 17:59", tz="UTC")     # never held into Sunday
+
+
+def test_no_entries_after_the_flat_time_and_calendar_survives_truncation():
+    from propfarm.costs import load_cost
+    from propfarm.engine.fast import Market, simulate_fast
+    m1 = _half_day_bars()
+    full = Market(m1)
+    part = Market(m1[m1.index < pd.Timestamp("2025-11-28 17:55", tz="UTC")], early_close=full.early_close)
+    assert list(full.early_close) == [pd.Timestamp("2025-11-28 17:59", tz="UTC")]
+    assert not part.flat.any()                         # the half-day's last bar isn't in the truncated copy
+    sig = pd.DataFrame({"direction": [1], "entry": ["market"], "stop": [90.0], "target": [1e9]},
+                       index=pd.DatetimeIndex([pd.Timestamp("2025-11-28 17:59", tz="UTC")]))
+    assert simulate_fast(full, sig, load_cost("MNQ")).empty    # an order can't fill on a flat bar
+
+
+def test_early_close_detection_edge_cases():
+    """Halts that end the trading day early are caught whatever hour trading resumes; normal halts are not."""
+    from propfarm.engine.backtest import early_close_bars
+    rng = lambda a, b: pd.date_range(a, b, freq="1min", tz="UTC")
+    # 13:00 ET early close (18:00 UTC, EST) with first reopen bar at 19:30 ET, not 18:xx
+    a = rng("2025-11-28 17:50", "2025-11-28 17:59").append(rng("2025-12-01 00:30", "2025-12-01 00:35"))
+    assert list(early_close_bars(a)) == [pd.Timestamp("2025-11-28 17:59", tz="UTC")]
+    # data stops at 08:00 ET and resumes next session: caught even though the halt starts before 09:00
+    b = rng("2025-12-02 12:50", "2025-12-02 12:59").append(rng("2025-12-02 23:00", "2025-12-02 23:05"))
+    assert list(early_close_bars(b)) == [pd.Timestamp("2025-12-02 12:59", tz="UTC")]
+    # normal 17:00 halt and a normal weekend are not early closes
+    c = rng("2025-12-02 21:50", "2025-12-02 21:59").append(rng("2025-12-02 23:00", "2025-12-02 23:05"))
+    d = rng("2025-12-05 21:50", "2025-12-05 21:59").append(rng("2025-12-07 23:00", "2025-12-07 23:05"))
+    assert len(early_close_bars(c)) == 0 and len(early_close_bars(d)) == 0
+    # a mid-session gap that stays inside the same trading day is left alone
+    e = rng("2025-12-02 15:00", "2025-12-02 15:10").append(rng("2025-12-02 16:30", "2025-12-02 16:40"))
+    assert len(early_close_bars(e)) == 0
+
+
+def test_market_order_filled_beyond_its_stop_books_the_loss_in_both_engines():
+    """A market order whose fill opens past its stop is stopped out at once (costs paid), never silently dropped."""
+    import numpy as np
+    from propfarm.costs import load_cost
+    from propfarm.engine.backtest import simulate
+    from propfarm.engine.fast import Market, simulate_fast
+    idx = pd.date_range("2025-06-10 14:00", periods=5, freq="1min", tz="UTC")
+    px = np.array([100.0, 95.0, 95.0, 95.0, 95.0])                 # gaps 5 points down at the fill bar
+    m1 = pd.DataFrame({"open": px, "high": px + 0.25, "low": px - 0.25, "close": px, "volume": 10.0}, index=idx)
+    sig = pd.DataFrame({"direction": [1], "entry": ["market"], "stop": [98.0], "target": [110.0]},
+                       index=pd.DatetimeIndex([idx[1]]))
+    cost = load_cost("MNQ")
+    for t in (simulate(m1, sig, cost), simulate_fast(Market(m1), sig, cost)):
+        assert len(t) == 1 and t.exit_reason.iloc[0] == "stop" and t.entry_time.iloc[0] == t.exit_time.iloc[0]
+        assert t.net_pnl.iloc[0] < 0
