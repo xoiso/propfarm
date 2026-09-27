@@ -17,17 +17,22 @@ def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+def text_bytes(p: Path) -> bytes:
+    """File bytes with Windows line endings normalised, so a git checkout on Windows (CRLF) hashes the same as Linux."""
+    return p.read_bytes().replace(b"\r\n", b"\n")
+
+
 def code_hash() -> str:
     files = sorted(list((ROOT / "propfarm").rglob("*.py")) + [ROOT / "main.py"])
     h = hashlib.sha256()
     for f in files:
-        h.update(str(f.relative_to(ROOT)).encode())
-        h.update(f.read_bytes())
+        h.update(f.relative_to(ROOT).as_posix().encode())
+        h.update(text_bytes(f))
     return h.hexdigest()[:16]
 
 
 def config_hashes() -> dict:
-    return {p.name: sha(p.read_bytes())[:16] for p in sorted((ROOT / "config").glob("*.yaml"))}
+    return {p.name: sha(text_bytes(p))[:16] for p in sorted((ROOT / "config").glob("*.yaml"))}
 
 
 def data_hash(df: pd.DataFrame) -> str:

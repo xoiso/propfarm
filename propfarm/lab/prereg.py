@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from .provenance import sha
+from .provenance import sha, text_bytes
 from .registry import Family
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,9 +24,9 @@ class FrozenSpecError(RuntimeError):
 def current(fam: Family, kill_path: Path = KILL, research_path: Path = RESEARCH) -> dict:
     return {"family": fam.key, "spec_hash": fam.spec_hash(), "hypothesis": fam.hypothesis, "grid": fam.grid,
             "ablations": fam.ablations, "kill_criteria": yaml.safe_load(kill_path.read_text()),
-            "kill_criteria_hash": sha(kill_path.read_bytes())[:16],
+            "kill_criteria_hash": sha(text_bytes(kill_path))[:16],
             "research_config": yaml.safe_load(research_path.read_text()),
-            "research_config_hash": sha(research_path.read_bytes())[:16]}
+            "research_config_hash": sha(text_bytes(research_path))[:16]}
 
 
 def ensure(fam: Family, root: Path = PREREG, kill_path: Path = KILL, research_path: Path = RESEARCH) -> dict:

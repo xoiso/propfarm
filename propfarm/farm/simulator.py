@@ -48,28 +48,60 @@ class EvalResult:
 
 
 def run_eval(pnl: np.ndarray, low: np.ndarray, rules: dict) -> EvalResult:
+    """One evaluation over a sequence of days. `low` = worst intraday point vs. that morning's balance.
+    - max loss floor trails the highest END-OF-DAY balance, is checked against intraday equity, and locks once an
+      EOD balance reaches `lock_trigger` (at `lock_level`, or where it stands if lock_level is null)
+    - daily loss limit (soft): the day is flattened at -DLL and trading stops for the session; not a failure
+    - consistency (if set): can't pass until the best day <= consistency x total profit"""
     start = rules["start_balance"]
     bal, floor, locked = start, start - rules["max_loss"], False
     best_day = 0.0
     dll = rules.get("daily_loss_limit")
+    cons = rules.get("consistency")
     for i, (p, lo) in enumerate(zip(pnl, low)):
-        if bal + lo <= floor:
-            return EvalResult("FAILED", i + 1, "max loss hit intraday", bal + lo - start)
+        eff_low = max(lo, -dll) if dll is not None else lo       # the DLL lockout stops the day's slide
+        if bal + eff_low <= floor:
+            return EvalResult("FAILED", i + 1, "max loss hit intraday", bal + eff_low - start)
         if dll is not None and lo <= -dll:
-            p = max(p, -dll)  # DLL flattens the day; account survives
+            p = -dll                                              # flattened at the limit, no recovery that day
         bal += p
         best_day = max(best_day, p)
         if bal <= floor:
             return EvalResult("FAILED", i + 1, "max loss hit at close", bal - start)
         if not locked:
             if bal >= rules["lock_trigger"]:
-                floor, locked = rules["lock_level"], True
+                lvl = rules.get("lock_level")
+                floor, locked = (max(floor, bal - rules["max_loss"]) if lvl is None else lvl), True
             else:
                 floor = max(floor, bal - rules["max_loss"])
         profit = bal - start
-        if profit >= rules["profit_target"] and best_day <= rules["consistency"] * profit:
-            return EvalResult("PASSED", i + 1, "target + consistency met", profit)
+        if profit >= rules["profit_target"] and (cons is None or best_day <= cons * profit):
+            return EvalResult("PASSED", i + 1, "target met" + ("" if cons is None else " + consistency"), profit)
     return EvalResult("INCOMPLETE", len(pnl), "ran out of data", bal - start)
+
+
+def hard_constraint(days_df: pd.DataFrame, rules: dict, contracts_micros: int = 1) -> dict:
+    """Run consecutive evaluations back-to-back over the whole period (a new eval starts the day after a pass).
+    Any max-loss breach anywhere = breached. Also checks the contract limit."""
+    out = {"breached": False, "evals_passed": 0, "evals_started": 0, "breach_day": None, "breach_reason": None,
+           "contracts_ok": contracts_micros <= rules["max_contracts"]["micros"], "days_to_pass": []}
+    if not out["contracts_ok"]:
+        out.update(breached=True, breach_reason=f"{contracts_micros} micros exceeds limit {rules['max_contracts']['micros']}")
+        return out
+    p, lo, idx = days_df["pnl"].to_numpy(), days_df["low"].to_numpy(), days_df.index
+    i = 0
+    while i < len(p):
+        out["evals_started"] += 1
+        r = run_eval(p[i:], lo[i:], rules)
+        if r.status == "FAILED":
+            out.update(breached=True, breach_day=str(pd.Timestamp(idx[i + r.days - 1]).date()),
+                       breach_reason=f"{r.reason} in eval #{out['evals_started']}")
+            return out
+        if r.status == "PASSED":
+            out["evals_passed"] += 1
+            out["days_to_pass"].append(r.days)
+        i += r.days
+    return out
 
 
 def rolling(days_df: pd.DataFrame, rules: dict, step: int = 1) -> pd.DataFrame:

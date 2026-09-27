@@ -1,7 +1,7 @@
 # Quant Prop Farm V2
 
 Owner: Iso (operator). Claude = architect/builder. Goal: find strategies with real, cost-adjusted,
-out-of-sample edge, simulate prop evals (primary: Lucid 50K Flex) before paying, then paper -> live.
+out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, then paper -> live.
 
 ## Non-negotiables
 - MONEY RULE (owner's instruction): never run anything that can charge Iso's card or spend Databento credit
@@ -30,13 +30,21 @@ out-of-sample edge, simulate prop evals (primary: Lucid 50K Flex) before paying,
   * A failed strategy is never "fixed and retested" silently: a modification is a new family version.
   * Verdicts come only from stitched walk-forward TEST windows: PASS / FAIL / INCONCLUSIVE with reasons.
 - Prop eval pass rates are not evidence of edge (small size makes any strategy "pass" sometimes).
+- LUCID RULES ARE HARD CONSTRAINTS (owner instruction 2026-09-26): every strategy's stitched walk-forward test is
+  run through back-to-back LucidPro evals; ANY max-loss breach = FAIL, never a reduced score. Rules live in
+  config/firms.yaml (lucid_pro_* official + *_owner variants), explained in docs/lucid_rules.md. Official and
+  owner-stated versions differ on the MLL lock point and eval consistency - both are enforced until Iso decides.
+  Re-verify on Lucid's site before ANY live eval and flag Iso if numbers differ.
+  Lucid auto-flattens at 4:45 PM ET (earlier on holiday early closes); no overnight holds. NOT yet enforced by the
+  engine - must be before the next family is evaluated (see docs/lucid_rules.md).
 
 ## Layout
 - `propfarm/data/` sources, continuous, validate, resample, sessions, store, pipeline
 - `propfarm/costs.py` cost model (futures ticks+commission; crypto bps+funding)
 - `propfarm/billing.py` local Databento credit ledger
 - `propfarm/engine/` backtest (1m execution, conservative fills), metrics (DSR, CSCV PBO), research runner
-- `propfarm/farm/simulator.py` + `config/firms.yaml` prop eval rules (Lucid 50K Flex)
+- `propfarm/farm/simulator.py` + `config/firms.yaml` prop eval rules (LucidPro hard constraints; LucidFlex kept for reference)
+- `docs/lucid_rules.md` human-readable Lucid rules, sources, verification date, owner-vs-official differences
 - `propfarm/strategies/` signal generators: session.py (orb, intraday_momentum, open_fade), iv_walls, sweep_reclaim
 - `propfarm/lab/` registry (families + Context), audit (lookahead), execution (costs: spread/slippage/latency/
   limit fill prob, gross vs net), pipeline (walk-forward, nulls, robustness, regimes, ablations, verdict),
@@ -56,7 +64,17 @@ out-of-sample edge, simulate prop evals (primary: Lucid 50K Flex) before paying,
   leaks in 4 of 5 families (same-day daily bar dependency; stops sized from the entry bar's open). Planted-edge
   synthetic -> found; pure-noise synthetic -> never PASS. DSR now uses the null variance (old cross-sectional
   estimator rejected even a planted edge).
-- All data we hold (2025-09-01..2026-08-31) is now VAULT. Research needs 2019-05..2025-08 history (Iso to approve).
+- MNQ history 2019-05-06..2026-08-31 downloaded ($12.11); validator fixed (news whipsaws kept, weekend-open rolls).
+  Research period = 2019-05..2025-08; vault = 2025-09-01 onward.
+- 2026-09-26: kill criteria v2 (LucidPro hard constraints) -> all families bumped to v2.
+- 2026-09-26 first full run on 2019-05..2025-08 (7 WF folds, tests 2021-10..2025-03): 0 PASS.
+  orb FAIL (t 1.23; LucidPro 50K max-loss breach 2022-09-19 at 1 micro), intraday_momentum FAIL (t 0.35),
+  open_fade FAIL (-$40.85/trade), sweep_reclaim FAIL (t 0.03). iv_walls INCONCLUSIVE: 104 test trades, $11.07/trade,
+  t 2.16, PF 1.57, nulls 100%, PBO 0.00, but DSR 0.79 < 0.95, robustness 0.61 < 0.7; money is all on the LONG side
+  (buy lower wall; short side loses) and in trending regimes; ~30 trades/yr -> can't reach a $3,000 target at 1 micro.
+- 2026-09-26 bug fixed: time_shift placebo moved entries EARLIER, leaking the future (random walk: +$12/trade).
+  Now forward-only, with a regression test. The 5 runs were re-measured without re-selection
+  (scripts/fix_2026_09_26_time_shift.py -> results/ledger/corrections.jsonl); no verdict changed.
 
 ## Environment note
 The Claude cloud sandbox cannot reach market-data vendors; downloads run on the operator's machine,

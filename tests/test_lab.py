@@ -172,3 +172,44 @@ def test_verdict_rules_are_mechanical():
     bad = pd.DataFrame([{"dimension": "volatility", "regime": "high", "trades": 60, "t_stat": -2.5}])
     v, reasons, _ = pipeline.verdict({**base, "regimes": bad}, kc)
     assert v == "FAIL" and "catastrophic regime" in reasons[0]
+
+
+def test_prereg_hash_ignores_windows_line_endings(tmp_path):
+    from propfarm.lab import prereg
+    from propfarm.lab.registry import FAMILIES
+    fam = FAMILIES["orb"]
+    k_lf, r_lf = tmp_path / "k.yaml", tmp_path / "r.yaml"
+    k_lf.write_bytes(prereg.KILL.read_bytes().replace(b"\r\n", b"\n"))
+    r_lf.write_bytes(prereg.RESEARCH.read_bytes().replace(b"\r\n", b"\n"))
+    k_crlf, r_crlf = tmp_path / "k2.yaml", tmp_path / "r2.yaml"
+    k_crlf.write_bytes(k_lf.read_bytes().replace(b"\n", b"\r\n"))
+    r_crlf.write_bytes(r_lf.read_bytes().replace(b"\n", b"\r\n"))
+    a, b = prereg.current(fam, k_lf, r_lf), prereg.current(fam, k_crlf, r_crlf)
+    assert a["kill_criteria_hash"] == b["kill_criteria_hash"]
+    assert a["research_config_hash"] == b["research_config_hash"]
+
+
+def test_time_shift_null_does_not_see_the_future():
+    """Random walk => no edge, so a placebo must average about -costs. Trades go in the direction of the PAST
+    2 hours and hold 2 hours. A null that moved these entries EARLIER (keeping direction) would overlap the move
+    that decided the direction and average strongly positive - the bug found on real ORB data on 2026-09-26."""
+    from propfarm.data.sessions import ET, trading_day
+    from propfarm.engine.fast import Market, simulate_fast
+    from propfarm.lab.execution import ExecutionModel
+    from propfarm.lab.pipeline import _null_runs
+    m1, _ = make(days=200, seed=11)
+    mkt, em = Market(m1), ExecutionModel.load("MNQ")
+    c = m1["close"]
+    et = m1.index.tz_convert(ET)
+    at = m1.index[(et.hour == 12) & (et.minute == 0)]
+    past = c.shift(1).reindex(at).to_numpy() - c.shift(121).reindex(at).to_numpy()
+    d = np.sign(past)
+    ok = np.isfinite(d) & (d != 0)
+    px = c.shift(1).reindex(at).to_numpy()
+    sig = pd.DataFrame({"direction": d[ok].astype(int), "entry": "market", "stop": px[ok] - d[ok] * 500,
+                        "target": px[ok] + d[ok] * 500, "max_hold": 120}, index=at[ok])
+    t = simulate_fast(mkt, sig, em)
+    assert len(t) > 150
+    days = pd.Index(sorted(set(trading_day(pd.DatetimeIndex(t["entry_time"])))))
+    null = _null_runs("time_shift", t, days, mkt, em, reps=20, seed=3)
+    assert np.nanmean(null) < 0.5, f"time_shift null averages ${np.nanmean(null):.2f}/trade on a random walk"

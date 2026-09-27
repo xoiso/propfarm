@@ -1,0 +1,106 @@
+{
+  "family": "orb@v2",
+  "spec_hash": "8399d0f3c309a953",
+  "hypothesis": "Opening-range breakout. Hypothesis: the NY cash open concentrates institutional order flow; a break of the opening range means one side won the auction, and that imbalance tends to continue for the next 1-2 hours (momentum after price discovery). Conditions: (time-of-day window) + (range break trigger) + (volatility regime filter). Rules: OR = high/low of 09:30 to 09:30+N min. Stop orders 1 tick beyond each side, live until `until`. Stop: other side of OR | OR midpoint | 0.25 sigma. Target: 1R | 2R | none. Exit: N min after entry or 15:55. Optional trailing stop at 1R distance.",
+  "grid": {
+    "or_min": [
+      5,
+      15,
+      30,
+      60
+    ],
+    "until": [
+      "11:00",
+      "12:00"
+    ],
+    "stop": [
+      "or",
+      "half",
+      "sig"
+    ],
+    "target": [
+      "r1",
+      "r2",
+      "none"
+    ],
+    "exit": [
+      "60",
+      "120",
+      "15:55"
+    ],
+    "trail": [
+      "none",
+      "r1"
+    ],
+    "vol": [
+      "none",
+      "skip_high"
+    ]
+  },
+  "ablations": {
+    "vol_filter": {
+      "vol": "none"
+    },
+    "trailing_stop": {
+      "trail": "none"
+    },
+    "profit_target": {
+      "target": "none"
+    }
+  },
+  "kill_criteria": {
+    "version": 2,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "9d20351ac7df00f8",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "807c026af4d9e05e",
+  "registered_utc": "2026-09-26T23:19:14+00:00"
+}

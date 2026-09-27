@@ -213,3 +213,35 @@ def test_failed_validation_keeps_paid_chunk_and_old_store(tmp_path, monkeypatch)
         pipeline.futures_databento("MNQ", "2025-06-01", "2025-08-01", approve=lambda c: True, root=raw_root)
     assert (raw_root / "MNQ" / "2025-06-01_2025-08-01.parquet").exists()
     pd.testing.assert_frame_equal(store.read("MNQ", "1m"), before)
+
+
+def test_news_whipsaw_is_kept_but_disconnected_spike_is_flagged(raw):
+    cont = build_continuous(raw, "MNQ")
+    i = 20000
+    real = cont.copy()      # real whipsaw: big up bar, next bar continues FROM it then drops back, heavy volume
+    c0 = real["close"].iloc[i - 1]
+    real.iloc[i, real.columns.get_indexer(["open", "high", "low", "close", "volume"])] = [c0, c0 + 60, c0, c0 + 60, 5000]
+    real.iloc[i + 1, real.columns.get_indexer(["open", "high", "low", "close", "volume"])] = [c0 + 60, c0 + 60, c0, c0, 5000]
+    r = validate(real, "whipsaw")
+    assert r.stats["bad_prints"] == 0 and r.stats["news_whipsaws_kept"] >= 1
+    bad = cont.copy()       # bad print: lone spike, next bar opens back at the old price
+    bad.iloc[i, bad.columns.get_indexer(["high", "close"])] = [c0 + 60, c0 + 60]
+    assert validate(bad, "bad").stats["bad_prints"] >= 1
+
+
+def test_roll_on_weekend_open_judged_against_weekend_gaps():
+    """A roll landing on Sunday's open after a real weekend gap must not be mistaken for a missing adjustment."""
+    full = synth_contracts("2025-06-01", "2025-10-01", roll="2025-09-11 22:00", seed=6)  # volume flips for Friday -> switch at Sunday open
+    cont = build_continuous(full, "MNQ")
+    k = np.flatnonzero(cont["roll"].to_numpy())[0]
+    assert cont.index[k].tz_convert("America/New_York").day_name() == "Sunday"
+    # real markets gap at every session open (overnight/weekend news); give the synthetic data such gaps
+    rng = np.random.default_rng(1)
+    opens = np.flatnonzero((pd.Series(cont.index).diff() > pd.Timedelta(minutes=30)).to_numpy())
+    shift = np.zeros(len(cont))
+    for j in opens:
+        shift[j:] += rng.normal(0, 30)
+    shift[k:] += 45.0                                            # a genuine 45-point weekend gap at the roll
+    for col in ("open", "high", "low", "close"):
+        cont[col] = cont[col] + shift
+    assert validate(cont, "weekend-roll").ok

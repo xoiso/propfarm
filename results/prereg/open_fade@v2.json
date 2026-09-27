@@ -1,0 +1,99 @@
+{
+  "family": "open_fade@v2",
+  "spec_hash": "98d20e539db7c541",
+  "hypothesis": "Overnight-gap fade at the NY open. Hypothesis: large overnight moves happen on thin liquidity; when the cash session opens and full liquidity arrives, part of an outsized gap tends to retrace. Conditions: (gap size beyond a volatility-scaled threshold) + (time-of-day: entry after the first minutes of the open) + (volatility regime filter). Rules: gap = open(09:30) - prior cash close, in sigma_pts. If |gap| >= g, fade it at 09:30+delay (market). Target: `fill` fraction of the gap back toward prior close. Stop: stop_sig x sigma_pts. Exit at `exit`.",
+  "grid": {
+    "g": [
+      0.5,
+      1.0,
+      1.5
+    ],
+    "delay": [
+      0,
+      15,
+      30
+    ],
+    "fill": [
+      0.5,
+      1.0
+    ],
+    "stop_sig": [
+      0.3,
+      0.6
+    ],
+    "exit": [
+      "11:00",
+      "13:00"
+    ],
+    "vol": [
+      "none",
+      "skip_high"
+    ]
+  },
+  "ablations": {
+    "vol_filter": {
+      "vol": "none"
+    },
+    "gap_filter": {
+      "g": 0.0
+    },
+    "open_delay": {
+      "delay": 0
+    }
+  },
+  "kill_criteria": {
+    "version": 2,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "9d20351ac7df00f8",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "807c026af4d9e05e",
+  "registered_utc": "2026-09-26T23:21:08+00:00"
+}

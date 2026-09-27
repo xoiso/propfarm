@@ -22,3 +22,23 @@ lucid_50k_flex_funded:
   payout_max: 2000            # ...capped at $2,000 per cycle
   payout_min_request: 500
   profit_split: 0.9           # trader keeps 90%
+
+# ---------------------------------------------------------------------------------------------------------------
+# LucidPro EVALUATION (one-step, one-time fee). HARD CONSTRAINTS: any max-loss breach anywhere in a strategy's
+# walk-forward test = FAILED run (config/kill_criteria.yaml -> prop_hard_constraints). Reference: docs/lucid_rules.md
+# Official = Lucid help center, verified 2026-09-26. RE-VERIFY against lucidtrading.com before any live eval.
+#   lock_trigger: EOD balance that stops the trailing ("Initial Trail Balance")
+#   lock_level:   where the floor locks (null = freezes wherever the trailing floor is at that moment)
+#   consistency:  null = no consistency rule in the evaluation
+#   daily_loss_limit: soft breach - trading locked for the rest of the session, account NOT failed
+lucid_pro_25k:  {plan: LucidPro, source: official, verified: "2026-09-26", start_balance: 25000, profit_target: 1250, max_loss: 1000, lock_trigger: 26100, lock_level: 25100, consistency: null, daily_loss_limit: null, max_contracts: {minis: 2, micros: 20}}
+lucid_pro_50k:  {plan: LucidPro, source: official, verified: "2026-09-26", start_balance: 50000, profit_target: 3000, max_loss: 2000, lock_trigger: 52100, lock_level: 50100, consistency: null, daily_loss_limit: 1200, max_contracts: {minis: 4, micros: 40}}
+lucid_pro_100k: {plan: LucidPro, source: official, verified: "2026-09-26", start_balance: 100000, profit_target: 6000, max_loss: 3000, lock_trigger: 103100, lock_level: 100100, consistency: null, daily_loss_limit: 1800, max_contracts: {minis: 6, micros: 60}}
+lucid_pro_150k: {plan: LucidPro, source: official, verified: "2026-09-26", start_balance: 150000, profit_target: 9000, max_loss: 4500, lock_trigger: 154600, lock_level: 150100, consistency: null, daily_loss_limit: 2700, max_contracts: {minis: 10, micros: 100}}
+# Owner-stated version (Iso, 2026-09-26). Differs from the official page on the MLL lock point and on an
+# evaluation consistency rule - see docs/lucid_rules.md. Enforced ALONGSIDE the official one (strictest wins)
+# until Iso decides which is correct.
+lucid_pro_25k_owner:  {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 25000, profit_target: 1250, max_loss: 1000, lock_trigger: 26250, lock_level: null, consistency: 0.50, daily_loss_limit: null, max_contracts: {minis: 2, micros: 20}}
+lucid_pro_50k_owner:  {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 50000, profit_target: 3000, max_loss: 2000, lock_trigger: 53000, lock_level: null, consistency: 0.50, daily_loss_limit: 1200, max_contracts: {minis: 4, micros: 40}}
+lucid_pro_100k_owner: {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 100000, profit_target: 6000, max_loss: 3000, lock_trigger: 106000, lock_level: null, consistency: 0.50, daily_loss_limit: 1800, max_contracts: {minis: 6, micros: 60}}
+lucid_pro_150k_owner: {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 150000, profit_target: 9000, max_loss: 4500, lock_trigger: 159000, lock_level: null, consistency: 0.50, daily_loss_limit: 2700, max_contracts: {minis: 10, micros: 100}}

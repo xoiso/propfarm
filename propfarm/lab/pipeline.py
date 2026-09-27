@@ -26,6 +26,7 @@ from ..engine import vault as vault_mod
 from ..engine.backtest import ExecConfig
 from ..engine.fast import Market, simulate_fast
 from ..engine.research import trades_in
+from ..farm import simulator as farm
 from ..strategies.common import asof_before
 from . import ledger, prereg, provenance
 from .execution import ExecutionModel
@@ -72,7 +73,9 @@ def _stats(t: pd.DataFrame) -> dict:
 def _null_runs(kind: str, t: pd.DataFrame, test_days: pd.Index, mkt: Market, em: ExecutionModel,
                reps: int, seed: int) -> np.ndarray:
     """Mean net $/trade under a null: 'day_shuffle' (same clock time/direction/distances, random day),
-    'random_direction' (same entries, coin-flip direction), 'time_shift' (same day, entry moved 30-180 min)."""
+    'random_direction' (same entries, coin-flip direction), 'time_shift' (same day, entry DELAYED 30-180 min).
+    time_shift only moves entries later: moving an entry earlier while keeping its direction would hand the null
+    the future (a breakout's direction is decided by the move that has not happened yet at the earlier time)."""
     rng = np.random.default_rng(seed)
     if t.empty:
         return np.array([])
@@ -92,7 +95,7 @@ def _null_runs(kind: str, t: pd.DataFrame, test_days: pd.Index, mkt: Market, em:
             ts = pd.DatetimeIndex(t["entry_time"])
             dd = rng.choice([-1, 1], len(t))
         else:
-            shift = rng.integers(30, 181, len(t)) * rng.choice([-1, 1], len(t))
+            shift = rng.integers(30, 181, len(t))                    # forward only (see docstring)
             ts = pd.DatetimeIndex(t["entry_time"]) + pd.to_timedelta(shift, unit="min")
             dd = d
         p = mkt.index.searchsorted(ts)
@@ -153,6 +156,10 @@ def verdict(ev: dict, kc: dict) -> tuple[str, list[str], list[str]]:
         fails.append(f"parameter spike: only {ev['robustness_frac']:.0%} of one-step perturbations profitable in test")
     if ev["folds_positive_frac"] == ev["folds_positive_frac"] and ev["folds_positive_frac"] < f["folds_positive_frac_lt"]:
         fails.append(f"only {ev['folds_positive_frac']:.0%} of traded walk-forward folds profitable")
+    for prof, r in ev.get("prop", {}).items():
+        if r["breached"]:
+            fails.append(f"prop hard constraint {prof}: {r['breach_reason']} on {r['breach_day']} "
+                         f"(after {r['evals_passed']} passed eval(s))")
     cat = f["catastrophic_regime"]
     reg = ev["regimes"]
     if len(reg):
@@ -192,7 +199,8 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + fam.key.replace("@", "_")
     em = ExecutionModel.load(symbol)
     ctx = Context(m1, d1)
-    mkt = Market(m1, ExecConfig())
+    prop_cfg = kc.get("prop_hard_constraints") or {}
+    mkt = Market(m1, ExecConfig(qty=int(prop_cfg.get("contracts_micros", 1))))
     prov = {"run_id": run_id, "family": fam.key, "spec_hash": reg["spec_hash"], "code_hash": provenance.code_hash(),
             "config_hashes": provenance.config_hashes(), "data_hash_m1": provenance.data_hash(m1),
             "data_hash_d1": provenance.data_hash(d1), "research_range": [str(days[0].date()), str(days[-1].date())] if len(days) else None,
@@ -296,6 +304,12 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
                                  "expectancy_without": float(a.net_pnl.mean()) if len(a) else np.nan,
                                  "expectancy_with": ev["oos"]["expectancy"]}
     ev["regimes"] = regime_table(oos, ctx)
+    # prop-firm HARD constraints: consecutive evals over the whole stitched test; any breach = FAIL
+    ev["prop"] = {}
+    if prop_cfg:
+        dt = farm.day_table(oos, test_days) if len(oos) else pd.DataFrame({"pnl": 0.0, "low": 0.0}, index=test_days)
+        for prof in prop_cfg["profiles"]:
+            ev["prop"][prof] = farm.hard_constraint(dt, farm.load_rules(prof), int(prop_cfg.get("contracts_micros", 1)))
     # multiple testing: DSR vs every family-level evaluation ever run (this one included)
     n_evals = totals_before["family_evaluations"] + 1
     dp = metrics.daily_pnl(oos, test_days)
@@ -332,6 +346,11 @@ def report(ev: dict, fam: Family) -> str:
           f"- gross ${_f(o['gross'])} | costs ${_f(o.get('costs', 0.0))} | NET ${_f(o['net'])}",
           f"- cost stress x{ev['cost_stress']['multiplier']}: ${_f(ev['cost_stress']['expectancy'])}/trade",
           f"- folds: {ev['n_folds']} total, {ev['n_folds_traded']} traded, {_f(ev['folds_positive_frac'], True)} of traded profitable", "",
+          "## Prop-firm hard constraints (consecutive evals over the whole test; any breach = FAIL)"] + [
+          f"- {k}: {'BREACHED ' + str(r['breach_reason']) + ' on ' + str(r['breach_day']) if r['breached'] else 'no breach'}"
+          f" | evals passed {r['evals_passed']} of {r['evals_started']} started"
+          + (f" | median days to pass {float(np.median(r['days_to_pass'])):.0f}" if r['days_to_pass'] else "")
+          for k, r in ev.get("prop", {}).items()] + ["",
           "## Null tests (share of random alternatives beaten)"] + [f"- {k}: {_f(v, True)}" for k, v in ev["nulls"].items()]
     L += ["", "## Robustness and multiple testing",
           f"- one-step parameter perturbations profitable in test: {_f(ev['robustness_frac'], True)}",

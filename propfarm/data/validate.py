@@ -73,23 +73,41 @@ def validate(df: pd.DataFrame, symbol: str, kind: str = "futures", bar_minutes: 
     if (raw_low <= 0).any():
         r.hard.append(f"{int((raw_low <= 0).sum())} non-positive raw prices")
 
-    # Bad prints: huge move that immediately reverses (a spike, not a real repricing).
-    ret = np.log(df["close"].where(df["close"] > 0)).diff()
+    # Bad prints: a huge move that immediately reverses AND is disconnected from the next bar (the next bar
+    # opens back near the old price) or printed on unusually thin volume. Genuine news whipsaws (CPI, NFP at
+    # 08:30 ET) reverse too, but trade continuously on heavy volume - those are real and must stay.
+    c = df["close"]
+    ret = np.log(c.where(c > 0)).diff()
     mad = (ret - ret.median()).abs().rolling(500, min_periods=50).median() * 1.4826
     z = (ret / mad.replace(0, np.nan)).abs()
-    spikes = (z > spike_sigma) & (z.shift(-1) > spike_sigma) & (np.sign(ret) != np.sign(ret.shift(-1)))
+    reversal = (z > spike_sigma) & (z.shift(-1) > spike_sigma) & (np.sign(ret) != np.sign(ret.shift(-1)))
+    move = (c - c.shift(1)).abs()
+    disconnected = (df["open"].shift(-1) - c).abs() > 0.75 * move
+    if "volume" in df and (df["volume"] > 0).any():
+        typical = df["volume"].rolling(30, min_periods=5).median().shift(1)
+        thin = df["volume"] < 0.25 * typical
+    else:
+        thin = pd.Series(False, index=df.index)
+    spikes = reversal & (disconnected | thin)
     roll = df["roll"].fillna(False).astype(bool) if "roll" in df else None
     if roll is not None:
         spikes &= ~roll
     r.stats["bad_prints"] = int(spikes.sum())
+    r.stats["news_whipsaws_kept"] = int((reversal & ~spikes).sum())
     if spikes.sum() > max_bad_prints:
         r.hard.append(f"{int(spikes.sum())} spike bad prints (first {spikes.idxmax()})")
     elif spikes.any():
         r.soft.append(f"{int(spikes.sum())} spike bad prints at {list(spikes[spikes].index[:5])}")
 
-    # Roll integrity: after back-adjustment, returns across roll bars must look like ordinary returns.
+    # Roll integrity: after back-adjustment, the return across each roll bar must look ordinary. Rolls that land
+    # on a session open (e.g. Sunday 18:00 ET after the weekend) are compared with other session-open gaps,
+    # not with 1-minute moves - a real weekend gap is not an adjustment error.
     if roll is not None and roll.any():
-        rz = z[roll]
+        gap_before = pd.Series(df.index, index=df.index).diff() > pd.Timedelta(minutes=30)
+        opens = ret[gap_before]
+        mad_open = float((opens - opens.median()).abs().median() * 1.4826) if len(opens) > 20 else np.nan
+        z_open = (ret / mad_open).abs() if mad_open and mad_open == mad_open else z
+        rz = pd.Series(np.where(gap_before, z_open, z), index=df.index)[roll]
         r.stats["rolls"] = int(roll.sum())
         r.stats["max_roll_z"] = round(float(rz.max()), 1) if rz.notna().any() else None
         jumps = rz[rz > 10]

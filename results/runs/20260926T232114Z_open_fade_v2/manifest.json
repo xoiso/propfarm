@@ -1,0 +1,50 @@
+{
+  "run_id": "20260926T232114Z_open_fade_v2",
+  "family": "open_fade@v2",
+  "spec_hash": "98d20e539db7c541",
+  "code_hash": "f5b391aa186888b9",
+  "config_hashes": {
+    "data.yaml": "7be601d24b0d35f8",
+    "execution.yaml": "78e72218480ac9b9",
+    "firms.yaml": "90d90abcda742c63",
+    "instruments.yaml": "741afe3cbd0531f4",
+    "kill_criteria.yaml": "9d20351ac7df00f8",
+    "research.yaml": "807c026af4d9e05e",
+    "vault.yaml": "720d734326180120"
+  },
+  "data_hash_m1": "f7ee1ce394c25af2",
+  "data_hash_d1": "180d81271b19e5fc",
+  "research_range": [
+    "2019-05-07",
+    "2025-08-28"
+  ],
+  "vault_start": "2025-09-01",
+  "symbol": "MNQ",
+  "git": {
+    "commit": null,
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Linux-6.18.44-fc-v37-x86_64-with-glibc2.39",
+    "numpy": "2.4.4",
+    "pandas": "3.0.2",
+    "scipy": "1.17.1",
+    "numba": "0.67.0"
+  },
+  "execution": {
+    "symbol": "MNQ",
+    "tick_size": 0.25,
+    "tick_value": 0.5,
+    "commission_per_side": 0.85,
+    "spread_rth": 1.0,
+    "spread_eth": 2.0,
+    "slip_market": 0.0,
+    "slip_stop": 1.0,
+    "slip_limit": 0.0,
+    "latency_bars": 0,
+    "limit_fill_prob": 1.0,
+    "stress_multiplier": 1.5
+  },
+  "null_seed": 12345
+}

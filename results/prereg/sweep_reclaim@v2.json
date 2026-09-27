@@ -1,0 +1,94 @@
+{
+  "family": "sweep_reclaim@v2",
+  "spec_hash": "34c4cd2b091d3c31",
+  "hypothesis": "Sweep & reclaim - v1 mechanical translation of Iso's discretionary rules (see memory notes, 2026-09-19). Hypothesis: stops rest just beyond obvious swing points. When price runs those stops (\"sweep\") and immediately closes back inside (\"reclaim\"), the move was liquidity-driven, not a real breakdown, and tends to reverse. Trading it in the direction of the higher-timeframe structure should add edge. Long setup (short is the mirror): 1. Bias (1h): the latest confirmed 1h swing low is HIGHER than the one before (\"new lows respecting older lows\"). 2. Level (15m): the latest confirmed 15m swing low. 3. Sweep + reclaim (15m): within the last `sweep_bars` bars price traded BELOW the level, and this bar closes back ABOVE level + reclaim_atr * ATR (first such close only). 4. Entry: stop order 1 tick above this bar's high (\"break of the prior bar's high\"), valid for one 15m bar. 5. Stop: 1 tick below the sweep low. Target: target_r x risk. Everything flat by 16:50 ET. No lookahead: swing points are only known `pivot_k` bars after they print; 1h bars are only used once closed.",
+  "grid": {
+    "pivot_k": [
+      2,
+      3
+    ],
+    "reclaim_atr": [
+      0.0,
+      0.25
+    ],
+    "target_r": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "use_bias": [
+      true,
+      false
+    ],
+    "session": [
+      "all",
+      "ny"
+    ]
+  },
+  "ablations": {
+    "htf_bias": {
+      "use_bias": false
+    },
+    "ny_session": {
+      "session": "all"
+    },
+    "reclaim_buffer": {
+      "reclaim_atr": 0.0
+    }
+  },
+  "kill_criteria": {
+    "version": 2,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "9d20351ac7df00f8",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "807c026af4d9e05e",
+  "registered_utc": "2026-09-26T23:22:05+00:00"
+}

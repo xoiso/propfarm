@@ -119,16 +119,17 @@ def _doc(obj) -> str:
     return " ".join((inspect.getdoc(obj) or "").split())
 
 
+# v2 (2026-09-26): kill criteria v2 added LucidPro hard constraints; v1 registrations stay in the ledger as history.
 FAMILIES: dict[str, Family] = {f.name: f for f in [
-    Family("orb", 1, _doc(S.ORB), S.ORB.GRID, lambda c, p: S.ORB.signals(c.days, **p),
+    Family("orb", 2, _doc(S.ORB), S.ORB.GRID, lambda c, p: S.ORB.signals(c.days, **p),
            {"vol_filter": {"vol": "none"}, "trailing_stop": {"trail": "none"}, "profit_target": {"target": "none"}}),
-    Family("intraday_momentum", 1, _doc(S.IntradayMomentum), S.IntradayMomentum.GRID,
+    Family("intraday_momentum", 2, _doc(S.IntradayMomentum), S.IntradayMomentum.GRID,
            lambda c, p: S.IntradayMomentum.signals(c.days, **p),
            {"vol_filter": {"vol": "none"}, "threshold": {"thr": 0.0}, "late_confirm": {"confirm": "none"}}),
-    Family("open_fade", 1, _doc(S.OpenFade), S.OpenFade.GRID, lambda c, p: S.OpenFade.signals(c.days, **p),
+    Family("open_fade", 2, _doc(S.OpenFade), S.OpenFade.GRID, lambda c, p: S.OpenFade.signals(c.days, **p),
            {"vol_filter": {"vol": "none"}, "gap_filter": {"g": 0.0}, "open_delay": {"delay": 0}}),
-    Family("iv_walls", 1, _doc(iv), iv.DEFAULT_GRID, lambda c, p: iv.signals(c.d1, c.m1.index, first_bar=c.first_bar, **p),
+    Family("iv_walls", 2, _doc(iv), iv.DEFAULT_GRID, lambda c, p: iv.signals(c.d1, c.m1.index, first_bar=c.first_bar, **p),
            {"rth_only": {"session": "all"}}),
-    Family("sweep_reclaim", 1, _doc(sr), sr.DEFAULT_GRID, lambda c, p: sr.signals(c.m15, c.h1, **p),
+    Family("sweep_reclaim", 2, _doc(sr), sr.DEFAULT_GRID, lambda c, p: sr.signals(c.m15, c.h1, **p),
            {"htf_bias": {"use_bias": False}, "ny_session": {"session": "all"}, "reclaim_buffer": {"reclaim_atr": 0.0}}),
 ]}
