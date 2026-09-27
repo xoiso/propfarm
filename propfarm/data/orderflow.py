@@ -18,11 +18,17 @@ import yaml
 
 from . import sources, store
 from .continuous import outrights
+from .validate import DataValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 CFG = yaml.safe_load((ROOT / "config" / "data.yaml").read_text())
 INSTR = yaml.safe_load((ROOT / "config" / "instruments.yaml").read_text())
+
+
+def expiry(contracts: pd.Series) -> pd.Series:
+    """'MNQU5' / 'NQU5' -> 'U5' (month code + year digits)."""
+    return contracts.astype(str).str.extract(r"([FGHJKMNQUVXZ]\d{1,2})$", expand=False).fillna("?").to_numpy()
 
 
 def month_windows(start: str, end: str) -> list[tuple[str, str]]:
@@ -92,7 +98,10 @@ def build_flow(symbol: str, price_symbol: str | None = None, root: Path | None =
         parts.append(flow_bars(t, big_lot(symbol)))
     fb = pd.concat(parts).groupby(level=["ts", "symbol"]).sum()
     front = store.read(price_symbol or symbol, "1m")["contract"]
-    key = pd.MultiIndex.from_arrays([front.index, front.to_numpy()], names=["ts", "symbol"])
+    front = front[(front.index >= fb.index.get_level_values("ts").min()) &
+                  (front.index <= fb.index.get_level_values("ts").max())]
+    # the price series may hold another root of the same index (MNQ/NQ): match contracts by expiry (U5, Z5, ...)
+    key = pd.MultiIndex.from_arrays([front.index, symbol + expiry(front)], names=["ts", "symbol"])
     flow = fb.reindex(key).droplevel("symbol")
     have = flow["n_trades"].notna()
     flow = flow[have].astype(float)
@@ -100,3 +109,87 @@ def build_flow(symbol: str, price_symbol: str | None = None, root: Path | None =
     store.write(flow, f"{symbol}_FLOW", "1m")
     return [f"[OK] {symbol}_FLOW: {len(flow):,} one-minute flow bars {flow.index.min()} -> {flow.index.max()} "
             f"from {len(files)} month(s); front-contract coverage {have.mean():.1%} of price bars in range"]
+
+
+# ------------------------------------------------------------------ top-of-book snapshots (bbo-1m)
+def year_windows(start: str, end: str) -> list[tuple[str, str]]:
+    s, e = pd.Timestamp(start), pd.Timestamp(end)
+    edges = [s] + [d for d in pd.date_range(s, e, freq="YS") if s < d < e] + [e]
+    return [(a.strftime("%Y-%m-%d"), b.strftime("%Y-%m-%d")) for a, b in zip(edges[:-1], edges[1:])]
+
+
+def fetch_bbo(symbol: str, start: str, end: str, approve, max_cost: float = 25.0, record=None,
+              root: Path | None = None, schema: str = "bbo-1m") -> list[str]:
+    """Top-of-book snapshot per minute per contract (Databento bbo-1m). Same money rules as fetch_trades: one
+    approval for the total, charged year by year, each raw year saved BEFORE anything else, never bought twice.
+    The raw vendor frame is kept whole, so nothing is lost if a column name differs from what build_bbo expects."""
+    parent = INSTR["futures"][symbol]["databento"]
+    dataset = CFG["futures"]["dataset"]
+    d = (root or RAW) / f"{symbol}_{schema}"
+    todo = [(a, b) for a, b in year_windows(start, end) if not (d / f"{a}_{b}.parquet").exists()]
+    if not todo:
+        return [f"{symbol} {schema} {start}->{end}: every year already on disk, nothing to download (no charge)"]
+    costs = [sources.databento_cost(parent, a, b, dataset, schema=schema) for a, b in todo]
+    total = float(sum(costs))
+    if total > max_cost:
+        raise RuntimeError(f"Estimated cost ${total:.2f} exceeds --max-cost ${max_cost:.2f}. Nothing downloaded.")
+    if not approve(total):
+        raise RuntimeError(f"Download not approved (estimate ${total:.2f}). Nothing was downloaded or billed.")
+    d.mkdir(parents=True, exist_ok=True)
+    out = []
+    for (a, b), c in zip(todo, costs):
+        df = sources.databento_raw(parent, a, b, dataset, schema)
+        df.to_parquet(d / f"{a}_{b}.parquet")                     # saved BEFORE anything can fail
+        if record:
+            record(c, f"{symbol} {schema} {a}->{b}")
+        out.append(f"  {symbol} {schema} {a}->{b}: {len(df):,} rows saved (${c:.2f})")
+    return out
+
+
+BBO_COLS = {"bid_px_00": "bid", "ask_px_00": "ask", "bid_sz_00": "bid_sz", "ask_sz_00": "ask_sz",
+            "bid_ct_00": "bid_ct", "ask_ct_00": "ask_ct"}
+
+
+def build_bbo(symbol: str, price_symbol: str | None = None, root: Path | None = None, schema: str = "bbo-1m") -> list[str]:
+    """Front-contract top-of-book per minute -> <symbol>_BBO (bid, ask, sizes, order counts, spread, imbalance). Free.
+    Snapshot times are floored to the minute they close (a 09:31:00 snapshot describes the book at the END of the
+    09:30 bar, so it is stamped 09:30 like that bar and is usable only from 09:31 - same as the bar's close)."""
+    files = sorted(((root or RAW) / f"{symbol}_{schema}").glob("*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"No raw {schema} for {symbol}")
+    parts = []
+    for f in files:
+        r = pd.read_parquet(f)
+        ts = pd.DatetimeIndex(r["ts_recv"] if "ts_recv" in r else r.index).tz_convert("UTC")
+        keep = {k: v for k, v in BBO_COLS.items() if k in r}
+        x = r[list(keep)].rename(columns=keep)
+        x.index = (ts - pd.Timedelta(seconds=1)).floor("1min").rename("ts")   # snapshot at the bar's close
+        x["symbol"] = r["symbol"].astype(str).to_numpy()
+        parts.append(outrights(x, symbol))
+    b = pd.concat(parts).reset_index().drop_duplicates(["ts", "symbol"], keep="last").set_index(["ts", "symbol"])
+    front = store.read(price_symbol or symbol, "1m")["contract"]
+    tsl = b.index.get_level_values("ts")
+    front = front[(front.index >= tsl.min()) & (front.index <= tsl.max())]
+    key = pd.MultiIndex.from_arrays([front.index, symbol + expiry(front)], names=["ts", "symbol"])
+    out = b.reindex(key).droplevel("symbol")
+    have = out.notna().all(axis=1) if len(out.columns) else pd.Series(False, index=out.index)
+    out = out[have].astype(float)
+    if {"bid_sz", "ask_sz"} <= set(out):
+        tot = (out["bid_sz"] + out["ask_sz"]).replace(0, np.nan)
+        out["imbalance"] = (out["bid_sz"] - out["ask_sz"]) / tot
+    if {"bid", "ask"} <= set(out):
+        out["spread"] = out["ask"] - out["bid"]
+        # alignment guard (no lookahead): the snapshot stamped t must look like bar t's close, NOT like bar t+1's
+        # close. If it matches the NEXT bar better, the timestamps would leak the future - refuse to store.
+        full = store.read(price_symbol or symbol, "1m")
+        raw_close = full["close"] - (full["adj"] if "adj" in full else 0.0)
+        mid = (out["bid"] + out["ask"]) / 2
+        e_now = float((mid - raw_close.reindex(out.index)).abs().median())
+        e_next = float((mid - raw_close.shift(-1).reindex(out.index)).abs().median())
+        if not e_now <= e_next:
+            raise DataValidationError(f"{symbol} {schema}: snapshots match the NEXT bar's close better than their own "
+                                      f"(median error {e_next:.2f} vs {e_now:.2f} pts) - timestamps would leak the "
+                                      f"future; not stored")
+    store.write(out, f"{symbol}_BBO", "1m")
+    return [f"[OK] {symbol}_BBO: {len(out):,} one-minute book snapshots {out.index.min()} -> {out.index.max()}; "
+            f"front-contract coverage {have.mean():.1%} of price bars in range; columns {list(out.columns)}"]

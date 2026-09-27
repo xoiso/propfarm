@@ -50,6 +50,17 @@ def databento_cost(parent: str, start: str, end: str, dataset: str = "GLBX.MDP3"
                                                 schema=schema, start=start, end=end))
 
 
+def databento_raw(parent: str, start: str, end: str, dataset: str, schema: str) -> pd.DataFrame:
+    """Any Databento schema, vendor frame as-is (index = receive time, UTC). Only after the owner approved the cost."""
+    store = _db_client().timeseries.get_range(dataset=dataset, symbols=[parent], stype_in="parent",
+                                              schema=schema, start=start, end=end)
+    df = store.to_df()
+    df.index = pd.DatetimeIndex(df.index).tz_convert("UTC")
+    if "ts_recv" not in df.columns:
+        df["ts_recv"] = df.index
+    return df
+
+
 def databento_trades(parent: str, start: str, end: str, dataset: str = "GLBX.MDP3") -> pd.DataFrame:
     """Every trade of every contract of a root, with the aggressor side. Only call after the owner approved the
     cost (see propfarm.data.orderflow.fetch_trades). Returns index ts (UTC, exchange time), symbol, price, size, side."""

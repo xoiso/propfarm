@@ -98,10 +98,11 @@ def cmd_fetch(a) -> None:
                     approved.append(cost)
                 return ok
 
-            if a.schema == "trades":
+            if a.schema in ("trades", "bbo-1m"):
                 from propfarm.data import orderflow
+                fetch = orderflow.fetch_trades if a.schema == "trades" else orderflow.fetch_bbo
                 try:
-                    rep = orderflow.fetch_trades(s, a.start, a.end, approve, a.max_cost, record=billing.record_spend)
+                    rep = fetch(s, a.start, a.end, approve, a.max_cost, record=billing.record_spend)
                 except RuntimeError as e:     # cancelled / blocked / over --max-cost: plain message, no traceback
                     print(f"{RED_BOLD}{e}{RESET}")
                     continue
@@ -281,8 +282,8 @@ def main() -> None:
     f.add_argument("--end", default=pd.Timestamp.now("UTC").strftime("%Y-%m-%d"))
     f.add_argument("--source", choices=["databento", "yahoo"], default="databento")
     f.add_argument("--max-cost", type=float, default=25.0, help="refuse Databento downloads above this USD estimate")
-    f.add_argument("--schema", choices=["ohlcv-1m", "trades"], default="ohlcv-1m",
-                   help="trades = every trade with aggressor side (order flow), downloaded month by month")
+    f.add_argument("--schema", choices=["ohlcv-1m", "trades", "bbo-1m"], default="ohlcv-1m",
+                   help="trades = every trade with aggressor side (month by month); bbo-1m = top of book each minute")
     f.add_argument("--allow-card", action="store_true",
                    help="owner only: allow a download that could reach the bank card (credit-only by default)")
     f.set_defaults(fn=cmd_fetch)
@@ -295,7 +296,9 @@ def main() -> None:
     fl = d.add_parser("flow", help="aggregate downloaded trades into 1m order-flow bars (free)")
     fl.add_argument("--symbol", required=True)
     fl.add_argument("--price-symbol", default=None, help="continuous price series whose front contract to follow")
-    fl.set_defaults(fn=lambda a: print("\n".join(__import__("propfarm.data.orderflow", fromlist=["x"]).build_flow(a.symbol, a.price_symbol))))
+    fl.add_argument("--kind", choices=["trades", "bbo"], default="trades")
+    fl.set_defaults(fn=lambda a: print("\n".join(getattr(__import__("propfarm.data.orderflow", fromlist=["x"]),
+                    "build_flow" if a.kind == "trades" else "build_bbo")(a.symbol, a.price_symbol))))
     cr = d.add_parser("credit", help="show/set remaining Databento credit")
     cr.add_argument("--set", type=float, help="balance shown on databento.com -> Billing")
     cr.set_defaults(fn=cmd_credit)
