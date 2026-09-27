@@ -1,0 +1,332 @@
+[
+  {
+    "candidate_id": "breakout_basket_2026_09",
+    "components": [
+      "orb@v2",
+      "noise_area@v1",
+      "nr_breakout@v1"
+    ],
+    "definition_hash": "101ce3a3f362f306",
+    "params": {
+      "orb@v2": {
+        "or_min": 30,
+        "until": "12:00",
+        "stop": "or",
+        "target": "none",
+        "exit": "15:55",
+        "trail": "none",
+        "vol": "none"
+      },
+      "noise_area@v1": {
+        "lookback": 10,
+        "mult": 1.5,
+        "check": 30,
+        "stop": "half",
+        "vol": "skip_high"
+      },
+      "nr_breakout@v1": {
+        "n": 4,
+        "inside": false,
+        "or_min": 30,
+        "trail": "none"
+      }
+    },
+    "opened_utc": "2026-09-27T05:32:04+00:00",
+    "result": {
+      "candidate": "breakout_basket_2026_09",
+      "definition_hash": "101ce3a3f362f306",
+      "components": {
+        "orb@v2": {
+          "pick": {
+            "or_min": 30,
+            "until": "12:00",
+            "stop": "or",
+            "target": "none",
+            "exit": "15:55",
+            "trail": "none",
+            "vol": "none"
+          },
+          "index": 572,
+          "train_t": 2.767807882389307,
+          "val_exp": 17.69024390243903,
+          "val_trades": 123,
+          "train": "2023-03-23..2025-03-04",
+          "val": "2025-03-05..2025-08-28",
+          "action": "trade",
+          "vault": {
+            "trades": 250,
+            "expectancy": -6.073999999999998,
+            "t_stat": -0.27606962087009196,
+            "profit_factor": 0.9559244402389407,
+            "net": -1518.4999999999995,
+            "gross": -801.0,
+            "costs": 717.5,
+            "win_rate": 0.496,
+            "daily_t": -0.2760874153204305
+          }
+        },
+        "noise_area@v1": {
+          "pick": {
+            "lookback": 10,
+            "mult": 1.5,
+            "check": 30,
+            "stop": "half",
+            "vol": "skip_high"
+          },
+          "index": 11,
+          "train_t": 2.9547383719340607,
+          "val_exp": -44.715151515151504,
+          "val_trades": 33,
+          "train": "2023-03-23..2025-03-04",
+          "val": "2025-03-05..2025-08-28",
+          "action": "stand aside (failed validation)"
+        },
+        "nr_breakout@v1": {
+          "pick": {
+            "n": 4,
+            "inside": false,
+            "or_min": 30,
+            "trail": "none"
+          },
+          "index": 4,
+          "train_t": 2.198862912757988,
+          "val_exp": -53.56842105263155,
+          "val_trades": 38,
+          "train": "2023-03-23..2025-03-04",
+          "val": "2025-03-05..2025-08-28",
+          "action": "stand aside (failed validation)"
+        }
+      },
+      "vault": "2025-09-01..2026-08-31",
+      "days": 259,
+      "basket": {
+        "trades": 250,
+        "net": -1518.499999999999,
+        "daily_t": -0.2760874153204305,
+        "annual_sharpe": -0.2723309489185942,
+        "max_drawdown": -7362.499999999992,
+        "worst_day": -785.2
+      },
+      "live_components": 1,
+      "eval_gate": {
+        "lucid_pro_50k": {
+          "best_size": 2,
+          "evals": 40,
+          "pass_rate": 0.475,
+          "fail_rate": 0.525,
+          "median_days_to_pass": 23.0,
+          "by_size": {
+            "1": {
+              "evals": 40,
+              "pass_rate": 0.25,
+              "fail_rate": 0.425,
+              "median_days_to_pass": 45.0
+            },
+            "2": {
+              "evals": 40,
+              "pass_rate": 0.475,
+              "fail_rate": 0.525,
+              "median_days_to_pass": 23.0
+            },
+            "3": {
+              "evals": 40,
+              "pass_rate": 0.275,
+              "fail_rate": 0.725,
+              "median_days_to_pass": 10.0
+            },
+            "4": {
+              "evals": 40,
+              "pass_rate": 0.2,
+              "fail_rate": 0.8,
+              "median_days_to_pass": 4.5
+            },
+            "5": {
+              "evals": 40,
+              "pass_rate": 0.25,
+              "fail_rate": 0.75,
+              "median_days_to_pass": 3.0
+            },
+            "6": {
+              "evals": 40,
+              "pass_rate": 0.3,
+              "fail_rate": 0.7,
+              "median_days_to_pass": 3.0
+            },
+            "8": {
+              "evals": 40,
+              "pass_rate": 0.3,
+              "fail_rate": 0.7,
+              "median_days_to_pass": 2.0
+            },
+            "10": {
+              "evals": 40,
+              "pass_rate": 0.25,
+              "fail_rate": 0.75,
+              "median_days_to_pass": 1.0
+            },
+            "12": {
+              "evals": 40,
+              "pass_rate": 0.2,
+              "fail_rate": 0.8,
+              "median_days_to_pass": 1.0
+            },
+            "15": {
+              "evals": 40,
+              "pass_rate": 0.2,
+              "fail_rate": 0.8,
+              "median_days_to_pass": 1.0
+            },
+            "20": {
+              "evals": 40,
+              "pass_rate": 0.175,
+              "fail_rate": 0.825,
+              "median_days_to_pass": 1.0
+            },
+            "25": {
+              "evals": 40,
+              "pass_rate": 0.05,
+              "fail_rate": 0.95,
+              "median_days_to_pass": 1.0
+            },
+            "30": {
+              "evals": 40,
+              "pass_rate": 0.05,
+              "fail_rate": 0.95,
+              "median_days_to_pass": 1.0
+            },
+            "40": {
+              "evals": 40,
+              "pass_rate": 0.025,
+              "fail_rate": 0.975,
+              "median_days_to_pass": 1.0
+            }
+          }
+        },
+        "lucid_pro_50k_owner": {
+          "best_size": 2,
+          "evals": 40,
+          "pass_rate": 0.275,
+          "fail_rate": 0.725,
+          "median_days_to_pass": 24.0,
+          "by_size": {
+            "1": {
+              "evals": 40,
+              "pass_rate": 0.175,
+              "fail_rate": 0.525,
+              "median_days_to_pass": 53.0
+            },
+            "2": {
+              "evals": 40,
+              "pass_rate": 0.275,
+              "fail_rate": 0.725,
+              "median_days_to_pass": 24.0
+            },
+            "3": {
+              "evals": 40,
+              "pass_rate": 0.125,
+              "fail_rate": 0.875,
+              "median_days_to_pass": 9.0
+            },
+            "4": {
+              "evals": 40,
+              "pass_rate": 0.05,
+              "fail_rate": 0.95,
+              "median_days_to_pass": 5.5
+            },
+            "5": {
+              "evals": 40,
+              "pass_rate": 0.05,
+              "fail_rate": 0.95,
+              "median_days_to_pass": 5.0
+            },
+            "6": {
+              "evals": 40,
+              "pass_rate": 0.075,
+              "fail_rate": 0.925,
+              "median_days_to_pass": 4.0
+            },
+            "8": {
+              "evals": 40,
+              "pass_rate": 0.075,
+              "fail_rate": 0.9,
+              "median_days_to_pass": 6.0
+            },
+            "10": {
+              "evals": 40,
+              "pass_rate": 0.05,
+              "fail_rate": 0.95,
+              "median_days_to_pass": 9.0
+            },
+            "12": {
+              "evals": 40,
+              "pass_rate": 0.025,
+              "fail_rate": 0.975,
+              "median_days_to_pass": 3.0
+            },
+            "15": {
+              "evals": 40,
+              "pass_rate": 0.0,
+              "fail_rate": 0.975,
+              "median_days_to_pass": null
+            },
+            "20": {
+              "evals": 40,
+              "pass_rate": 0.0,
+              "fail_rate": 1.0,
+              "median_days_to_pass": null
+            },
+            "25": {
+              "evals": 40,
+              "pass_rate": 0.0,
+              "fail_rate": 1.0,
+              "median_days_to_pass": null
+            },
+            "30": {
+              "evals": 40,
+              "pass_rate": 0.0,
+              "fail_rate": 1.0,
+              "median_days_to_pass": null
+            },
+            "40": {
+              "evals": 40,
+              "pass_rate": 0.0,
+              "fail_rate": 1.0,
+              "median_days_to_pass": null
+            }
+          }
+        }
+      },
+      "checks": {
+        "daily t-stat >= 2.0": false,
+        "net > 0": false,
+        "lucid_pro_50k: eval pass rate >= 40% at best size": true,
+        "lucid_pro_50k: at least as many evals passed as failed": false,
+        "lucid_pro_50k_owner: eval pass rate >= 40% at best size": false,
+        "lucid_pro_50k_owner: at least as many evals passed as failed": false
+      },
+      "verdict": "NOT CONFIRMED",
+      "opened_utc": "2026-09-27T05:32:04+00:00",
+      "fingerprints": {
+        "spec_hashes": {
+          "orb@v2": "8399d0f3c309a953",
+          "noise_area@v1": "abfbbfc88ee2b8e6",
+          "nr_breakout@v1": "bf747dbd2f374ed6"
+        },
+        "code_hash": "7f017fa123d087f8",
+        "config_hashes": {
+          "candidates.yaml": "c8f3c1600cee8ced",
+          "data.yaml": "611703d9ef547c37",
+          "execution.yaml": "3f5af88f415583ba",
+          "firms.yaml": "90d90abcda742c63",
+          "instruments.yaml": "9d56a3a3e6cc242c",
+          "kill_criteria.yaml": "e7a4ece092cb21e9",
+          "research.yaml": "0a8ed5401cc59e9b",
+          "vault.yaml": "720d734326180120"
+        },
+        "data_hash_research": "db95f4d5db35e3eb",
+        "data_hash_vault": "ef086cb06dc5bac7",
+        "kill_criteria_version": 4
+      }
+    }
+  }
+]

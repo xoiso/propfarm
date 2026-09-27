@@ -30,8 +30,14 @@ out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, t
   * A failed strategy is never "fixed and retested" silently: a modification is a new family version.
   * Verdicts come only from stitched walk-forward TEST windows: PASS / FAIL / INCONCLUSIVE with reasons.
 - Prop eval pass rates are not evidence of edge (small size makes any strategy "pass" sometimes).
-- LUCID RULES ARE HARD CONSTRAINTS (owner instruction 2026-09-26): every strategy's stitched walk-forward test is
-  run through back-to-back LucidPro evals; ANY max-loss breach = FAIL, never a reduced score. Rules live in
+- LUCID RULES ARE HARD CONSTRAINTS inside every simulated eval (MLL, DLL, lock, contract limit, 16:45 flat).
+  Kill criteria v4 (owner decision 2026-09-27, "option B"): a breach fails THAT eval, as in real life, not the
+  strategy; PASS additionally needs >= 40% of 60-day LucidPro evals passed (and pass >= fail) at the best legal
+  size, both profiles. (v2/v3 "any breach anywhere = FAIL" kept only for the families evaluated under it.)
+- MONEY: downloads are CREDIT-ONLY (owner 2026-09-27): main.py credit_lock blocks anything that could exceed the
+  remaining Databento credit minus a $3 buffer, before even asking; --allow-card exists only for Iso to type.
+- VAULT: `python main.py lab confirm <candidate> --one-look` (config/candidates.yaml) is the ONLY way to open it;
+  one look per candidate, a family can touch it once ever, full result + fingerprints in results/vault_log.json. Rules live in
   config/firms.yaml (lucid_pro_* official + *_owner variants), explained in docs/lucid_rules.md. Official and
   owner-stated versions differ on the MLL lock point and eval consistency - both are enforced until Iso decides.
   Re-verify on Lucid's site before ANY live eval and flag Iso if numbers differ.
@@ -119,3 +125,12 @@ then parquet is used anywhere.
   Sharpe 1 36%, Sharpe 2 51%, Sharpe 3 65%, Sharpe 4 80%. Any-breach over a 13-year stitched test rejects even a
   Sharpe-2 strategy 1-96% of the time depending only on its daily volatility at 1 micro. Eval fee ~$140 one-time
   (third-party listing, verify). Owner decision pending on how the prop rule should gate verdicts.
+- 2026-09-27 order-flow tooling: Databento `trades` schema quotes (`data cost --schema`), month-by-month download
+  (`data fetch --schema trades`, raw months saved first, never re-bought), 1m flow bars (`data flow`: buy/sell
+  aggressor volume, big lots, delta; front contract). Waiting for the owner's free quotes to choose what to buy.
+- 2026-09-27 VAULT OPENED (first look) for breakout_basket_2026_09 (orb v2 + noise_area v1 + nr_breakout v1, each
+  with its next walk-forward pick): NOT CONFIRMED. Only orb traded (the other two failed their last validation
+  window): -$1,518, -$6.07/trade, daily t -0.28 over 2025-09..2026-08. The "breakouts work since 2021" pattern
+  did not continue. These 3 families can never use the vault again. Batch 4 retired (evaluated under v3).
+  Scoreboard: 14 families + 1 basket, 0 PASS. OHLCV-only NQ day-trading ideas at this level look exhausted;
+  next real shot is order flow.

@@ -188,3 +188,6 @@ for _f in [
            {"open_confirmation": {"confirm": "none"}, "trailing_stop": {"trail": "none"}}, deps=(T, _common)),
 ]:
     FAMILIES[_f.name] = _f
+
+for _n in ("trend_pullback", "nr_breakout", "trend_dip", "trend_day"):
+    FAMILIES[_n].retired = True     # batch 4: evaluated 2026-09-27 under kill criteria v3 (0 PASS); set apart: keeps hashes

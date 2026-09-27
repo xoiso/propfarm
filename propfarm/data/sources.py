@@ -44,9 +44,23 @@ def _db_client():
     return db.Historical(key)
 
 
-def databento_cost(parent: str, start: str, end: str, dataset: str = "GLBX.MDP3") -> float:
+def databento_cost(parent: str, start: str, end: str, dataset: str = "GLBX.MDP3", schema: str = "ohlcv-1m") -> float:
+    """Free price quote (metadata.get_cost) - nothing is downloaded or billed."""
     return float(_db_client().metadata.get_cost(dataset=dataset, symbols=[parent], stype_in="parent",
-                                                schema="ohlcv-1m", start=start, end=end))
+                                                schema=schema, start=start, end=end))
+
+
+def databento_trades(parent: str, start: str, end: str, dataset: str = "GLBX.MDP3") -> pd.DataFrame:
+    """Every trade of every contract of a root, with the aggressor side. Only call after the owner approved the
+    cost (see propfarm.data.orderflow.fetch_trades). Returns index ts (UTC, exchange time), symbol, price, size, side."""
+    store = _db_client().timeseries.get_range(dataset=dataset, symbols=[parent], stype_in="parent",
+                                              schema="trades", start=start, end=end)
+    df = store.to_df()
+    ts = pd.DatetimeIndex(df["ts_event"] if "ts_event" in df else df.index).tz_convert("UTC")
+    out = pd.DataFrame({"symbol": df["symbol"].astype(str).to_numpy(), "price": df["price"].astype(float).to_numpy(),
+                        "size": df["size"].astype("int32").to_numpy(), "side": df["side"].astype(str).to_numpy()},
+                       index=ts.rename("ts"))
+    return out.sort_index()
 
 
 def databento_futures(parent: str, start: str, end: str, dataset: str = "GLBX.MDP3",

@@ -1,12 +1,23 @@
 # PREDEFINED verdict rules. Frozen into each family's preregistration before its first run; editing this file
 # afterwards makes every registered family refuse to run until re-registered as a NEW version (new trials).
-version: 3
+version: 4
 # v2 (2026-09-26): LucidPro evaluation rules added as HARD constraints at the owner's instruction.
 # v3 (2026-09-26): Lucid session rule enforced by the engine: flat by 16:45 ET and before holiday early closes.
-prop_hard_constraints:           # any breach anywhere in the stitched walk-forward test -> FAIL (not a lower score)
-  profiles: [lucid_pro_50k, lucid_pro_50k_owner]   # official + owner-stated (see docs/lucid_rules.md); all must hold
-  contracts_micros: 1            # position size the strategies are tested at (MNQ micros)
+# v4 (2026-09-27, owner decision "option B"): a Lucid breach fails THAT eval, as in real life - not the strategy.
+#     Why: over a 13-year stitched test, "any breach anywhere = FAIL" rejected even Sharpe-2 strategies 1-96% of the
+#     time depending only on day-to-day volatility (Monte Carlo, CLAUDE.md). The strategy is now judged on edge (below)
+#     plus how often it passes a LucidPro eval at its best size. Lucid rules themselves are unchanged and still hard
+#     inside every simulated eval (MLL, DLL, lock, contract limit, 16:45 flat).
+lucid:
+  profiles: [lucid_pro_50k, lucid_pro_50k_owner]   # official + owner-stated (see docs/lucid_rules.md); both must pass
   flat_by_et: "16:44"            # leave at the 16:44 bar open (Lucid auto-liquidates 16:45 ET); no entries until 18:00
+  base_contracts_micros: 1       # the backtest trades 1 MNQ; eval sizes scale its P&L (costs are per contract)
+  eval_gate:                     # PASS requires, for every profile, at the best size:
+    sizes_micros: [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]
+    horizon_days: 60             # an eval counts as passed only if it passes within 60 trading days
+    start_every_days: 5          # start an eval on every 5th traded test day
+    pass_rate_ge: 0.40           # (a strategy with NO edge reaches ~25% at its best size; Sharpe 2 ~51%)
+    pass_ge_fail: true           # and more evals passed than failed
 evidence_floor:
   min_oos_trades: 100            # stitched walk-forward test trades; fewer -> INCONCLUSIVE (not enough evidence)
   min_folds: 3

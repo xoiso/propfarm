@@ -159,8 +159,9 @@ def verdict(ev: dict, kc: dict) -> tuple[str, list[str], list[str]]:
         fails.append(f"parameter spike: only {ev['robustness_frac']:.0%} of one-step perturbations profitable in test")
     if ev["folds_positive_frac"] == ev["folds_positive_frac"] and ev["folds_positive_frac"] < f["folds_positive_frac_lt"]:
         fails.append(f"only {ev['folds_positive_frac']:.0%} of traded walk-forward folds profitable")
+    v4 = "lucid" in kc                     # v4: a Lucid breach fails that eval, not the strategy (see eval gate)
     for prof, r in ev.get("prop", {}).items():
-        if r["breached"]:
+        if r["breached"] and not v4:
             fails.append(f"prop hard constraint {prof}: {r['breach_reason']} on {r['breach_day']} "
                          f"(after {r['evals_passed']} passed eval(s))")
     cat = f["catastrophic_regime"]
@@ -183,6 +184,18 @@ def verdict(ev: dict, kc: dict) -> tuple[str, list[str], list[str]]:
             gaps.append(f"{name} {v:.2f} below PASS bar {thr}" if v == v else f"{name} unavailable")
     if not ev["cost_stress"]["expectancy"] > p["cost_stress_expectancy_gt"]:
         gaps.append("not profitable under cost stress")
+    if v4:
+        g = kc["lucid"]["eval_gate"]
+        for prof in kc["lucid"]["profiles"]:
+            r = ev.get("eval_gate", {}).get(prof)
+            if not r or r["pass_rate"] != r["pass_rate"]:
+                gaps.append(f"{prof}: eval gate could not be computed")
+                continue
+            if r["pass_rate"] < g["pass_rate_ge"]:
+                gaps.append(f"{prof}: passes {r['pass_rate']:.0%} of {g['horizon_days']}-day evals at its best size "
+                            f"({r['best_size']} micros) - below the {g['pass_rate_ge']:.0%} bar")
+            if g.get("pass_ge_fail") and r["pass_rate"] < r["fail_rate"]:
+                gaps.append(f"{prof}: more evals failed ({r['fail_rate']:.0%}) than passed ({r['pass_rate']:.0%})")
     return ("INCONCLUSIVE" if gaps else "PASS"), fails, gaps
 
 
@@ -202,9 +215,9 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + fam.key.replace("@", "_")
     em = ExecutionModel.load(symbol)
     ctx = Context(m1, d1)
-    prop_cfg = kc.get("prop_hard_constraints") or {}
-    mkt = Market(m1, ExecConfig(qty=int(prop_cfg.get("contracts_micros", 1)),
-                                flat_et=str(prop_cfg.get("flat_by_et", ExecConfig.flat_et))))
+    prop_cfg = kc.get("prop_hard_constraints") or kc.get("lucid") or {}   # v2/v3 hard constraint | v4 eval gate
+    base_qty = int(prop_cfg.get("contracts_micros", prop_cfg.get("base_contracts_micros", 1)))
+    mkt = Market(m1, ExecConfig(qty=base_qty, flat_et=str(prop_cfg.get("flat_by_et", ExecConfig.flat_et))))
     prov = {"run_id": run_id, "family": fam.key, "spec_hash": reg["spec_hash"], "code_hash": provenance.code_hash(),
             "config_hashes": provenance.config_hashes(), "data_hash_m1": provenance.data_hash(m1),
             "data_hash_d1": provenance.data_hash(d1), "research_range": [str(days[0].date()), str(days[-1].date())] if len(days) else None,
@@ -308,14 +321,19 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
                                  "expectancy_without": float(a.net_pnl.mean()) if len(a) else np.nan,
                                  "expectancy_with": ev["oos"]["expectancy"]}
     ev["regimes"] = regime_table(oos, ctx)
-    # prop-firm HARD constraints: consecutive evals over the whole stitched test; any breach = FAIL
-    ev["prop"] = {}
+    # Lucid: v2/v3 = consecutive evals over the whole stitched test, any breach = FAIL. v4 = a breach fails that eval
+    # only; the strategy must reach the eval pass-rate gate at its best size (days of TRADED folds only).
+    ev["prop"], ev["eval_gate"], ev["kill_criteria_version"] = {}, {}, kc.get("version")
     if prop_cfg:
         dt = farm.day_table(oos, test_days) if len(oos) else pd.DataFrame({"pnl": 0.0, "low": 0.0}, index=test_days)
+        traded_days = pd.Index(sorted(set().union(*[set(f.test) for f in folds
+                                                     if any(r["fold"] == f.k and r["action"] == "traded" for r in fold_rows)])))
         ev["prop_readout"] = {}
         for prof in prop_cfg["profiles"]:
             rules = farm.load_rules(prof)
-            ev["prop"][prof] = farm.hard_constraint(dt, rules, int(prop_cfg.get("contracts_micros", 1)))
+            ev["prop"][prof] = farm.hard_constraint(dt, rules, base_qty)
+            if "eval_gate" in prop_cfg:
+                ev["eval_gate"][prof] = farm.eval_gate(dt.loc[dt.index.isin(traded_days)], rules, **prop_cfg["eval_gate"])
             roll = farm.summarize(farm.rolling(dt, rules, step=5))        # information only, not in the verdict
             ev["prop_readout"][prof] = {**farm.sequential(dt, rules),
                                         "rolling_pass_rate": roll["pass_rate"], "rolling_fail_rate": roll["fail_rate"],
@@ -356,7 +374,9 @@ def report(ev: dict, fam: Family) -> str:
           f"- gross ${_f(o['gross'])} | costs ${_f(o.get('costs', 0.0))} | NET ${_f(o['net'])}",
           f"- cost stress x{ev['cost_stress']['multiplier']}: ${_f(ev['cost_stress']['expectancy'])}/trade",
           f"- folds: {ev['n_folds']} total, {ev['n_folds_traded']} traded, {_f(ev['folds_positive_frac'], True)} of traded profitable", "",
-          "## Prop-firm hard constraints (consecutive evals over the whole test; any breach = FAIL)"] + [
+          ("## Back-to-back evals at 1 micro (INFORMATION under kill criteria v4 - a breach fails that eval only)"
+           if ev.get("kill_criteria_version", 0) and ev["kill_criteria_version"] >= 4 else
+           "## Prop-firm hard constraints (consecutive evals over the whole test; any breach = FAIL)")] + [
           f"- {k}: {'BREACHED ' + str(r['breach_reason']) + ' on ' + str(r['breach_day']) if r['breached'] else 'no breach'}"
           f" | evals passed {r['evals_passed']} of {r['evals_started']} started"
           + (f" | median days to pass {float(np.median(r['days_to_pass'])):.0f}" if r['days_to_pass'] else "")
@@ -366,7 +386,12 @@ def report(ev: dict, fam: Family) -> str:
           + (f" (median {r['median_days_to_pass']:.0f} trading days to pass)" if r['median_days_to_pass'] else "")
           + f" | starting on every 5th test day: pass {_f(r['rolling_pass_rate'], True)} (median"
           f" {_f(r['rolling_median_days_to_pass'])} trading days), fail {_f(r['rolling_fail_rate'], True)}"
-          for k, r in ev.get("prop_readout", {}).items()] + ["",
+          for k, r in ev.get("prop_readout", {}).items()] + ([""] + [
+          "## Lucid eval gate (v4): evals started every few test days, each must pass within the horizon"] + [
+          f"- {k}: best size {g['best_size']} micros -> pass {_f(g['pass_rate'], True)}, fail {_f(g['fail_rate'], True)}"
+          + (f", median {g['median_days_to_pass']:.0f} trading days to pass" if g.get('median_days_to_pass') else "")
+          + f" ({g.get('evals', 0)} evals)" for k, g in ev.get("eval_gate", {}).items()]
+          if ev.get("eval_gate") else []) + ["",
           "## Null tests (share of random alternatives beaten)"] + [f"- {k}: {_f(v, True)}" for k, v in ev["nulls"].items()]
     L += ["", "## Robustness and multiple testing",
           f"- one-step parameter perturbations profitable in test: {_f(ev['robustness_frac'], True)}",

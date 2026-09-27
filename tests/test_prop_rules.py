@@ -78,8 +78,57 @@ def test_any_breach_in_a_backtest_fails_the_whole_run():
     assert not farm.hard_constraint(ok, R, contracts_micros=41)["contracts_ok"]
 
 
-def test_breach_forces_FAIL_verdict_even_if_everything_else_passes():
+def _kc_v3():
+    """Kill criteria v3 as frozen in batch-4 preregistrations (any breach = FAIL) - kept for the record."""
+    import json
+    from pathlib import Path
+    return json.loads((Path(prereg.PREREG) / "trend_day@v1.json").read_text())["kill_criteria"]
+
+
+def _good_ev():
+    return {"oos": {"trades": 300, "expectancy": 20.0, "t_stat": 3.0, "profit_factor": 1.5},
+            "cost_stress": {"multiplier": 1.5, "expectancy": 15.0}, "nulls": {"a": 0.99}, "robustness_frac": 0.8,
+            "folds_positive_frac": 0.8, "n_folds_traded": 5, "dsr": 0.97,
+            "regimes": pd.DataFrame(columns=["dimension", "regime", "trades", "t_stat"]),
+            "prop": {"lucid_pro_50k": {"breached": False}, "lucid_pro_50k_owner": {"breached": False}},
+            "eval_gate": {p: {"best_size": 8, "pass_rate": 0.55, "fail_rate": 0.30, "evals": 300}
+                          for p in ("lucid_pro_50k", "lucid_pro_50k_owner")}}
+
+
+def test_v4_breach_fails_the_eval_not_the_strategy():
     kc = yaml.safe_load(prereg.KILL.read_text())
+    assert kc["version"] >= 4
+    ev = _good_ev()
+    ev["prop"]["lucid_pro_50k"] = {"breached": True, "breach_reason": "max loss", "breach_day": "2023-03-10",
+                                   "evals_passed": 2}
+    assert pipeline.verdict(ev, kc)[0] == "PASS"
+
+
+def test_v4_eval_gate_blocks_pass_when_pass_rate_is_low_or_fails_dominate():
+    kc = yaml.safe_load(prereg.KILL.read_text())
+    ev = _good_ev()
+    ev["eval_gate"]["lucid_pro_50k_owner"] = {"best_size": 5, "pass_rate": 0.30, "fail_rate": 0.60, "evals": 300}
+    v, fails, gaps = pipeline.verdict(ev, kc)
+    assert v == "INCONCLUSIVE" and not fails and any("below the 40% bar" in g for g in gaps)
+    assert any("more evals failed" in g for g in gaps)
+    ev = _good_ev()
+    del ev["eval_gate"]["lucid_pro_50k"]
+    assert pipeline.verdict(ev, kc)[0] == "INCONCLUSIVE"
+
+
+def test_eval_gate_scales_size_and_respects_horizon_and_contract_limit():
+    R = farm.load_rules("lucid_pro_50k")
+    days = pd.date_range("2024-01-01", periods=300, freq="B")
+    df = pd.DataFrame({"pnl": 40.0, "low": -10.0}, index=days)          # +$40/day at 1 micro
+    g = farm.eval_gate(df, R, sizes_micros=[1, 2, 4, 50], horizon_days=60, start_every_days=5)
+    assert 50 not in g["by_size"]                                       # above the 40-micro limit: not allowed
+    assert g["by_size"][1]["pass_rate"] == 0.0                          # 75 days needed > 60-day horizon
+    assert g["by_size"][2]["pass_rate"] == 1.0 and g["by_size"][2]["median_days_to_pass"] == 38
+    assert g["best_size"] == 2                                          # ties go to the smaller size
+
+
+def test_v3_breach_forces_FAIL_verdict_even_if_everything_else_passes():
+    kc = _kc_v3()
     ev = {"oos": {"trades": 300, "expectancy": 20.0, "t_stat": 3.0, "profit_factor": 1.5},
           "cost_stress": {"multiplier": 1.5, "expectancy": 15.0}, "nulls": {"a": 0.99}, "robustness_frac": 0.8,
           "folds_positive_frac": 0.8, "n_folds_traded": 5, "dsr": 0.97,
@@ -94,7 +143,8 @@ def test_breach_forces_FAIL_verdict_even_if_everything_else_passes():
 
 def test_kill_criteria_enforce_both_profiles():
     kc = yaml.safe_load(prereg.KILL.read_text())
-    assert set(kc["prop_hard_constraints"]["profiles"]) == {"lucid_pro_50k", "lucid_pro_50k_owner"}
+    assert set(kc["lucid"]["profiles"]) == {"lucid_pro_50k", "lucid_pro_50k_owner"}
+    assert kc["lucid"]["flat_by_et"] == "16:44"
 
 
 # ---- Lucid session rule: flat by 16:45 ET (we leave at the 16:44 bar open) and before any early close ----
@@ -177,4 +227,4 @@ def test_sequential_readout_keeps_buying_evals_after_a_fail():
     df = pd.DataFrame({"pnl": p, "low": np.minimum(p, 0.0)}, index=pd.date_range("2024-01-01", periods=9))
     r = farm.sequential(df, rules)
     assert (r["passed"], r["failed"]) == (2, 1)
-    assert farm.hard_constraint(df, rules)["breached"]          # the verdict rule is unchanged: any breach = FAIL
+    assert farm.hard_constraint(df, rules)["breached"]          # still reported (v4: information, not a verdict)

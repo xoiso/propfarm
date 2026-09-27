@@ -163,7 +163,9 @@ def test_verdict_rules_are_mechanical():
     base = {"oos": {"trades": 300, "expectancy": 20.0, "t_stat": 3.0, "profit_factor": 1.5},
             "cost_stress": {"multiplier": 1.5, "expectancy": 15.0}, "nulls": {"a": 0.99, "b": 0.97},
             "robustness_frac": 0.8, "folds_positive_frac": 0.8, "n_folds_traded": 5, "dsr": 0.97,
-            "regimes": pd.DataFrame(columns=["dimension", "regime", "trades", "t_stat"])}
+            "regimes": pd.DataFrame(columns=["dimension", "regime", "trades", "t_stat"]),
+            "eval_gate": {p: {"best_size": 6, "pass_rate": 0.5, "fail_rate": 0.3, "evals": 200}
+                          for p in kc["lucid"]["profiles"]}}
     assert pipeline.verdict(base, kc)[0] == "PASS"
     assert pipeline.verdict({**base, "dsr": 0.6}, kc)[0] == "INCONCLUSIVE"
     assert pipeline.verdict({**base, "oos": {**base["oos"], "trades": 40}}, kc)[0] == "INCONCLUSIVE"

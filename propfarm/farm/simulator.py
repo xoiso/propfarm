@@ -121,6 +121,34 @@ def sequential(days_df: pd.DataFrame, rules: dict) -> dict:
             "median_days_to_fail": float(np.median(failed)) if failed else None}
 
 
+def eval_gate(days_df: pd.DataFrame, rules: dict, sizes_micros, horizon_days: int = 60, start_every_days: int = 5,
+              concurrent: int = 1, **_) -> dict:
+    """Kill criteria v4: an eval started on every `start_every_days`-th day, each given `horizon_days` trading days,
+    at each size. The backtest trades 1 micro and costs are per contract, so size k scales daily P&L and intraday
+    lows exactly by k. `concurrent` = positions that can be open at once (a basket of n strategies holds up to n x k
+    micros); sizes whose k x concurrent exceeds the account's micro limit are not allowed. Returns the best size
+    (highest pass rate; smaller size on ties) and the per-size table."""
+    maxm = rules["max_contracts"]["micros"]
+    p1, lo1 = days_df["pnl"].to_numpy(float), days_df["low"].to_numpy(float)
+    starts = range(0, max(len(p1) - horizon_days + 1, 0), start_every_days)
+    by = {}
+    for k in sizes_micros:
+        if k * max(int(concurrent), 1) > maxm:
+            continue
+        res = [run_eval(k * p1[i:i + horizon_days], k * lo1[i:i + horizon_days], rules) for i in starts]
+        st = np.array([r.status for r in res]) if res else np.array([])
+        dp = [r.days for r in res if r.status == "PASSED"]
+        by[int(k)] = {"evals": len(res), "pass_rate": float((st == "PASSED").mean()) if len(st) else float("nan"),
+                      "fail_rate": float((st == "FAILED").mean()) if len(st) else float("nan"),
+                      "median_days_to_pass": float(np.median(dp)) if dp else None}
+    ok = {k: v for k, v in by.items() if v["pass_rate"] == v["pass_rate"]}
+    if not ok:
+        return {"best_size": None, "evals": 0, "pass_rate": float("nan"), "fail_rate": float("nan"),
+                "median_days_to_pass": None, "by_size": by}
+    best = max(ok, key=lambda k: (ok[k]["pass_rate"], -k))
+    return {"best_size": best, **ok[best], "by_size": by}
+
+
 def rolling(days_df: pd.DataFrame, rules: dict, step: int = 1) -> pd.DataFrame:
     """Start a fresh eval on every `step`-th day of real history."""
     p, lo = days_df["pnl"].to_numpy(), days_df["low"].to_numpy()

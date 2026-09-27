@@ -57,6 +57,23 @@ def money_warning(cost: float) -> str:
     return "\n".join(f"{RED_BOLD}{ln}{RESET}" for ln in lines)
 
 
+CREDIT_BUFFER = 3.00   # local credit ledger can lag Databento's real balance: keep a safety margin
+
+
+def credit_lock(cost: float, allow_card: bool = False) -> bool:
+    """OWNER RULE (2026-09-27): downloads may use Databento credit only, never the bank card. Blocks (without even
+    asking) anything that would exceed the remaining credit minus a safety buffer, unless --allow-card is typed."""
+    sp = billing.split(cost)
+    if allow_card or cost <= sp.credit_before - CREDIT_BUFFER:
+        return True
+    if os.name == "nt":
+        os.system("")
+    print(f"{RED_BOLD}BLOCKED - credit-only mode: this ${cost:,.2f} download would need more than your remaining "
+          f"credit (${sp.credit_before:,.2f}, minus a ${CREDIT_BUFFER:.2f} safety buffer) and could reach your BANK CARD. "
+          f"Nothing downloaded, nothing charged.{RESET}")
+    return False
+
+
 def ask_owner(cost: float) -> bool:
     """Paid downloads need the owner to type 'yes' at the keyboard. No flag bypasses this."""
     if os.name == "nt":
@@ -76,11 +93,21 @@ def cmd_fetch(a) -> None:
             approved: list[float] = []
 
             def approve(cost: float) -> bool:
-                ok = ask_owner(cost)
+                ok = credit_lock(cost, a.allow_card) and ask_owner(cost)
                 if ok:
                     approved.append(cost)
                 return ok
 
+            if a.schema == "trades":
+                from propfarm.data import orderflow
+                try:
+                    rep = orderflow.fetch_trades(s, a.start, a.end, approve, a.max_cost, record=billing.record_spend)
+                except RuntimeError as e:     # cancelled / blocked / over --max-cost: plain message, no traceback
+                    print(f"{RED_BOLD}{e}{RESET}")
+                    continue
+                print(f"Credit left: ${billing.remaining_credit():.2f}")
+                print("\n".join(rep))
+                continue
             try:
                 rep = pipeline.futures_databento(s, a.start, a.end, a.max_cost, approve)
             finally:
@@ -132,7 +159,10 @@ def cmd_credit(a) -> None:
 def cmd_cost(a) -> None:
     for s in a.symbols:
         parent = pipeline.INSTR["futures"][s]["databento"]
-        print(f"{parent} ohlcv-1m {a.start} -> {a.end}: ${sources.databento_cost(parent, a.start, a.end):.2f}")
+        c = sources.databento_cost(parent, a.start, a.end, schema=a.schema)
+        sp = billing.split(c)
+        print(f"{parent} {a.schema} {a.start} -> {a.end}: ${c:.2f}  (credit now ${sp.credit_before:.2f}; "
+              f"{'fits in credit' if c <= sp.credit_before - CREDIT_BUFFER else 'EXCEEDS credit - would be blocked'})")
 
 
 def cmd_import(a) -> None:
@@ -222,6 +252,15 @@ def cmd_lab_ledger(a) -> None:
     print(json.dumps(ledger.totals(), indent=2))
 
 
+def cmd_lab_confirm(a) -> None:
+    from propfarm.lab import confirm
+    try:
+        res = confirm.confirm(a.candidate, one_look=a.one_look)
+    except RuntimeError as e:
+        sys.exit(str(e))
+    print(open(confirm.OUT / a.candidate / "report.md").read())
+
+
 def cmd_vault_status(a) -> None:
     from propfarm.engine import vault
     c = vault.config()
@@ -242,12 +281,21 @@ def main() -> None:
     f.add_argument("--end", default=pd.Timestamp.now("UTC").strftime("%Y-%m-%d"))
     f.add_argument("--source", choices=["databento", "yahoo"], default="databento")
     f.add_argument("--max-cost", type=float, default=25.0, help="refuse Databento downloads above this USD estimate")
+    f.add_argument("--schema", choices=["ohlcv-1m", "trades"], default="ohlcv-1m",
+                   help="trades = every trade with aggressor side (order flow), downloaded month by month")
+    f.add_argument("--allow-card", action="store_true",
+                   help="owner only: allow a download that could reach the bank card (credit-only by default)")
     f.set_defaults(fn=cmd_fetch)
     c = d.add_parser("cost", help="Databento price estimate, no download")
     c.add_argument("--symbols", nargs="+", required=True)
     c.add_argument("--start", required=True)
     c.add_argument("--end", required=True)
+    c.add_argument("--schema", default="ohlcv-1m", help="ohlcv-1m | trades | tbbo | bbo-1m | mbp-1 | mbp-10 ...")
     c.set_defaults(fn=cmd_cost)
+    fl = d.add_parser("flow", help="aggregate downloaded trades into 1m order-flow bars (free)")
+    fl.add_argument("--symbol", required=True)
+    fl.add_argument("--price-symbol", default=None, help="continuous price series whose front contract to follow")
+    fl.set_defaults(fn=lambda a: print("\n".join(__import__("propfarm.data.orderflow", fromlist=["x"]).build_flow(a.symbol, a.price_symbol))))
     cr = d.add_parser("credit", help="show/set remaining Databento credit")
     cr.add_argument("--set", type=float, help="balance shown on databento.com -> Billing")
     cr.set_defaults(fn=cmd_credit)
@@ -285,6 +333,10 @@ def main() -> None:
     la.add_argument("--per-family", type=int, default=3)
     la.set_defaults(fn=cmd_lab_audit)
     lab.add_parser("ledger").set_defaults(fn=cmd_lab_ledger)
+    lc = lab.add_parser("confirm", help="ONE-LOOK vault test of a preregistered candidate (config/candidates.yaml)")
+    lc.add_argument("candidate")
+    lc.add_argument("--one-look", action="store_true", help="required: the vault can be opened once per candidate")
+    lc.set_defaults(fn=cmd_lab_confirm)
     vs = sub.add_parser("vault").add_subparsers(dest="v", required=True)
     vs.add_parser("status").set_defaults(fn=cmd_vault_status)
     g = sub.add_parser("gate").add_subparsers(dest="phase", required=True)

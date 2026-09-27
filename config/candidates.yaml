@@ -1,0 +1,25 @@
+# Candidates for ONE-LOOK confirmation on the vault (python main.py lab confirm <name> --one-look).
+# A candidate is frozen here BEFORE the vault is opened; its definition hash goes into results/vault_log.json.
+# Components are frozen families from the registry; a family that has touched the vault once can never be
+# confirmed again (the vault is spent for it).
+
+breakout_basket_2026_09:
+  hypothesis: >
+    Since about 2021 (0DTE options, dealer-gamma hedging, retail flows) NQ intraday breakouts continue more often than
+    they reverse. Three independently designed breakout families - orb v2, noise_area v1, nr_breakout v1 - each showed
+    a weak, positive, non-significant walk-forward edge concentrated in 2021-2024 (and nr_breakout lost in 2012-2020).
+    Traded together (1 micro each, all Lucid rules) the basket should be steadier than any one of them. The idea was
+    formed AFTER seeing those results, so only the untouched vault (2025-09-01 onward) can test it.
+  components: [orb@v2, noise_area@v1, nr_breakout@v1]
+  symbol: MNQX
+  pick: next_walk_forward_fold     # each component: best TRAIN t-stat over the 504 research days before the last 126,
+                                   # confirmed (mean > 0, >= min_val_trades) on the last 126 research days, else it
+                                   # stands aside for the whole vault period - exactly the walk-forward fold rule
+  requires:                        # refuse to open the vault unless these still hold (frozen with the candidate)
+    kill_criteria_version: 4
+    research: {train_days: 504, val_days: 126, min_train_trades: 40, min_val_trades: 10}
+    vault_start: "2025-09-01"
+  pass_bar:
+    daily_t_ge: 2.0                # basket daily P&L t-stat over the vault year (~ annual Sharpe >= 2)
+    net_gt: 0.0
+    eval_gate: kill_criteria       # Lucid eval gate as defined in config/kill_criteria.yaml (v4), both profiles

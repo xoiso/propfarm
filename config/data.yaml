@@ -13,3 +13,6 @@ equities:
   symbols: [SPY, QQQ]
 regime:
   yahoo: {VIX: ^VIX, DXY: DX-Y.NYB}
+orderflow:                    # 'big' aggressive trades (institution-sized) per root, in contracts
+  NQ: {big_lot: 10}
+  MNQ: {big_lot: 50}
