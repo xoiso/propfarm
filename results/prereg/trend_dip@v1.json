@@ -1,0 +1,87 @@
+{
+  "family": "trend_dip@v1",
+  "spec_hash": "4c3a58a4ab74ffe9",
+  "hypothesis": "Buy dips in an uptrend, sell rips in a downtrend (intraday execution of a daily-trend pullback). Hypothesis: the daily trend reflects persistent flows; intraday moves AGAINST it are mostly liquidity-driven and partly revert, while moves with it continue - so fade intraday extremes only in the trend's direction. CONTAMINATION NOTE: the long-only profit of iv_walls v2 (buying the lower band, 2021-2025 test windows) motivated this family; its 2021-2025 test windows are therefore not independent evidence - the 2012-2021 windows are. Rules: trend = sign(prior close vs its n-day SMA). Band = prior settle -/+ z x sigma_pts. Uptrend: limit buy at the lower band; downtrend: limit sell at the upper band; live 09:31-15:00. Stop stop_sig x sigma_pts beyond the entry. Target: settle = back to the prior settle | none. Exit 15:55. (n = 0, ablation only: no trend filter, both bands.)",
+  "grid": {
+    "n": [
+      20,
+      50,
+      100
+    ],
+    "z": [
+      0.5,
+      0.75,
+      1.0
+    ],
+    "stop_sig": [
+      0.5,
+      1.0
+    ],
+    "target": [
+      "settle",
+      "none"
+    ]
+  },
+  "ablations": {
+    "trend_filter": {
+      "n": 0
+    }
+  },
+  "kill_criteria": {
+    "version": 3,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1,
+      "flat_by_et": "16:44"
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "4ad14733f201e86b",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-27T04:21:45+00:00"
+}

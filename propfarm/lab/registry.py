@@ -22,6 +22,8 @@ from ..strategies import iv_walls as iv
 from ..strategies import session as S
 from ..strategies import sweep_reclaim as sr
 from ..strategies import flows as F
+from ..strategies import trend as T
+from ..strategies import common as _common
 from ..strategies.common import Days
 
 
@@ -90,6 +92,7 @@ class Family:
     fn: Callable[[Context, dict], pd.DataFrame]
     ablations: dict = field(default_factory=dict)   # component -> param overrides that REMOVE it
     retired: bool = False    # evaluated under older frozen criteria; kept for the record, never re-run
+    deps: tuple = ()         # modules whose full source is frozen into the spec (batch 4 on); editing them = new version
 
     def variants(self) -> list[dict]:
         return [dict(zip(self.grid, v)) for v in itertools.product(*self.grid.values())]
@@ -104,6 +107,8 @@ class Family:
     def spec_hash(self) -> str:
         spec = {"name": self.name, "version": self.version, "hypothesis": self.hypothesis, "grid": self.grid,
                 "ablations": self.ablations, "code": inspect.getsource(self.fn)}
+        if self.deps:   # batch 4 on: the strategy module and the Days helpers are part of the frozen spec
+            spec["deps"] = [inspect.getsource(m) for m in self.deps]
         return hashlib.sha256(json.dumps(spec, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
     def neighbours(self, params: dict) -> list[dict]:
@@ -163,3 +168,23 @@ for _f in [
 
 def active() -> list[str]:
     return [n for n, f in FAMILIES.items() if not f.retired]
+
+for _n in ("overnight_drift", "turn_of_month", "late_day_momentum", "noise_area", "vwap_reversion"):
+    FAMILIES[_n].retired = True     # batch 3: evaluated 2026-09-27 on MNQ 2019-2025 (0 PASS); set apart: keeps hashes
+
+# Batch 4 (2026-09-27): with-trend families, designed and frozen before any test on the MNQX 2010-2025 history.
+for _f in [
+    Family("trend_pullback", 1, _doc(T.TrendPullback), T.TrendPullback.GRID,
+           lambda c, p: T.TrendPullback.signals(c.days, **p),
+           {"trailing_exit": {"exit": "15:55"}}, deps=(T, _common)),
+    Family("nr_breakout", 1, _doc(T.NarrowRangeBreakout), T.NarrowRangeBreakout.GRID,
+           lambda c, p: T.NarrowRangeBreakout.signals(c.days, **p),
+           {"compression_filter": {"n": 1, "inside": False}, "trailing_stop": {"trail": "none"}}, deps=(T, _common)),
+    Family("trend_dip", 1, _doc(T.TrendDip), T.TrendDip.GRID,
+           lambda c, p: T.TrendDip.signals(c.days, c.d1, **p),
+           {"trend_filter": {"n": 0}}, deps=(T, _common)),
+    Family("trend_day", 1, _doc(T.TrendDay), T.TrendDay.GRID,
+           lambda c, p: T.TrendDay.signals(c.days, c.d1, **p),
+           {"open_confirmation": {"confirm": "none"}, "trailing_stop": {"trail": "none"}}, deps=(T, _common)),
+]:
+    FAMILIES[_f.name] = _f

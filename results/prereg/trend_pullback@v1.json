@@ -1,0 +1,87 @@
+{
+  "family": "trend_pullback@v1",
+  "spec_hash": "44b2068a061fa399",
+  "hypothesis": "First-hour trend, pullback entry. Hypothesis: when the first hour moves decisively (09:30 open -> 10:30 beyond k x sigma), the day's order-flow imbalance tends to persist into the afternoon (trend days). Instead of chasing the extreme, a limit order at a partial retracement of the first-hour move joins the trend at a better price, which should raise the win rate. Counter-view: a deep retracement means the move failed. Rules: m = last price at 10:30 - 09:30 open. If |m| >= k x sigma_pts: limit order WITH the move at open + (1 - retrace) x m, live 10:30-13:00. Stop: open = the move fully reversed (1 tick beyond the 09:30 open) | sig = 0.35 x sigma_pts beyond the entry. Exit: 15:55, or trail = trailing stop at the initial risk (plus 15:55).",
+  "grid": {
+    "k": [
+      0.25,
+      0.4,
+      0.6
+    ],
+    "retrace": [
+      0.382,
+      0.5,
+      0.618
+    ],
+    "stop": [
+      "open",
+      "sig"
+    ],
+    "exit": [
+      "15:55",
+      "trail"
+    ]
+  },
+  "ablations": {
+    "trailing_exit": {
+      "exit": "15:55"
+    }
+  },
+  "kill_criteria": {
+    "version": 3,
+    "prop_hard_constraints": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "contracts_micros": 1,
+      "flat_by_et": "16:44"
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "4ad14733f201e86b",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-27T04:20:27+00:00"
+}

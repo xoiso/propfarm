@@ -90,30 +90,40 @@ def simulate(bars_1m: pd.DataFrame, signals: pd.DataFrame, cost: FuturesCost, cf
     tick = cost.tick_size
     starts = idx.searchsorted(signals.index, side="left")  # first 1m bar opening at/after signal close
     n = len(idx)
+    from ..data.sessions import trading_day
+    sig_td = np.asarray(trading_day(pd.DatetimeIndex(signals.index)))
     # Phase 1: where would each order fill (independently)?
     cands = []
-    for (_, s), i0 in zip(signals.iterrows(), starts):
+    for (_, s), i0, std in zip(signals.iterrows(), starts, sig_td):
         if i0 >= n or flat[i0]:
             continue
+        if np.asarray(trading_day(idx[i0:i0 + 1]))[0] != std:
+            continue  # no bar left in the signal's own session (e.g. no cash session that day): order never works
+        grp = int(s["oco"]) if "oco" in s and pd.notna(s["oco"]) else -1
         d = int(s["direction"])
         valid = int(s["valid_bars"]) if "valid_bars" in s and pd.notna(s["valid_bars"]) else cfg.valid_bars
         e = _find_entry(s, d, i0, n, o, h, l, flat, tick, valid)
         if e is not None:
-            cands.append((e[0], e[1], d, float(s["stop"]), float(s["target"]), s.get("entry", "market")))
+            cands.append((e[0], e[1], d, float(s["stop"]), float(s["target"]), s.get("entry", "market"), grp))
     cands.sort(key=lambda x: x[0])
+    used_groups: set[int] = set()   # one-cancels-other: the first order of a group to be TAKEN cancels the rest
     # Phase 2: take fills in time order, skipping any that arrive while a position is open.
     out = []
     busy_until = -1
-    for entry_i, entry_px, d, stop, target, kind in cands:
-        if entry_i <= busy_until:
+    for entry_i, entry_px, d, stop, target, kind, grp in cands:
+        if entry_i <= busy_until or grp in used_groups:
             continue
         risk = (entry_px - stop) * d
         if risk <= 0 or (target - entry_px) * d <= 0:
-            if kind == "market" or pd.isna(kind):   # filled beyond its own stop/target: out at once, costs paid
+            if kind != "stop":   # market/limit filled beyond its own stop/target: out at once, costs paid
                 busy_until = entry_i
+                if grp >= 0:
+                    used_groups.add(grp)
                 out.append([idx[entry_i], idx[entry_i], d, entry_px, entry_px, stop, target, cfg.qty,
                             "stop" if risk <= 0 else "target", 0.0, 0.0, max(abs(risk), tick)])
-            continue  # stop/limit entry beyond its stop/target: invalid setup, never placed
+            continue  # stop entry beyond its stop/target: invalid setup, never placed
+        if grp >= 0:
+            used_groups.add(grp)
         exit_i, exit_px, reason = None, None, None
         mae = mfe = 0.0
         last = n - 1 if cfg.max_hold_min is None else min(n - 1, entry_i + cfg.max_hold_min)
@@ -131,6 +141,8 @@ def simulate(bars_1m: pd.DataFrame, signals: pd.DataFrame, cost: FuturesCost, cf
                 gap_px = o[i] if (i > entry_i and ((d == 1 and o[i] < stop) or (d == -1 and o[i] > stop))) else stop
                 exit_i, exit_px, reason = i, gap_px, "stop"
                 break
+            if tgt_hit and i == entry_i and kind == "limit":   # the bar's extreme may have come BEFORE the fill
+                tgt_hit = c[i] >= target + tick if d == 1 else c[i] <= target - tick
             if tgt_hit:
                 exit_i, exit_px, reason = i, target, "target"
                 break

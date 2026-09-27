@@ -115,7 +115,7 @@ def minutes_between(a: str, b: str) -> int:
 
 
 def frame(rows: list[dict]) -> pd.DataFrame:
-    cols = ["direction", "entry", "entry_level", "stop", "target", "valid_bars", "trail", "exit_time", "max_hold"]
+    cols = ["direction", "entry", "entry_level", "stop", "target", "valid_bars", "trail", "exit_time", "max_hold", "oco"]
     if not rows:
         return pd.DataFrame(columns=cols, index=pd.DatetimeIndex([], tz="UTC", name="time"))
     df = pd.DataFrame(rows).set_index("time").sort_index()

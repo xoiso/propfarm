@@ -104,6 +104,23 @@ def hard_constraint(days_df: pd.DataFrame, rules: dict, contracts_micros: int = 
     return out
 
 
+def sequential(days_df: pd.DataFrame, rules: dict) -> dict:
+    """Back-to-back evals over the whole period, starting a fresh eval the day after each pass OR fail - what an
+    operator buying one eval after another would have experienced. INFORMATION ONLY (economics): the verdict uses
+    hard_constraint, where any breach = FAIL."""
+    p, lo = days_df["pnl"].to_numpy(), days_df["low"].to_numpy()
+    i, passed, failed = 0, [], []
+    while i < len(p):
+        r = run_eval(p[i:], lo[i:], rules)
+        if r.status == "INCOMPLETE":
+            break
+        (passed if r.status == "PASSED" else failed).append(r.days)
+        i += r.days
+    return {"passed": len(passed), "failed": len(failed),
+            "median_days_to_pass": float(np.median(passed)) if passed else None,
+            "median_days_to_fail": float(np.median(failed)) if failed else None}
+
+
 def rolling(days_df: pd.DataFrame, rules: dict, step: int = 1) -> pd.DataFrame:
     """Start a fresh eval on every `step`-th day of real history."""
     p, lo = days_df["pnl"].to_numpy(), days_df["low"].to_numpy()

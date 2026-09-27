@@ -47,7 +47,8 @@ out-of-sample edge, simulate prop evals (primary: LucidPro 50K) before paying, t
 - `propfarm/farm/simulator.py` + `config/firms.yaml` prop eval rules (LucidPro hard constraints; LucidFlex kept for reference)
 - `docs/lucid_rules.md` human-readable Lucid rules, sources, verification date, owner-vs-official differences
 - `propfarm/strategies/` signal generators: session.py (orb, intraday_momentum, open_fade), iv_walls, sweep_reclaim
-  (all RETIRED v2), flows.py (batch 3: overnight_drift, turn_of_month, late_day_momentum, noise_area, vwap_reversion)
+  (all RETIRED v2), flows.py (batch 3, RETIRED: overnight_drift, turn_of_month, late_day_momentum, noise_area,
+  vwap_reversion), trend.py (batch 4: trend_pullback, nr_breakout, trend_dip, trend_day)
 - `propfarm/lab/` registry (families + Context), audit (lookahead), execution (costs: spread/slippage/latency/
   limit fill prob, gross vs net), pipeline (walk-forward, nulls, robustness, regimes, ablations, verdict),
   ledger, prereg, provenance, data (vault-enforced loader)
@@ -103,3 +104,18 @@ then parquet is used anywhere.
   `data splice --name MNQX --older NQ --newer MNQ` (both free). Research 2010-06 -> 2025-08 (15 years); the vault
   (2025-09 onward) is unchanged. Fingerprints: NQ 1m 2,915,856 bars 3a20d0a40961015e; MNQX 1m 5,497,942 bars
   29949194b0e702a5. Note: 2010-2014 CME schedule differed (Friday close 16:15 ET etc.); early_close_bars handles it.
+- 2026-09-27 engine rules (independent review of batch 4, both engines, tests/test_engine_rules.py): orders never fill
+  outside their own CME trading day; market AND limit fills beyond their own stop are an immediate stop-out (costs
+  paid); on a limit's fill bar the target counts only if the bar closes beyond it; `oco` group column = one trade per
+  group. Family.deps freezes the strategy module source into spec_hash (batch 4 on). lab audit: 260 synthetic days,
+  every ablation, every grid value of active families.
+- 2026-09-27 batch 4 (with-trend, MNQX 2010-2025, 26 folds, tests 2012-11..2025-08): 0 PASS. trend_pullback FAIL
+  (-$13.45), trend_dip FAIL (-$11.38, t -1.98: buying dips in trend lost in almost every year -> iv_walls' long side
+  was luck), trend_day FAIL (-$0.19 over 1,116 trades). nr_breakout FAIL on the Lucid breach only (2025-05-12):
+  $11.48/trade, t 1.44, nulls 97-100%, compression filter matters (without it $3.29), but DSR 0.38, PBO 0.53 and
+  the profit is 2021-2024 only (2012-2020 flat/negative). Across batches: NQ intraday breakout/momentum edges show up
+  only in the 2021-2024 high-volatility regime. Ledger: 1705 trials, 16 family evaluations, 0 PASS.
+- 2026-09-27 eval math (Monte Carlo, LucidPro 50K rules, best size): pass within 60 days - no edge 25%, annual
+  Sharpe 1 36%, Sharpe 2 51%, Sharpe 3 65%, Sharpe 4 80%. Any-breach over a 13-year stitched test rejects even a
+  Sharpe-2 strategy 1-96% of the time depending only on its daily volatility at 1 micro. Eval fee ~$140 one-time
+  (third-party listing, verify). Owner decision pending on how the prop rule should gate verdicts.

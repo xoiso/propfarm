@@ -312,8 +312,14 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     ev["prop"] = {}
     if prop_cfg:
         dt = farm.day_table(oos, test_days) if len(oos) else pd.DataFrame({"pnl": 0.0, "low": 0.0}, index=test_days)
+        ev["prop_readout"] = {}
         for prof in prop_cfg["profiles"]:
-            ev["prop"][prof] = farm.hard_constraint(dt, farm.load_rules(prof), int(prop_cfg.get("contracts_micros", 1)))
+            rules = farm.load_rules(prof)
+            ev["prop"][prof] = farm.hard_constraint(dt, rules, int(prop_cfg.get("contracts_micros", 1)))
+            roll = farm.summarize(farm.rolling(dt, rules, step=5))        # information only, not in the verdict
+            ev["prop_readout"][prof] = {**farm.sequential(dt, rules),
+                                        "rolling_pass_rate": roll["pass_rate"], "rolling_fail_rate": roll["fail_rate"],
+                                        "rolling_median_days_to_pass": roll["median_days_to_pass"]}
     # multiple testing: DSR vs every family-level evaluation ever run (this one included)
     n_evals = totals_before["family_evaluations"] + 1
     dp = metrics.daily_pnl(oos, test_days)
@@ -355,6 +361,12 @@ def report(ev: dict, fam: Family) -> str:
           f" | evals passed {r['evals_passed']} of {r['evals_started']} started"
           + (f" | median days to pass {float(np.median(r['days_to_pass'])):.0f}" if r['days_to_pass'] else "")
           for k, r in ev.get("prop", {}).items()] + ["",
+          "## Eval readout (INFORMATION ONLY - economics; the verdict uses the hard constraint above)"] + [
+          f"- {k}: buying one eval after another through the test: {r['passed']} passed, {r['failed']} failed"
+          + (f" (median {r['median_days_to_pass']:.0f} trading days to pass)" if r['median_days_to_pass'] else "")
+          + f" | starting on every 5th test day: pass {_f(r['rolling_pass_rate'], True)} (median"
+          f" {_f(r['rolling_median_days_to_pass'])} trading days), fail {_f(r['rolling_fail_rate'], True)}"
+          for k, r in ev.get("prop_readout", {}).items()] + ["",
           "## Null tests (share of random alternatives beaten)"] + [f"- {k}: {_f(v, True)}" for k, v in ev["nulls"].items()]
     L += ["", "## Robustness and multiple testing",
           f"- one-step parameter perturbations profitable in test: {_f(ev['robustness_frac'], True)}",

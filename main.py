@@ -199,10 +199,13 @@ def cmd_lab_audit(a) -> None:
     from propfarm.lab.execution import ExecutionModel
     from propfarm.lab.registry import FAMILIES, Context
     from tests.synth import make
-    m1, d1 = make(days=120, seed=a.seed)
+    m1, d1 = make(days=260, seed=a.seed)     # long enough for 100/120-day trend filters
     ctx = Context(m1, d1)
     random.seed(a.seed)
     cases = [(f, p) for f in FAMILIES.values() for p in random.sample(f.variants(), min(a.per_family, len(f.variants())))]
+    cases += [(f, {**f.variants()[0], **ov}) for f in FAMILIES.values() for ov in f.ablations.values()]  # ablations too
+    cases += [(f, {**f.variants()[0], k: v}) for f in FAMILIES.values() if not f.retired       # every grid value of
+              for k, vals in f.grid.items() for v in vals]                                        # active families
     cuts = cutoffs(ctx, n_random=a.cutoffs, seed=a.seed)
     fails = audit(cases, ctx, cuts)
     em, mkt = ExecutionModel.load("MNQ"), Market(m1)
@@ -274,7 +277,7 @@ def main() -> None:
     lab = sub.add_parser("lab", help="honest research: walk-forward, nulls, robustness, verdicts").add_subparsers(dest="lab", required=True)
     lr = lab.add_parser("run")
     lr.add_argument("family", help="family name or 'all' (see propfarm/lab/registry.py)")
-    lr.add_argument("--symbol", default="MNQ")
+    lr.add_argument("--symbol", default="MNQX", help="MNQX = NQ 2010-2019 + MNQ 2019-2026, costed as MNQ")
     lr.set_defaults(fn=cmd_lab_run)
     la = lab.add_parser("audit")
     la.add_argument("--seed", type=int, default=0)

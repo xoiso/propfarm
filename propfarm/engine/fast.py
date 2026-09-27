@@ -49,7 +49,7 @@ def _entries(o, h, l, flat, i0, d, kind, lvl, valid, tick, fill_u, fill_p):
 
 
 @nb.njit(cache=True)
-def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_hold, tick, kind):
+def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_hold, tick, kind, grp):
     n = len(o)
     m = len(order)
     out_e = np.full(m, -1, np.int64)
@@ -61,22 +61,29 @@ def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_
     out_risk = np.zeros(m)
     busy = -1
     cnt = 0
+    used = np.zeros(max(1, grp.max() + 1), np.bool_)   # one-cancels-other groups already taken
     for j in range(m):
         k = order[j]
         e = ei[k]
         if e < 0 or e <= busy:
+            continue
+        if grp[k] >= 0 and used[grp[k]]:
             continue
         dd = d[k]
         px = ep[k]
         stop = stop0[k]
         risk = (px - stop) * dd
         if risk <= 0 or (tgt[k] - px) * dd <= 0:
-            if kind[k] == 0:  # market order filled beyond its own stop/target: out at once, costs paid
+            if kind[k] != 1:  # market/limit filled beyond its own stop/target: out at once, costs paid
                 busy = e
+                if grp[k] >= 0:
+                    used[grp[k]] = True
                 out_e[cnt] = k; out_x[cnt] = e; out_px[cnt] = px; out_reason[cnt] = 1 if risk <= 0 else 2
                 out_mae[cnt] = 0.0; out_mfe[cnt] = 0.0; out_risk[cnt] = max(abs(risk), tick)
                 cnt += 1
-            continue  # stop/limit entry beyond its stop/target: invalid setup, never placed
+            continue  # stop entry beyond its stop/target: invalid setup, never placed
+        if grp[k] >= 0:
+            used[grp[k]] = True
         last = n - 1 if max_hold[k] <= 0 else min(n - 1, e + max_hold[k])
         xb = exit_by[k]
         mae = 0.0
@@ -100,6 +107,8 @@ def _manage(o, h, l, c, flat, order, ei, ep, d, stop0, tgt, trail, exit_by, max_
             if stop_hit:
                 gap = i > e and ((dd == 1 and o[i] < stop) or (dd == -1 and o[i] > stop))
                 xi = i; xpx = o[i] if gap else stop; reason = 1; break
+            if tgt_hit and i == e and kind[k] == 2:  # limit fill bar: its extreme may have come BEFORE the fill
+                tgt_hit = (c[i] >= tgt[k] + tick) if dd == 1 else (c[i] <= tgt[k] - tick)
             if tgt_hit:
                 xi = i; xpx = tgt[k]; reason = 2; break
             if trail[k] > 0:  # ratchet AFTER the bar completes - never uses the bar that could stop us
@@ -151,6 +160,13 @@ def simulate_fast(mkt: Market, signals: pd.DataFrame, cost, seed: int = 0) -> pd
     i0 = idx.searchsorted(signals.index, side="left").astype(np.int64)
     if is_exec and cost.latency_bars:
         i0 = i0 + cost.latency_bars
+    # an order only works inside its own session: no bar left that session (e.g. no cash session) -> never fills
+    from ..data.sessions import trading_day
+    ok = i0 < len(idx)
+    same = np.zeros(len(i0), bool)
+    if ok.any():
+        same[ok] = np.asarray(trading_day(idx[i0[ok]])) == np.asarray(trading_day(pd.DatetimeIndex(signals.index[ok])))
+    i0 = np.where(same, i0, len(idx)).astype(np.int64)
     d = signals["direction"].to_numpy(np.int64)
     kinds = signals["entry"].fillna("market").to_numpy().astype(object) if "entry" in signals else np.array(["market"] * m, dtype=object)
     kind = pd.Series(kinds).map(KIND).to_numpy(np.int64)
@@ -168,13 +184,14 @@ def simulate_fast(mkt: Market, signals: pd.DataFrame, cost, seed: int = 0) -> pd
     mh = np.full(m, -1 if cfg.max_hold_min is None else cfg.max_hold_min, np.int64)
     if "max_hold" in signals:
         mh = signals["max_hold"].astype(float).fillna(-1).to_numpy(np.int64)
+    grp = (signals["oco"].astype(float).fillna(-1).to_numpy(np.int64) if "oco" in signals else np.full(m, -1, np.int64))
     tick = cost.tick_size
     fill_p = cost.limit_fill_prob if is_exec else 1.0
     fill_u = np.random.default_rng(seed).random(m)
     ei, ep = _entries(mkt.o, mkt.h, mkt.l, mkt.flat, i0, d, kind, lvl, valid, tick, fill_u, fill_p)
     order = np.argsort(np.where(ei < 0, np.iinfo(np.int64).max, ei), kind="stable")
     k, xi, xpx, rs, mae, mfe, risk = _manage(mkt.o, mkt.h, mkt.l, mkt.c, mkt.flat, order, ei, ep, d, stop, tgt,
-                                               trail, xb, mh, tick, kind)
+                                               trail, xb, mh, tick, kind, grp)
     t = pd.DataFrame({
         "entry_time": idx[ei[k]], "exit_time": idx[xi], "direction": d[k], "entry_price": ep[k],
         "exit_price": xpx, "stop": stop[k], "target": tgt[k], "qty": cfg.qty, "entry_kind": kinds[k],

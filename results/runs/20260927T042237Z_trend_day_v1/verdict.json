@@ -1,0 +1,849 @@
+{
+  "folds": [
+    {
+      "fold": 0,
+      "train": "2010-06-08..2012-05-17",
+      "test": "2012-11-12..2013-05-14",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "none",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 0.6412749079680704,
+      "val_exp": 1.0598949634833144,
+      "test_trades": 126,
+      "test_net": -463.13520796080525,
+      "action": "traded"
+    },
+    {
+      "fold": 1,
+      "train": "2010-12-01..2012-11-09",
+      "test": "2013-05-15..2013-11-11",
+      "pick": {
+        "n": 20,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 1.6544794474981483,
+      "val_exp": -2.5111103796021035,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 2,
+      "train": "2011-05-30..2013-05-14",
+      "test": "2013-11-12..2014-05-14",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 1.510962340404598,
+      "val_exp": -0.07500000000000065,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 3,
+      "train": "2011-11-22..2013-11-11",
+      "test": "2014-05-15..2014-11-13",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 1.186590203466245,
+      "val_exp": 3.520588235294118,
+      "test_trades": 65,
+      "test_net": 118.49999999999999,
+      "action": "traded"
+    },
+    {
+      "fold": 4,
+      "train": "2012-05-18..2014-05-14",
+      "test": "2014-11-14..2015-05-13",
+      "pick": {
+        "n": 20,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 1.2414997989690446,
+      "val_exp": -1.417378912302214,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 5,
+      "train": "2012-11-12..2014-11-13",
+      "test": "2015-05-14..2015-11-05",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 0.6666298093417251,
+      "val_exp": 2.2776119402985078,
+      "test_trades": 56,
+      "test_net": -204.70000000000005,
+      "action": "traded"
+    },
+    {
+      "fold": 6,
+      "train": "2013-05-15..2015-05-13",
+      "test": "2015-11-06..2016-05-04",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 0.9171866440396822,
+      "val_exp": -3.655357142857144,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 7,
+      "train": "2013-11-12..2015-11-05",
+      "test": "2016-05-05..2016-10-27",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 0.8345609068221915,
+      "val_exp": 3.0510186282447846,
+      "test_trades": 58,
+      "test_net": -106.57007898062842,
+      "action": "traded"
+    },
+    {
+      "fold": 8,
+      "train": "2014-05-15..2016-05-04",
+      "test": "2016-10-28..2017-04-26",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 0.9382544758023432,
+      "val_exp": -1.837415154838421,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 9,
+      "train": "2014-11-14..2016-10-27",
+      "test": "2017-04-27..2017-10-19",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 0.4094754441138557,
+      "val_exp": -1.994899278462154,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 10,
+      "train": "2015-05-14..2017-04-26",
+      "test": "2017-10-20..2018-04-18",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "none",
+        "stop_sig": 0.7,
+        "trail": "none"
+      },
+      "train_t": 0.24374683166602296,
+      "val_exp": 6.7523809523809515,
+      "test_trades": 126,
+      "test_net": -126.19999999999972,
+      "action": "traded"
+    },
+    {
+      "fold": 11,
+      "train": "2015-11-06..2017-10-19",
+      "test": "2018-04-19..2018-10-10",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 1.046437398736703,
+      "val_exp": -4.530882352941176,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 12,
+      "train": "2016-05-05..2018-04-18",
+      "test": "2018-10-11..2019-04-08",
+      "pick": {
+        "n": 120,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 0.841406060960317,
+      "val_exp": 6.480450316524189,
+      "test_trades": 55,
+      "test_net": 94.45929162875493,
+      "action": "traded"
+    },
+    {
+      "fold": 13,
+      "train": "2016-10-28..2018-10-10",
+      "test": "2019-04-09..2019-10-02",
+      "pick": {
+        "n": 120,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 1.3249972341339735,
+      "val_exp": 1.7174416659773624,
+      "test_trades": 62,
+      "test_net": -316.32189143358323,
+      "action": "traded"
+    },
+    {
+      "fold": 14,
+      "train": "2017-04-27..2019-04-08",
+      "test": "2019-10-03..2020-03-30",
+      "pick": {
+        "n": 60,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 2.1231812113765103,
+      "val_exp": -8.7382448435581,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 15,
+      "train": "2017-10-20..2019-10-02",
+      "test": "2020-03-31..2020-09-23",
+      "pick": {
+        "n": 20,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "none"
+      },
+      "train_t": 1.463787377760294,
+      "val_exp": -34.96984126984126,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 16,
+      "train": "2018-04-19..2020-03-30",
+      "test": "2020-09-24..2021-03-22",
+      "pick": {
+        "n": 60,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 0.6782895964913157,
+      "val_exp": 11.600487110299348,
+      "test_trades": 66,
+      "test_net": 726.934471516118,
+      "action": "traded"
+    },
+    {
+      "fold": 17,
+      "train": "2018-10-11..2020-09-23",
+      "test": "2021-03-23..2021-09-14",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 0.985665589840138,
+      "val_exp": -30.842978720788757,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 18,
+      "train": "2019-04-09..2021-03-22",
+      "test": "2021-09-15..2022-03-10",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 0.3613176124066309,
+      "val_exp": 11.123035139427634,
+      "test_trades": 72,
+      "test_net": 130.86861927910078,
+      "action": "traded"
+    },
+    {
+      "fold": 19,
+      "train": "2019-10-03..2021-09-14",
+      "test": "2022-03-11..2022-09-05",
+      "pick": {
+        "n": 60,
+        "entry": "10:00",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "none"
+      },
+      "train_t": 1.486572270901685,
+      "val_exp": -25.804838709677423,
+      "action": "stand aside (failed validation)"
+    },
+    {
+      "fold": 20,
+      "train": "2020-03-31..2022-03-10",
+      "test": "2022-09-06..2023-03-02",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "none",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 1.7633819458611923,
+      "val_exp": 18.026190476190465,
+      "test_trades": 126,
+      "test_net": -176.20000000000113,
+      "action": "traded"
+    },
+    {
+      "fold": 21,
+      "train": "2020-09-24..2022-09-05",
+      "test": "2023-03-03..2023-08-25",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 1.5396705548314795,
+      "val_exp": 19.003125000000004,
+      "test_trades": 55,
+      "test_net": 468.00000000000017,
+      "action": "traded"
+    },
+    {
+      "fold": 22,
+      "train": "2021-03-23..2023-03-02",
+      "test": "2023-08-28..2024-02-21",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "none"
+      },
+      "train_t": 2.169855546913841,
+      "val_exp": 8.509090909090911,
+      "test_trades": 62,
+      "test_net": 458.6000000000002,
+      "action": "traded"
+    },
+    {
+      "fold": 23,
+      "train": "2021-09-15..2023-08-25",
+      "test": "2024-02-22..2024-08-16",
+      "pick": {
+        "n": 20,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.35,
+        "trail": "r1"
+      },
+      "train_t": 1.9954728099570491,
+      "val_exp": 5.85857703992426,
+      "test_trades": 63,
+      "test_net": 1803.3025555604167,
+      "action": "traded"
+    },
+    {
+      "fold": 24,
+      "train": "2022-03-11..2024-02-21",
+      "test": "2024-08-19..2025-02-12",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 2.4480883416588406,
+      "val_exp": 65.49421593089352,
+      "test_trades": 70,
+      "test_net": 23.035593156062845,
+      "action": "traded"
+    },
+    {
+      "fold": 25,
+      "train": "2022-09-06..2024-08-16",
+      "test": "2025-02-13..2025-08-08",
+      "pick": {
+        "n": 120,
+        "entry": "10:30",
+        "confirm": "agree",
+        "stop_sig": 0.7,
+        "trail": "r1"
+      },
+      "train_t": 3.162097374923466,
+      "val_exp": 0.3290799022294692,
+      "test_trades": 54,
+      "test_net": -2641.4773751051725,
+      "action": "traded"
+    }
+  ],
+  "n_folds": 26,
+  "oos": {
+    "trades": 1116,
+    "expectancy": -0.1889820988707323,
+    "t_stat": -0.04529104366438459,
+    "profit_factor": 0.9959805442800366,
+    "net": -210.90402233973725,
+    "gross": 2554.795977660262,
+    "costs": 2765.6999999999994,
+    "win_rate": 0.40860215053763443
+  },
+  "n_folds_traded": 15,
+  "folds_positive_frac": 0.5333333333333333,
+  "cost_stress": {
+    "multiplier": 1.5,
+    "expectancy": -1.42809500209654
+  },
+  "nulls": {
+    "day_shuffle": 0.55,
+    "random_direction": 0.65,
+    "time_shift": 0.785
+  },
+  "robustness_frac": 0.5263157894736842,
+  "ablations": {
+    "open_confirmation": {
+      "used": true,
+      "folds": 12,
+      "trades": 1509,
+      "expectancy_without": -4.560559341381241,
+      "expectancy_with": -0.1889820988707323
+    },
+    "trailing_stop": {
+      "used": true,
+      "folds": 9,
+      "trades": 626,
+      "expectancy_without": 0.7864217252396187,
+      "expectancy_with": -0.1889820988707323
+    }
+  },
+  "prop": {
+    "lucid_pro_50k": {
+      "breached": true,
+      "evals_passed": 0,
+      "evals_started": 1,
+      "breach_day": "2025-05-16",
+      "breach_reason": "max loss hit intraday in eval #1",
+      "contracts_ok": true,
+      "days_to_pass": []
+    },
+    "lucid_pro_50k_owner": {
+      "breached": true,
+      "evals_passed": 0,
+      "evals_started": 1,
+      "breach_day": "2024-10-07",
+      "breach_reason": "max loss hit intraday in eval #1",
+      "contracts_ok": true,
+      "days_to_pass": []
+    }
+  },
+  "prop_readout": {
+    "lucid_pro_50k": {
+      "passed": 0,
+      "failed": 1,
+      "median_days_to_pass": null,
+      "median_days_to_fail": 3216.0,
+      "rolling_pass_rate": 0.8094512195121951,
+      "rolling_fail_rate": 0.1676829268292683,
+      "rolling_median_days_to_pass": 1668.0
+    },
+    "lucid_pro_50k_owner": {
+      "passed": 0,
+      "failed": 2,
+      "median_days_to_pass": null,
+      "median_days_to_fail": 1605.0,
+      "rolling_pass_rate": 0.8094512195121951,
+      "rolling_fail_rate": 0.1676829268292683,
+      "rolling_median_days_to_pass": 1668.0
+    }
+  },
+  "dsr": 0.03256520043943017,
+  "n_family_evaluations": 16,
+  "ledger_totals_before_run": {
+    "trials_total": 1657,
+    "trials_by_family": {
+      "sweep_reclaim@v0": 48,
+      "iv_walls@v0": 72,
+      "orb@v2": 864,
+      "intraday_momentum@v2": 96,
+      "open_fade@v2": 148,
+      "iv_walls@v2": 72,
+      "sweep_reclaim@v2": 48,
+      "overnight_drift@v1": 58,
+      "turn_of_month@v1": 22,
+      "late_day_momentum@v1": 24,
+      "noise_area@v1": 53,
+      "vwap_reversion@v1": 48,
+      "trend_pullback@v1": 36,
+      "nr_breakout@v1": 28,
+      "trend_dip@v1": 40
+    },
+    "family_evaluations": 15,
+    "verdicts": {
+      "PASS": 0,
+      "FAIL": 13,
+      "INCONCLUSIVE": 2
+    }
+  },
+  "pbo_full_grid": 0.0,
+  "verdict": "FAIL",
+  "fail_reasons": [
+    "stitched test expectancy $-0.19/trade is not positive after costs",
+    "stitched test t-stat -0.05 < 1.0",
+    "loses money at 1.5x costs ($-1.43/trade)",
+    "null test 'day_shuffle': beats only 55% of random alternatives",
+    "null test 'random_direction': beats only 65% of random alternatives",
+    "null test 'time_shift': beats only 78% of random alternatives",
+    "prop hard constraint lucid_pro_50k: max loss hit intraday in eval #1 on 2025-05-16 (after 0 passed eval(s))",
+    "prop hard constraint lucid_pro_50k_owner: max loss hit intraday in eval #1 on 2024-10-07 (after 0 passed eval(s))",
+    "catastrophic regime trend_20d=down: 84 trades, t -2.53"
+  ],
+  "pass_gaps": [],
+  "provenance": {
+    "run_id": "20260927T042237Z_trend_day_v1",
+    "family": "trend_day@v1",
+    "spec_hash": "d750e898dcbbb40e",
+    "code_hash": "0af24bb29a5c3b0b",
+    "config_hashes": {
+      "data.yaml": "7be601d24b0d35f8",
+      "execution.yaml": "3f5af88f415583ba",
+      "firms.yaml": "90d90abcda742c63",
+      "instruments.yaml": "9d56a3a3e6cc242c",
+      "kill_criteria.yaml": "4ad14733f201e86b",
+      "research.yaml": "0a8ed5401cc59e9b",
+      "vault.yaml": "720d734326180120"
+    },
+    "data_hash_m1": "db95f4d5db35e3eb",
+    "data_hash_d1": "59b088976bfd4176",
+    "research_range": [
+      "2010-06-08",
+      "2025-08-28"
+    ],
+    "vault_start": "2025-09-01",
+    "symbol": "MNQX",
+    "git": {
+      "commit": null,
+      "dirty": false
+    },
+    "environment": {
+      "python": "3.11.15",
+      "platform": "Linux-6.18.44-fc-v37-x86_64-with-glibc2.39",
+      "numpy": "2.4.4",
+      "pandas": "3.0.2",
+      "scipy": "1.17.1",
+      "numba": "0.67.0"
+    },
+    "execution": {
+      "symbol": "MNQX",
+      "tick_size": 0.25,
+      "tick_value": 0.5,
+      "commission_per_side": 0.85,
+      "spread_rth": 1.0,
+      "spread_eth": 2.0,
+      "slip_market": 0.0,
+      "slip_stop": 1.0,
+      "slip_limit": 0.0,
+      "latency_bars": 0,
+      "limit_fill_prob": 1.0,
+      "stress_multiplier": 1.5
+    },
+    "null_seed": 12345
+  },
+  "regimes": [
+    {
+      "dimension": "volatility",
+      "regime": "high",
+      "trades": 397,
+      "expectancy": -6.31959004577979,
+      "t_stat": -0.7803928065309476,
+      "profit_factor": 0.8907981792559744,
+      "net": -2508.877248174577
+    },
+    {
+      "dimension": "volatility",
+      "regime": "low",
+      "trades": 372,
+      "expectancy": -1.3596072970862307,
+      "t_stat": -0.21306317323252444,
+      "profit_factor": 0.9685129146376422,
+      "net": -505.77391451607787
+    },
+    {
+      "dimension": "volatility",
+      "regime": "mid",
+      "trades": 347,
+      "expectancy": 8.079962940492555,
+      "t_stat": 1.1730447393682042,
+      "profit_factor": 1.2087176204663928,
+      "net": 2803.7471403509167
+    },
+    {
+      "dimension": "trend_20d",
+      "regime": "down",
+      "trades": 84,
+      "expectancy": -35.668684666454844,
+      "t_stat": -2.5295891393016734,
+      "profit_factor": 0.4912162471104309,
+      "net": -2996.169511982207
+    },
+    {
+      "dimension": "trend_20d",
+      "regime": "range",
+      "trades": 746,
+      "expectancy": 3.035759669370491,
+      "t_stat": 0.5521786511708832,
+      "profit_factor": 1.061879157023312,
+      "net": 2264.6767133503863
+    },
+    {
+      "dimension": "trend_20d",
+      "regime": "up",
+      "trades": 286,
+      "expectancy": 1.8202404765457496,
+      "t_stat": 0.2832767443163126,
+      "profit_factor": 1.0521447683752534,
+      "net": 520.5887762920844
+    },
+    {
+      "dimension": "session",
+      "regime": "ny",
+      "trades": 1116,
+      "expectancy": -0.1889820988707323,
+      "t_stat": -0.04529104366438459,
+      "profit_factor": 0.9959805442800366,
+      "net": -210.90402233973725
+    },
+    {
+      "dimension": "weekday",
+      "regime": "Friday",
+      "trades": 221,
+      "expectancy": -5.908710974332763,
+      "t_stat": -0.5608039057406585,
+      "profit_factor": 0.893097672938751,
+      "net": -1305.8251253275407
+    },
+    {
+      "dimension": "weekday",
+      "regime": "Monday",
+      "trades": 219,
+      "expectancy": -8.506883953251624,
+      "t_stat": -1.0338047386097355,
+      "profit_factor": 0.8155878128191119,
+      "net": -1863.0075857621057
+    },
+    {
+      "dimension": "weekday",
+      "regime": "Thursday",
+      "trades": 236,
+      "expectancy": 3.521590024987881,
+      "t_stat": 0.3959195864545472,
+      "profit_factor": 1.0800689336344937,
+      "net": 831.0952458971399
+    },
+    {
+      "dimension": "weekday",
+      "regime": "Tuesday",
+      "trades": 211,
+      "expectancy": 7.357090900266887,
+      "t_stat": 0.7695625392209621,
+      "profit_factor": 1.171698640071134,
+      "net": 1552.346179956313
+    },
+    {
+      "dimension": "weekday",
+      "regime": "Wednesday",
+      "trades": 229,
+      "expectancy": 2.508678003914652,
+      "t_stat": 0.26849839114424073,
+      "profit_factor": 1.053528305127642,
+      "net": 574.4872628964553
+    },
+    {
+      "dimension": "year",
+      "regime": "2012",
+      "trades": 34,
+      "expectancy": -4.619080723439038,
+      "t_stat": -1.106045744678576,
+      "profit_factor": 0.61443223117359,
+      "net": -157.0487445969273
+    },
+    {
+      "dimension": "year",
+      "regime": "2013",
+      "trades": 92,
+      "expectancy": -3.327026775694326,
+      "t_stat": -1.5531663319792308,
+      "profit_factor": 0.6703508290444613,
+      "net": -306.086463363878
+    },
+    {
+      "dimension": "year",
+      "regime": "2014",
+      "trades": 65,
+      "expectancy": 1.8230769230769228,
+      "t_stat": 0.5150959573232785,
+      "profit_factor": 1.170700086430423,
+      "net": 118.49999999999999
+    },
+    {
+      "dimension": "year",
+      "regime": "2015",
+      "trades": 56,
+      "expectancy": -3.655357142857144,
+      "t_stat": -0.5927237200720414,
+      "profit_factor": 0.8259797670662242,
+      "net": -204.70000000000005
+    },
+    {
+      "dimension": "year",
+      "regime": "2016",
+      "trades": 58,
+      "expectancy": -1.837415154838421,
+      "t_stat": -0.5267637194369297,
+      "profit_factor": 0.8247744735736654,
+      "net": -106.57007898062842
+    },
+    {
+      "dimension": "year",
+      "regime": "2017",
+      "trades": 50,
+      "expectancy": -6.43,
+      "t_stat": -1.1137738724070605,
+      "profit_factor": 0.6706954829458154,
+      "net": -321.5
+    },
+    {
+      "dimension": "year",
+      "regime": "2018",
+      "trades": 101,
+      "expectancy": 5.5720782493452905,
+      "t_stat": 0.49382596558683334,
+      "profit_factor": 1.1375783828879742,
+      "net": 562.7799031838744
+    },
+    {
+      "dimension": "year",
+      "regime": "2019",
+      "trades": 92,
+      "expectancy": -6.405896771616334,
+      "t_stat": -1.0569022333542737,
+      "profit_factor": 0.7538552031778458,
+      "net": -589.3425029887027
+    },
+    {
+      "dimension": "year",
+      "regime": "2020",
+      "trades": 37,
+      "expectancy": 1.2006037905843248,
+      "t_stat": 0.03915569758077412,
+      "profit_factor": 1.0164642515757694,
+      "net": 44.422340251620014
+    },
+    {
+      "dimension": "year",
+      "regime": "2021",
+      "trades": 71,
+      "expectancy": 11.460112343305976,
+      "t_stat": 0.6351433308835394,
+      "profit_factor": 1.1990014513028955,
+      "net": 813.6679763747243
+    },
+    {
+      "dimension": "year",
+      "regime": "2022",
+      "trades": 113,
+      "expectancy": 0.8151572935298579,
+      "t_stat": 0.044012321543448946,
+      "profit_factor": 1.0106791717203245,
+      "net": 92.11277416887394
+    },
+    {
+      "dimension": "year",
+      "regime": "2023",
+      "trades": 141,
+      "expectancy": 0.016312056737589137,
+      "t_stat": 0.0012585375748326568,
+      "profit_factor": 1.0002550426364747,
+      "net": 2.300000000000068
+    },
+    {
+      "dimension": "year",
+      "regime": "2024",
+      "trades": 137,
+      "expectancy": 12.898739552710232,
+      "t_stat": 0.7735266082999842,
+      "profit_factor": 1.188682693175448,
+      "net": 1767.127318721302
+    },
+    {
+      "dimension": "year",
+      "regime": "2025",
+      "trades": 69,
+      "expectancy": -27.921254276956468,
+      "t_stat": -0.9665268050973154,
+      "profit_factor": 0.7396190942400737,
+      "net": -1926.5665451099962
+    },
+    {
+      "dimension": "direction",
+      "regime": "long",
+      "trades": 819,
+      "expectancy": 1.6133063976076407,
+      "t_stat": 0.3589210477755573,
+      "profit_factor": 1.0375462183104005,
+      "net": 1321.2979396406577
+    },
+    {
+      "dimension": "direction",
+      "regime": "short",
+      "trades": 297,
+      "expectancy": -5.158929164917154,
+      "t_stat": -0.5368114975832639,
+      "profit_factor": 0.9113286081172178,
+      "net": -1532.2019619803948
+    }
+  ]
+}

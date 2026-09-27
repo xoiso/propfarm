@@ -168,3 +168,13 @@ def test_market_order_filled_beyond_its_stop_books_the_loss_in_both_engines():
     for t in (simulate(m1, sig, cost), simulate_fast(Market(m1), sig, cost)):
         assert len(t) == 1 and t.exit_reason.iloc[0] == "stop" and t.entry_time.iloc[0] == t.exit_time.iloc[0]
         assert t.net_pnl.iloc[0] < 0
+
+
+def test_sequential_readout_keeps_buying_evals_after_a_fail():
+    rules = farm.load_rules("lucid_pro_50k")
+    # +1000/day x3 passes; then -700/day x3 fails (trailing 2,000); then +1000/day x3 passes again
+    p = [1000.0] * 3 + [-700.0] * 3 + [1000.0] * 3
+    df = pd.DataFrame({"pnl": p, "low": np.minimum(p, 0.0)}, index=pd.date_range("2024-01-01", periods=9))
+    r = farm.sequential(df, rules)
+    assert (r["passed"], r["failed"]) == (2, 1)
+    assert farm.hard_constraint(df, rules)["breached"]          # the verdict rule is unchanged: any breach = FAIL
