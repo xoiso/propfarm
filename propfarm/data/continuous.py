@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import re
 
+import numpy as np
 import pandas as pd
 
 from .sessions import trading_day
@@ -85,4 +86,22 @@ def build_continuous(raw: pd.DataFrame, root: str) -> pd.DataFrame:
     out["roll"] = out["contract"] != out["contract"].shift()
     out.iloc[0, out.columns.get_loc("roll")] = False
     out.attrs["rolls"] = notes
+    out.attrs["roll_resid"] = roll_residuals(out, raw)
     return out[["open", "high", "low", "close", "volume", "contract", "adj", "roll"]]
+
+
+def roll_residuals(cont: pd.DataFrame, raw: pd.DataFrame) -> list[tuple[pd.Timestamp, float]]:
+    """Exact adjustment check. Across each roll bar, the continuous series must move exactly as the NEW contract
+    itself moved between the same two timestamps (so a real weekend gap passes and a missing adjustment - which adds
+    the whole calendar spread - does not). Residual in index points; ~0 when the adjustment is right."""
+    out = []
+    pos = np.flatnonzero(cont["roll"].to_numpy())
+    for i in pos:
+        t0, t1 = cont.index[i - 1], cont.index[i]
+        new = raw[raw["symbol"] == cont["contract"].iloc[i]]["close"]
+        before = new[new.index <= t0]
+        if t1 not in new.index or before.empty:
+            continue
+        own = float(new.loc[t1] - before.iloc[-1])
+        out.append((t1, float(cont["close"].iloc[i] - cont["close"].iloc[i - 1]) - own))
+    return out

@@ -92,3 +92,14 @@ then parquet is used anywhere.
   Pattern across batches: intraday trend-following after the NY open is weakly positive (orb t 1.23, noise_area
   t 1.43; fading the open lost, t -2.85) but far from significant on 3.9 years of test. Ledger: 1553 trials, 12
   family evaluations, 0 PASS. Biggest constraint now is sample size (MNQ only from 2019-05).
+- 2026-09-27 NQ 2010-06-06..2019-05-06 downloaded ($12.93; credit left $97.74). First validation "failed" on 4
+  weekend-open rolls that were REAL weekend news gaps (continuous gap == the new contract's own gap exactly, e.g.
+  Sep 2011 -1.14%, Jun 2012 Spain bailout +0.72%). Fixed the validator (roll bars judged against breaks of similar
+  length: weekends vs weekends) and added an EXACT builder check (continuous.roll_residuals: the continuous move
+  across each roll must equal the new contract's own move; rebuild refuses > 2 pts). Controls: unadjusted NQ/MNQ
+  flagged at 33/36 and 28/29 rolls (the rest had < 2 pt spreads).
+- Research series for new families: MNQX = NQ 2010-06..2019-05 spliced onto MNQ at the same-expiry join
+  (NQM9 -> MNQM9), costed exactly as MNQ (alias in instruments/execution.yaml). `data rebuild --symbol NQ` then
+  `data splice --name MNQX --older NQ --newer MNQ` (both free). Research 2010-06 -> 2025-08 (15 years); the vault
+  (2025-09 onward) is unchanged. Fingerprints: NQ 1m 2,915,856 bars 3a20d0a40961015e; MNQX 1m 5,497,942 bars
+  29949194b0e702a5. Note: 2010-2014 CME schedule differed (Friday close 16:15 ET etc.); early_close_bars handles it.

@@ -5,6 +5,7 @@
 futures:
   MNQ: {tick_size: 0.25, tick_value: 0.50,  commission: 0.85, slippage_ticks: 0.5, databento: MNQ.FUT, yahoo: MNQ=F}
   NQ:  {tick_size: 0.25, tick_value: 5.00,  commission: 2.25, slippage_ticks: 0.5, databento: NQ.FUT,  yahoo: NQ=F}
+  MNQX: {alias: MNQ}   # research series: NQ 2010-2019 spliced onto MNQ (python main.py data splice); trades as MNQ
   MES: {tick_size: 0.25, tick_value: 1.25,  commission: 0.85, slippage_ticks: 0.5, databento: MES.FUT, yahoo: MES=F}
   ES:  {tick_size: 0.25, tick_value: 12.50, commission: 2.25, slippage_ticks: 0.5, databento: ES.FUT,  yahoo: ES=F}
 crypto:

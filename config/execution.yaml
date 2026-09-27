@@ -18,4 +18,5 @@ NQ:
   extra_slippage_ticks: {market: 0.0, stop: 1.0, limit: 0.0}
   latency_bars: 0
   limit_fill_prob: 1.0
+MNQX: {alias: MNQ}             # spliced NQ+MNQ research history, costed exactly as MNQ micros
 stress_multiplier: 1.5          # cost stress test: commissions + spread + slippage all x this

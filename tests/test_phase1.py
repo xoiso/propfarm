@@ -245,3 +245,85 @@ def test_roll_on_weekend_open_judged_against_weekend_gaps():
     for col in ("open", "high", "low", "close"):
         cont[col] = cont[col] + shift
     assert validate(cont, "weekend-roll").ok
+
+
+def test_big_real_weekend_gap_at_a_roll_is_not_called_unadjusted():
+    """NQ 2011-2017 case: weekday reopens gap little, weekends gap a lot (news). A large but genuine weekend gap at
+    a Sunday-open roll must be judged against other WEEKEND gaps, not against the small weekday reopens."""
+    full = synth_contracts("2025-01-05", "2025-10-01", roll="2025-09-11 22:00", seed=7)
+    cont = build_continuous(full, "MNQ")
+    k = np.flatnonzero(cont["roll"].to_numpy())[0]
+    rng = np.random.default_rng(2)
+    gaps = pd.Series(cont.index).diff()
+    shift = np.zeros(len(cont))
+    for j in np.flatnonzero((gaps > pd.Timedelta(minutes=30)).to_numpy()):
+        shift[j:] += rng.normal(0, 60 if gaps.iloc[j] > pd.Timedelta(hours=24) else 5)   # weekends move much more
+    shift[k:] += 180.0                                     # a genuine ~0.9% weekend news gap at the roll
+    for col in ("open", "high", "low", "close"):
+        cont[col] = cont[col] + shift
+    r = validate(cont, "weekend-news-roll")
+    assert r.ok, r
+
+
+def test_exact_roll_check_matches_new_contract_and_catches_missing_adjustment(raw):
+    from propfarm.data.continuous import roll_residuals
+    cont = build_continuous(raw, "MNQ")
+    assert cont.attrs["roll_resid"] and all(abs(r) < 1e-9 for _, r in cont.attrs["roll_resid"])
+    naive = cont.copy()
+    for col in ("open", "high", "low", "close"):
+        naive[col] = naive[col] - naive["adj"]                  # the stitching bug: no back-adjustment
+    assert all(abs(r) == pytest.approx(CARRY) for _, r in roll_residuals(naive, raw))
+
+
+def test_rebuild_refuses_a_badly_adjusted_series(tmp_path, monkeypatch):
+    """If the builder's adjustment were wrong, rebuild must raise and store nothing."""
+    from propfarm.data import continuous
+    raw = synth_contracts("2025-06-01", "2025-10-01", roll="2025-09-12", seed=8)
+    (tmp_path / "MNQ").mkdir()
+    raw.to_parquet(tmp_path / "MNQ" / "chunk.parquet")
+    real = continuous.build_continuous
+
+    def broken(r, root):
+        out = real(r, root)
+        out.attrs["roll_resid"] = [(out.index[1], 50.0)]
+        return out
+    monkeypatch.setattr(pipeline, "build_continuous", broken)
+    monkeypatch.setattr(pipeline.store, "write", lambda *a, **k: (_ for _ in ()).throw(AssertionError("stored")))
+    with pytest.raises(DataValidationError, match="back-adjustment off"):
+        pipeline.rebuild("MNQ", tmp_path)
+
+
+def test_splice_joins_older_history_onto_newer_price_scale(tmp_path, monkeypatch):
+    """NQ (older) + MNQ (newer) -> one series: same-expiry join, older part shifted onto the newer adjusted scale,
+    point moves unchanged everywhere, validated and stored under the new name. Costs alias to MNQ."""
+    monkeypatch.setattr(store, "ROOT", tmp_path)
+    big = synth_contracts("2025-06-01", "2025-10-01", roll="2025-09-12", seed=9)
+    old = big[big.index < "2025-08-01"].copy()
+    old["symbol"] = old["symbol"].str.replace("MNQ", "NQ", regex=False)
+    new = big[big.index >= "2025-08-01"]
+    co, cn = build_continuous(old, "NQ"), build_continuous(new, "MNQ")
+    store.write(co, "NQ", "1m")
+    store.write(cn, "MNQ", "1m")
+    rep = pipeline.splice("MNQX", "NQ", "MNQ")
+    out = store.read("MNQX", "1m")
+    assert "[PASS]" in rep[0] and len(out) == len(co) + len(cn)
+    assert np.allclose(out["close"].diff().loc[co.index[1:]], co["close"].diff().iloc[1:])      # moves unchanged
+    assert np.allclose(out.loc[cn.index, "close"], cn["close"])                                  # newer part untouched
+    j = out.index.get_loc(cn.index[0])
+    assert abs(out["close"].iloc[j] - out["close"].iloc[j - 1]) < 20                             # seamless join
+    from propfarm.lab.execution import ExecutionModel
+    a, b = ExecutionModel.load("MNQX"), ExecutionModel.load("MNQ")
+    assert (a.tick_value, a.commission_per_side, a.spread_rth) == (b.tick_value, b.commission_per_side, b.spread_rth)
+    assert load_cost("MNQX").tick_value == load_cost("MNQ").tick_value
+
+
+def test_splice_refuses_mismatched_expiries(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "ROOT", tmp_path)
+    big = synth_contracts("2025-06-01", "2025-10-01", roll="2025-09-12", seed=10)
+    old = big[big.index < "2025-09-20"].copy()                    # ends on Z5 ...
+    old["symbol"] = old["symbol"].str.replace("MNQ", "NQ", regex=False)
+    new = big[(big.index >= "2025-09-20") & (big.symbol == "MNQU5")]  # ... newer starts on U5
+    store.write(build_continuous(old, "NQ"), "NQ", "1m")
+    store.write(build_continuous(new, "MNQ"), "MNQ", "1m")
+    with pytest.raises(DataValidationError, match="expiry"):
+        pipeline.splice("MNQX", "NQ", "MNQ")

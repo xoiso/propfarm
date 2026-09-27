@@ -40,7 +40,10 @@ class ExecutionModel:
     def load(cls, symbol: str, path: Path = CFG) -> "ExecutionModel":
         c = yaml.safe_load(path.read_text())
         e = c[symbol]
-        ins = yaml.safe_load(INSTR.read_text())["futures"][symbol]
+        e = c[e["alias"]] if "alias" in e else e                  # e.g. MNQX (spliced history) trades as MNQ
+        allins = yaml.safe_load(INSTR.read_text())["futures"]
+        ins = allins[symbol]
+        ins = allins[ins["alias"]] if "alias" in ins else ins
         return cls(symbol, ins["tick_size"], ins["tick_value"], e["commission_per_side"],
                    e["spread_ticks"]["rth"], e["spread_ticks"]["eth"], e["extra_slippage_ticks"]["market"],
                    e["extra_slippage_ticks"]["stop"], e["extra_slippage_ticks"]["limit"],

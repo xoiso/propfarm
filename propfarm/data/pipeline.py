@@ -10,7 +10,7 @@ import yaml
 from . import sources, store
 from .continuous import build_continuous
 from .resample import resample
-from .validate import validate_or_raise
+from .validate import DataValidationError, validate_or_raise
 
 log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +33,7 @@ def ingest(df: pd.DataFrame, symbol: str, kind: str, timeframes=TFS, base: str =
 
 
 RAW = ROOT / "data" / "raw"
+ROLL_RESID_MAX_PTS = 2.0   # continuous move across a roll bar must match the new contract's own move within this
 
 
 def raw_chunks(symbol: str, root: Path | None = None) -> list[Path]:
@@ -52,8 +53,37 @@ def rebuild(symbol: str, root: Path | None = None) -> list[str]:
     raw.index.name = "ts"
     raw = (raw.reset_index().drop_duplicates(["ts", "symbol"], keep="last").set_index("ts").sort_index())
     cont = build_continuous(raw, symbol)
+    resid = cont.attrs.get("roll_resid", [])
+    worst = max((abs(r) for _, r in resid), default=0.0)
+    if worst > ROLL_RESID_MAX_PTS:
+        bad = [(str(t), round(r, 2)) for t, r in resid if abs(r) > ROLL_RESID_MAX_PTS]
+        raise DataValidationError(f"{symbol}: back-adjustment off at {len(bad)} roll(s) {bad[:5]} - not stored")
     rolls = "\n".join(f"  roll {d.date()} {o}->{n} adj {a:+.2f}" for d, o, n, a in cont.attrs["rolls"])
-    return ingest(cont, symbol, "futures") + [f"  built from {len(chunks)} raw download(s)"] + ([rolls] if rolls else [])
+    return (ingest(cont, symbol, "futures") + [f"  built from {len(chunks)} raw download(s)",
+            f"  roll adjustment check: {len(resid)} rolls, worst residual {worst:.2f} pts (limit {ROLL_RESID_MAX_PTS})"]
+            + ([rolls] if rolls else []))
+
+
+def splice(name: str, older: str, newer: str) -> list[str]:
+    """Longer research history: the `older` continuous series up to where `newer` begins, shifted onto `newer`'s
+    back-adjusted price scale (e.g. NQ 2010-2019 + MNQ 2019-2026 -> MNQX). NQ and MNQ are the same Nasdaq-100 futures
+    in different sizes; index-point prices are equal, so point moves stay exact. The join must be between contracts of
+    the same expiry (NQM9 -> MNQM9). Uses stored series only: free. Validated like any other series before storing."""
+    o, n = store.read(older, "1m"), store.read(newer, "1m")
+    o = o[o.index < n.index[0]]
+    c_old, c_new = str(o["contract"].iloc[-1]), str(n["contract"].iloc[0])
+    if c_old[len(older):] != c_new[len(newer):]:
+        raise DataValidationError(f"splice {older}->{newer}: join contracts {c_old} vs {c_new} differ in expiry")
+    off = float(n["adj"].iloc[0]) - float(o["adj"].iloc[-1])
+    o = o.copy()
+    for c in ("open", "high", "low", "close", "adj"):
+        o[c] = o[c] + off
+    out = pd.concat([o, n])
+    out["roll"] = out["contract"] != out["contract"].shift()
+    out.iloc[0, out.columns.get_loc("roll")] = False
+    rep = ingest(out, name, "futures")
+    return rep + [f"  spliced {older} {o.index[0]:%Y-%m-%d}..{o.index[-1]:%Y-%m-%d} ({c_old}) onto {newer} from "
+                  f"{n.index[0]:%Y-%m-%d} ({c_new}); offset {off:+.2f} pts"]
 
 
 def futures_databento(symbol: str, start: str, end: str, max_cost: float = 25.0, approve=None,

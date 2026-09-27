@@ -99,15 +99,29 @@ def validate(df: pd.DataFrame, symbol: str, kind: str = "futures", bar_minutes: 
     elif spikes.any():
         r.soft.append(f"{int(spikes.sum())} spike bad prints at {list(spikes[spikes].index[:5])}")
 
-    # Roll integrity: after back-adjustment, the return across each roll bar must look ordinary. Rolls that land
-    # on a session open (e.g. Sunday 18:00 ET after the weekend) are compared with other session-open gaps,
-    # not with 1-minute moves - a real weekend gap is not an adjustment error.
+    # Roll integrity: after back-adjustment, the return across each roll bar must look ordinary FOR ITS KIND OF BAR.
+    # A roll right after a break is compared with other breaks of similar length - weekend/holiday closures (> 24h)
+    # with each other, daily reopens with each other - never with 1-minute moves or with the much smaller daily
+    # reopen gaps: a real weekend news gap is not an adjustment error. (The exact check is in the builder:
+    # continuous.roll_residuals compares each roll with the new contract's own move.)
     if roll is not None and roll.any():
-        gap_before = pd.Series(df.index, index=df.index).diff() > pd.Timedelta(minutes=30)
-        opens = ret[gap_before]
-        mad_open = float((opens - opens.median()).abs().median() * 1.4826) if len(opens) > 20 else np.nan
-        z_open = (ret / mad_open).abs() if mad_open and mad_open == mad_open else z
-        rz = pd.Series(np.where(gap_before, z_open, z), index=df.index)[roll]
+        gap = pd.Series(df.index, index=df.index).diff()
+        long_gap = gap > pd.Timedelta(hours=24)
+        short_gap = (gap > pd.Timedelta(minutes=30)) & ~long_gap
+
+        def _mad(mask, min_n=8):
+            x = ret[mask].dropna()
+            m = float((x - x.median()).abs().median() * 1.4826) if len(x) >= min_n else np.nan
+            return m if m > 0 else np.nan
+
+        any_gap = long_gap | short_gap
+        m_any = _mad(any_gap)
+        m_long, m_short = _mad(long_gap), _mad(short_gap)
+        m_long = m_long if m_long == m_long else m_any          # too few weekends in the sample: all breaks
+        m_short = m_short if m_short == m_short else m_any
+        z_long = (ret / m_long).abs() if m_long == m_long else z  # too few breaks at all: 1-minute moves
+        z_short = (ret / m_short).abs() if m_short == m_short else z
+        rz = pd.Series(np.where(long_gap, z_long, np.where(short_gap, z_short, z)), index=df.index)[roll]
         r.stats["rolls"] = int(roll.sum())
         r.stats["max_roll_z"] = round(float(rz.max()), 1) if rz.notna().any() else None
         jumps = rz[rz > 10]

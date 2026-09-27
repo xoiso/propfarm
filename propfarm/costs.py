@@ -92,6 +92,7 @@ def load_cost(symbol: str, path: Path = CONFIG) -> FuturesCost | CryptoCost:
     cfg = yaml.safe_load(path.read_text())
     if symbol in cfg.get("futures", {}):
         c = cfg["futures"][symbol]
+        c = cfg["futures"][c["alias"]] if "alias" in c else c
         return FuturesCost(symbol, c["tick_size"], c["tick_value"], c["commission"], c["slippage_ticks"])
     if symbol in cfg.get("crypto", {}):
         c = cfg["crypto"][symbol]
