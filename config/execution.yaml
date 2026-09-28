@@ -19,4 +19,20 @@ NQ:
   latency_bars: 0
   limit_fill_prob: 1.0
 MNQX: {alias: MNQ}             # spliced NQ+MNQ research history, costed exactly as MNQ micros
+# Added 2026-09-27 for breadth research, same conventions as MNQ (commission $0.85/side is our conservative number;
+# Lucid lists $0.50/side for MNQ/MES/M2K). ES's book is the deepest (1-tick spread); RTY's is thinner -> 2 ticks RTH.
+MES:
+  commission_per_side: 0.85
+  spread_ticks: {rth: 1.0, eth: 2.0}
+  extra_slippage_ticks: {market: 0.0, stop: 1.0, limit: 0.0}
+  latency_bars: 0
+  limit_fill_prob: 1.0
+M2K:
+  commission_per_side: 0.85
+  spread_ticks: {rth: 2.0, eth: 3.0}
+  extra_slippage_ticks: {market: 0.0, stop: 1.0, limit: 0.0}
+  latency_bars: 0
+  limit_fill_prob: 1.0
+ESX: {alias: MES}               # ES research history, costed as MES micros
+RTYX: {alias: M2K}              # RTY research history, costed as M2K micros
 stress_multiplier: 1.5          # cost stress test: commissions + spread + slippage all x this

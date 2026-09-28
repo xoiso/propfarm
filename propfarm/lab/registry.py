@@ -200,3 +200,26 @@ FAMILIES["iso_levels"] = Family(
     {"htf_bias": {"bias": "none"}, "respected_rule": {"respect": 0}, "rr_minimum": {"min_rr": 0.0},
      "chase_cap": {"chase": 1e9}}, deps=(ISO,))
 FAMILIES["iso_levels"].retired = True   # evaluated 2026-09-27 under kill criteria v4: FAIL; set apart: keeps hash
+
+# Batch 6 (2026-09-27): BREADTH REPLICATION. The three NQ families with a weakly positive walk-forward edge are re-run
+# with IDENTICAL rule code, grid and ablations on the other Lucid equity-index futures (ES -> ESX as MES, RTY -> RTYX
+# as M2K). Frozen before any ES or RTY data existed in this project. Run ONLY on ESX and RTYX:
+#   python main.py lab run <name> --symbol ESX   /   --symbol RTYX
+_REPL = ("REPLICATION (batch 6, frozen 2026-09-27 before any ES or RTY data existed here) of {orig} on other equity-"
+         "index futures - identical rule code, grid and ablations; nothing re-tuned. A real effect should appear beyond "
+         "NQ; one that lives only in NQ is likely noise. Candidate rule fixed now: PASS under kill criteria v5 on one "
+         "market AND positive stitched-test net expectancy on the other. Tick note: rules round prices to 0.25 (the "
+         "NQ/ES tick); RTY ticks 0.10, so RTY levels sit on a 0.25 grid (<= 0.15 pt off). Original hypothesis: ")
+for _f in [
+    Family("orb_x", 1, _REPL.format(orig="orb@v2") + _doc(S.ORB), S.ORB.GRID,
+           lambda c, p: S.ORB.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}, "trailing_stop": {"trail": "none"}, "profit_target": {"target": "none"}},
+           deps=(S, _common)),
+    Family("noise_area_x", 1, _REPL.format(orig="noise_area@v1") + _doc(F.NoiseArea), F.NoiseArea.GRID,
+           lambda c, p: F.NoiseArea.signals(c.days, **p),
+           {"vol_filter": {"vol": "none"}, "noise_band": {"mult": 0.0}}, deps=(F, _common)),
+    Family("nr_breakout_x", 1, _REPL.format(orig="nr_breakout@v1") + _doc(T.NarrowRangeBreakout),
+           T.NarrowRangeBreakout.GRID, lambda c, p: T.NarrowRangeBreakout.signals(c.days, **p),
+           {"compression_filter": {"n": 1, "inside": False}, "trailing_stop": {"trail": "none"}}, deps=(T, _common)),
+]:
+    FAMILIES[_f.name] = _f

@@ -66,3 +66,9 @@ one-step with one-time fee.
 - Sources: support.lucidtrading.com articles 12890092 (payouts), 12890069 (funded), 12890109 (consistency),
   12890136 (drawdown), 13425130 (live); funded.now/propfirm/lucid-trading/lucidpro-50000.
 - The money model (propfarm/farm/economics.py) and kill criteria v5 read config/firms.yaml lucid_pro_50k_funded.
+
+## Approved products and commissions (help center, checked 2026-09-27)
+- Index: ES, MES, NQ, MNQ, RTY, M2K, NKD, YM, MYM. Currencies: 6A 6B 6C 6E 6J 6S 6N. Energy: CL, MCL, QM, QG, NG.
+  Metals: PL, HG, GC, MGC, SI, SIL. Ags: HE, LE, ZS, ZC, ZL, ZM, ZW. Treasuries (ZN/ZB/ZF) are NOT on the list.
+- Commission per side: MNQ/MES/M2K $0.50, NQ/ES/RTY $1.75 (our cost model keeps $0.85/side for micros - conservative).
+- Source: https://support.lucidtrading.com/en/articles/11508978-approved-products-and-commissions

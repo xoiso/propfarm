@@ -71,7 +71,8 @@ that trade several times a day (faster forward validation); forward-test candida
 - `propfarm/strategies/` signal generators: session.py (orb, intraday_momentum, open_fade), iv_walls, sweep_reclaim
   (all RETIRED v2), flows.py (batch 3, RETIRED: overnight_drift, turn_of_month, late_day_momentum, noise_area,
   vwap_reversion), trend.py (batch 4: trend_pullback, nr_breakout, trend_dip, trend_day, RETIRED),
-  iso.py (batch 5: iso_levels = Iso's own level method)
+  iso.py (batch 5: iso_levels = Iso's own level method, RETIRED); batch 6 = orb_x / noise_area_x / nr_breakout_x
+  (registry only: identical code to the originals, run on ESX / RTYX)
 - `propfarm/lab/` registry (families + Context), audit (lookahead), execution (costs: spread/slippage/latency/
   limit fill prob, gross vs net), pipeline (walk-forward, nulls, robustness, regimes, ablations, verdict),
   ledger, prereg, provenance, data (vault-enforced loader)
@@ -189,3 +190,12 @@ then parquet is used anywhere.
   long above 200-day avg: 0.49, +$308/eval; 120-day momentum L/S: 0.09. Costs stop mattering at day holds; what's
   left is the Nasdaq's drift (a market bet, loses in 2011/2018/2022-type years: 2022 bootstrap -$75..-$115/eval).
   Closed, no variants. Files: results/studies/day_hold/. Scoreboard: 17 families + 1 basket + 2 explorations, 0 PASS.
+- 2026-09-27 BREADTH (batch 6), designed and frozen BEFORE any ES/RTY data: quotes (1m, 2010-06-06..2025-09-01)
+  ES $29.54, RTY $11.51, ZN $22.96, GC $51.76, CL $287.58; MNQ bbo-1m 2019-05..2026-08 $11.36. Lucid's approved list
+  (help center "Approved Products and Commissions"): index ES/MES NQ/MNQ RTY/M2K YM/MYM NKD, currencies, CL/MCL QM QG
+  NG, metals GC/MGC SI/SIL HG PL, grains/meats - NO treasuries (ZN out). Lucid commission $0.50/side for MNQ/MES/M2K
+  ($1.75 minis) vs our $0.85 - roughly offsets the under-modelled spread, so MNQ bbo waits. Buy: RTY then ES
+  ($41.05 of $49.53). Research series ESX (ES costed as MES) and RTYX (RTY as M2K): `data alias --name ESX --src ES`.
+  Families orb_x / noise_area_x / nr_breakout_x = the three weakly positive NQ families, code/grid/ablations
+  unchanged. Candidate rule fixed now: PASS (v5) on one market AND positive stitched-test net on the other. Vault for
+  them = ES/RTY 2025-09 onward (not downloaded). Run each only with --symbol ESX and --symbol RTYX (not `lab run all`).

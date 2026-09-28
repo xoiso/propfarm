@@ -64,6 +64,14 @@ def rebuild(symbol: str, root: Path | None = None) -> list[str]:
             + ([rolls] if rolls else []))
 
 
+def research_copy(name: str, src: str) -> list[str]:
+    """Store `src`'s continuous series under a research name that is costed as the micro (ES -> ESX traded as MES,
+    RTY -> RTYX as M2K; aliases in config/instruments.yaml + execution.yaml). Mini and micro quote the same index
+    points, so point moves are exact. Uses stored data only: free. Validated like any other series."""
+    df = store.read(src, "1m")
+    return ingest(df, name, "futures") + [f"  {name} = copy of {src} ({len(df):,} 1m bars), costed per its alias"]
+
+
 def splice(name: str, older: str, newer: str) -> list[str]:
     """Longer research history: the `older` continuous series up to where `newer` begins, shifted onto `newer`'s
     back-adjusted price scale (e.g. NQ 2010-2019 + MNQ 2019-2026 -> MNQX). NQ and MNQ are the same Nasdaq-100 futures
