@@ -2,6 +2,9 @@
 edit to config/firms.yaml is deliberate; re-verify against Lucid's site before any live eval."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -92,12 +95,20 @@ def _good_ev():
             "regimes": pd.DataFrame(columns=["dimension", "regime", "trades", "t_stat"]),
             "prop": {"lucid_pro_50k": {"breached": False}, "lucid_pro_50k_owner": {"breached": False}},
             "eval_gate": {p: {"best_size": 8, "pass_rate": 0.55, "fail_rate": 0.30, "evals": 300}
-                          for p in ("lucid_pro_50k", "lucid_pro_50k_owner")}}
+                          for p in ("lucid_pro_50k", "lucid_pro_50k_owner")},
+            "money_gate": {p: {"size": 8, "policy": "cap", "ev_per_eval": 900.0, "p_pass": 0.5}
+                           for p in ("lucid_pro_50k", "lucid_pro_50k_owner")}}
+
+
+def _kc_v4():
+    """Kill criteria v4 exactly as frozen into a v4 family's preregistration (iso_levels@v1)."""
+    kc = json.loads((Path(prereg.PREREG) / "iso_levels@v1.json").read_text())["kill_criteria"]
+    assert kc["version"] == 4
+    return kc
 
 
 def test_v4_breach_fails_the_eval_not_the_strategy():
-    kc = yaml.safe_load(prereg.KILL.read_text())
-    assert kc["version"] >= 4
+    kc = _kc_v4()
     ev = _good_ev()
     ev["prop"]["lucid_pro_50k"] = {"breached": True, "breach_reason": "max loss", "breach_day": "2023-03-10",
                                    "evals_passed": 2}
@@ -105,7 +116,7 @@ def test_v4_breach_fails_the_eval_not_the_strategy():
 
 
 def test_v4_eval_gate_blocks_pass_when_pass_rate_is_low_or_fails_dominate():
-    kc = yaml.safe_load(prereg.KILL.read_text())
+    kc = _kc_v4()
     ev = _good_ev()
     ev["eval_gate"]["lucid_pro_50k_owner"] = {"best_size": 5, "pass_rate": 0.30, "fail_rate": 0.60, "evals": 300}
     v, fails, gaps = pipeline.verdict(ev, kc)
@@ -228,3 +239,36 @@ def test_sequential_readout_keeps_buying_evals_after_a_fail():
     r = farm.sequential(df, rules)
     assert (r["passed"], r["failed"]) == (2, 1)
     assert farm.hard_constraint(df, rules)["breached"]          # still reported (v4: information, not a verdict)
+
+
+def test_v5_money_gate_decides_and_eval_gate_is_information_only():
+    kc = yaml.safe_load(prereg.KILL.read_text())
+    assert kc["version"] == 5 and "money_gate" in kc["lucid"]
+    ev = _good_ev()
+    ev["eval_gate"]["lucid_pro_50k"] = {"best_size": 5, "pass_rate": 0.30, "fail_rate": 0.60, "evals": 300}
+    ev["prop"]["lucid_pro_50k"] = {"breached": True, "breach_reason": "max loss", "breach_day": "2023-03-10",
+                                   "evals_passed": 2}
+    assert pipeline.verdict(ev, kc)[0] == "PASS"                     # low pass rate + a breach: not decisive now
+    ev["money_gate"]["lucid_pro_50k_owner"]["ev_per_eval"] = 120.0
+    v, fails, gaps = pipeline.verdict(ev, kc)
+    assert v == "INCONCLUSIVE" and not fails and any("below the $150 bar" in g for g in gaps)
+    del ev["money_gate"]["lucid_pro_50k"]
+    assert any("money gate could not be computed" in g for g in pipeline.verdict(ev, kc)[2])
+
+
+def test_v5_edge_gates_unchanged_from_v4():
+    kc5, kc4 = yaml.safe_load(prereg.KILL.read_text()), _kc_v4()
+    for k in ("evidence_floor", "fail_if_any", "pass_requires_all"):
+        assert kc5[k] == kc4[k]
+
+
+def test_money_gate_respects_contract_limit_and_rewards_edge():
+    from propfarm.farm import economics as E
+    rng = np.random.default_rng(0)
+    p = rng.normal(8.0, 60.0, 600)
+    good = pd.DataFrame({"pnl": p, "low": np.minimum(p, 0) - np.abs(rng.normal(0, 20, 600))})
+    bad = good.assign(pnl=good["pnl"] - 16.0, low=good["low"] - 16.0)
+    g = E.money_gate(good, "lucid_pro_50k", sizes_micros=[1, 5, 14, 20, 40], concurrent=3, sims=2000)
+    assert g["size"] in (1, 5) and all(int(k.split("/")[0]) * 3 <= 40 for k in g["by_size"])
+    b = E.money_gate(bad, "lucid_pro_50k", sizes_micros=[1, 5, 14], concurrent=3, sims=2000)
+    assert g["ev_per_eval"] > 150 > b["ev_per_eval"]

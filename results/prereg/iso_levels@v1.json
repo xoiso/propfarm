@@ -1,0 +1,112 @@
+{
+  "family": "iso_levels@v1",
+  "spec_hash": "422cdc41a7bdfeb3",
+  "hypothesis": "iso_levels - mechanical translation of Iso's OWN rule answers (his notes 2026-09-11 .. 2026-09-19), designed and frozen 2026-09-27 before any test of it. The earlier sweep_reclaim family (FAIL 2026-09-26) used a liquidity-SWEEP reading and fixed-bar pivots; this one follows his later, fuller answers. Hypothesis (Iso): price respects levels it has avoided. When price comes back to a respected swing level and starts moving off it, entering WITH price (break of the prior bar) toward the next untaken swing (the liquidity) gives trades of R:R >= 1-2 with enough winners to be profitable, best in the direction of the higher-timeframe trend. Counter-view: 'respected levels' are folklore; returns to old levels are coin flips and the break entry chases. Rules (his words -> formal; [fill] = a number he did not give, chosen before any test): - Swing (his): a low price spikes into but doesn't stay at; it counts once price reclaims k x ATR(14) above it, no bar-count limit -> causal ATR zigzag on 30m bars. k = 1 or 2 [fill: grid]. - Respected level (his): untouched for 20 bars after it formed (counted from the bar that confirmed the swing). 'Touch' = within 0.25 x ATR of the level [fill]. Touched inside those 20 bars, or traded through ever -> dead. - Levels and target swings confirmed more than 1,840 bars ago (8 weeks of 30m bars = his 7-8 week working window) are forgotten [fill]. - Setup: the first return to a respected level (a bar's low within 0.25 ATR above a support, not below it). - Entry (his): with price, once it is moving off the level: a 30m bar (the touch bar or one of the next 4 [fill]) closes up while holding the level -> buy-stop 1 tick above its high, live for the next 30 one-minute bars (a minute without trades has no bar, so rarely a little longer than 30 minutes). Mirror for shorts. Every order from one level shares an OCO group: at most one trade per level. - 'Missed the good move already' (his disqualifier) is carried by his minimum R:R: with R:R >= 1 the entry cannot be past the midpoint between stop and target. Plus a sanity cap: entry at most 2 x ATR from the level [fill; a 1-ATR cap was tried first and rejected before any P&L was seen: the rejection bar off the level itself spans ~1 ATR, so it removed 85% of valid triggers - counts only, scratchpad funnel 2026-09-27]. - Stop (his): beyond the respected level: level - max(0.1 ATR, 2 ticks) [fill: buffer]. - Target (his): the liquidity - nearest untaken confirmed swing high above the entry (swing low below for shorts), 1 tick before it. No such swing -> no trade. Minimum R:R (his): 1 or 2 (grid). Risk >= 4 ticks. No partials, no moving the target (his 2026-09-11 decision): every trade ends at stop, target or the Lucid flat. - Bias (grid): 'htf' = only in the higher-timeframe direction: 1h structure (last two swing lows AND last two swing highs rising = up, both falling = down, else none; swings with the same k), unless the 1h is 'shaky' (his: no net displacement over his ~7-8 week 1h window -> |last - first close| of the last 800 closed 1h bars < 1/3 of their high-low range [fill]); then the 4h structure. 'none' = his branch (b): trade the level whichever way it points, regardless of the higher timeframe. - Any hours (his). The engine enforces Lucid: flat at 16:44 ET, no entries 16:44-18:00. - Not modelled: the news filter (no calendar yet), the daily profit-target stop, partial exits. Higher-timeframe bars are used only once CLOSED; swings only from the bar that confirms them.",
+  "grid": {
+    "k": [
+      1.0,
+      2.0
+    ],
+    "bias": [
+      "htf",
+      "none"
+    ],
+    "min_rr": [
+      1.0,
+      2.0
+    ]
+  },
+  "ablations": {
+    "htf_bias": {
+      "bias": "none"
+    },
+    "respected_rule": {
+      "respect": 0
+    },
+    "rr_minimum": {
+      "min_rr": 0.0
+    },
+    "chase_cap": {
+      "chase": 1000000000.0
+    }
+  },
+  "kill_criteria": {
+    "version": 4,
+    "lucid": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "flat_by_et": "16:44",
+      "base_contracts_micros": 1,
+      "eval_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "horizon_days": 60,
+        "start_every_days": 5,
+        "pass_rate_ge": 0.4,
+        "pass_ge_fail": true
+      }
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "e7a4ece092cb21e9",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-27T20:45:42+00:00"
+}

@@ -8,6 +8,16 @@ futures:
   MNQX: {alias: MNQ}   # research series: NQ 2010-2019 spliced onto MNQ (python main.py data splice); trades as MNQ
   MES: {tick_size: 0.25, tick_value: 1.25,  commission: 0.85, slippage_ticks: 0.5, databento: MES.FUT, yahoo: MES=F}
   ES:  {tick_size: 0.25, tick_value: 12.50, commission: 2.25, slippage_ticks: 0.5, databento: ES.FUT,  yahoo: ES=F}
+  # Added 2026-09-27 for multi-market quotes (breadth research). Costs = same convention as above; verify before use.
+  RTY: {tick_size: 0.10, tick_value: 5.00,  commission: 2.25, slippage_ticks: 0.5, databento: RTY.FUT, yahoo: RTY=F}
+  M2K: {tick_size: 0.10, tick_value: 0.50,  commission: 0.85, slippage_ticks: 0.5, databento: M2K.FUT, yahoo: M2K=F}
+  YM:  {tick_size: 1.0,  tick_value: 5.00,  commission: 2.25, slippage_ticks: 0.5, databento: YM.FUT,  yahoo: YM=F}
+  MYM: {tick_size: 1.0,  tick_value: 0.50,  commission: 0.85, slippage_ticks: 0.5, databento: MYM.FUT, yahoo: MYM=F}
+  CL:  {tick_size: 0.01, tick_value: 10.00, commission: 2.25, slippage_ticks: 0.5, databento: CL.FUT,  yahoo: CL=F}
+  MCL: {tick_size: 0.01, tick_value: 1.00,  commission: 0.85, slippage_ticks: 0.5, databento: MCL.FUT, yahoo: MCL=F}
+  GC:  {tick_size: 0.10, tick_value: 10.00, commission: 2.25, slippage_ticks: 0.5, databento: GC.FUT,  yahoo: GC=F}
+  MGC: {tick_size: 0.10, tick_value: 1.00,  commission: 0.85, slippage_ticks: 0.5, databento: MGC.FUT, yahoo: MGC=F}
+  ZN:  {tick_size: 0.015625, tick_value: 15.625, commission: 2.25, slippage_ticks: 0.5, databento: ZN.FUT, yahoo: ZN=F}
 crypto:
   # fee_bps per side (taker), slippage_bps per side, funding applied separately from funding-rate data
   BTC/USDT: {fee_bps: 5.0, slippage_bps: 1.0, exchange: binance}

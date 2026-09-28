@@ -45,8 +45,10 @@ that trade several times a day (faster forward validation); forward-test candida
 - Prop eval pass rates are not evidence of edge (small size makes any strategy "pass" sometimes).
 - LUCID RULES ARE HARD CONSTRAINTS inside every simulated eval (MLL, DLL, lock, contract limit, 16:45 flat).
   Kill criteria v4 (owner decision 2026-09-27, "option B"): a breach fails THAT eval, as in real life, not the
-  strategy; PASS additionally needs >= 40% of 60-day LucidPro evals passed (and pass >= fail) at the best legal
-  size, both profiles. (v2/v3 "any breach anywhere = FAIL" kept only for the families evaluated under it.)
+  strategy. Kill criteria v5 (2026-09-27, owner delegated the call to Claude): the edge gates are unchanged; the
+  deployment gate is MONEY - expected $ per eval bought >= +$150 at the $192 list fee (propfarm/farm/economics.py,
+  bootstrapping the strategy's own traded test days at its best legal size, both profiles). The v4 pass-rate gate
+  (>= 40% of 60-day evals) is still computed as information. Earlier families keep the criteria frozen in their prereg.
 - MONEY: downloads are CREDIT-ONLY (owner 2026-09-27): main.py credit_lock blocks anything that could exceed the
   remaining Databento credit minus a $3 buffer, before even asking; --allow-card exists only for Iso to type.
 - VAULT: `python main.py lab confirm <candidate> --one-look` (config/candidates.yaml) is the ONLY way to open it;
@@ -64,10 +66,12 @@ that trade several times a day (faster forward validation); forward-test candida
 - `propfarm/billing.py` local Databento credit ledger
 - `propfarm/engine/` backtest (1m execution, conservative fills), metrics (DSR, CSCV PBO), research runner
 - `propfarm/farm/simulator.py` + `config/firms.yaml` prop eval rules (LucidPro hard constraints; LucidFlex kept for reference)
+- `propfarm/farm/economics.py` money model of the LucidPro funnel (eval -> funded -> payouts), `capacity.py` size costs
 - `docs/lucid_rules.md` human-readable Lucid rules, sources, verification date, owner-vs-official differences
 - `propfarm/strategies/` signal generators: session.py (orb, intraday_momentum, open_fade), iv_walls, sweep_reclaim
   (all RETIRED v2), flows.py (batch 3, RETIRED: overnight_drift, turn_of_month, late_day_momentum, noise_area,
-  vwap_reversion), trend.py (batch 4: trend_pullback, nr_breakout, trend_dip, trend_day)
+  vwap_reversion), trend.py (batch 4: trend_pullback, nr_breakout, trend_dip, trend_day, RETIRED),
+  iso.py (batch 5: iso_levels = Iso's own level method)
 - `propfarm/lab/` registry (families + Context), audit (lookahead), execution (costs: spread/slippage/latency/
   limit fill prob, gross vs net), pipeline (walk-forward, nulls, robustness, regimes, ablations, verdict),
   ledger, prereg, provenance, data (vault-enforced loader)
@@ -164,3 +168,24 @@ then parquet is used anywhere.
   3.41, NQ 50 = 6.53 pts. Best-level NQ size is only ~2 contracts. Inside Lucid's 40-micro cap, capacity is not the
   binding constraint - edge is. `capacity.limits` (size where the edge halves / vanishes) and `min_account`
   (bootstrap drawdown) are ready for the first candidate.
+- 2026-09-27 batch 5 iso_levels@v1 = Iso's OWN rule answers (2026-09-11..19) formalized: ATR-zigzag swings, level
+  respected = untouched 20 bars, first return + bar closing off the level -> stop entry at the bar's break, stop
+  beyond the level, target = next untaken swing, min R:R 1/2, 1h trend (4h when shaky) or no bias. Independent
+  review before the run (no lookahead; 2 fixes applied pre-run), audit 0 failures. FAIL: stitched test 110 trades,
+  -$6.88/trade, t -0.69, win rate 29%, random direction beats it 82% of the time. Over all 15 research years 7 of 8
+  variants lose money BEFORE costs (gross -$2 to -$7/trade); the best is +$0.25/trade net over 290 trades. Ablation
+  gains (no htf bias +$8.12 on 42 trades; no R:R floor +$5.53 on 183) are small-sample noise - not chased. With
+  sweep_reclaim (FAIL), two mechanical readings of his method show no edge; any edge would have to be in the
+  discretion the rules can't capture. Scoreboard: 17 families + 1 basket + 1 exploration, 0 PASS.
+- 2026-09-27 LUCID MONEY MODEL (propfarm/farm/economics.py; LucidPro funded rules + fees verified today, firms.yaml
+  lucid_pro_50k_funded): EV per eval at the $115 fee (list $192 ~ -$77): after-cost Sharpe -0.5 -> -$17..-$99,
+  0 -> ~+$58, 0.5 -> +$357, 1.0 -> +$1,038, 2.0 -> +$4,262 (one attempt at Sharpe 1 ~ 7 months). Lucid is ~fair vs
+  zero edge; any real after-cost edge makes it EV-positive. The kill-criteria eval gate (>= 40% pass in 60 days)
+  effectively demands Sharpe ~1.5-2, far above the economic bar (~0.5). ADOPTED as kill criteria v5 (owner
+  delegated the call): same edge gates, eval gate replaced by money-model EV >= +$150/eval (list fee).
+  Files: results/studies/lucid_economics/.
+- 2026-09-27 DAY-HOLD study (exploration, frozen protocol, 3 fixed rules, 18:00 reopen -> 16:44 flat): NO CANDIDATE
+  by the pre-set bar (full-period Sharpe >= 0.5). Always long: Sharpe 0.44 (halves 0.62/0.52), EV +$246/eval;
+  long above 200-day avg: 0.49, +$308/eval; 120-day momentum L/S: 0.09. Costs stop mattering at day holds; what's
+  left is the Nasdaq's drift (a market bet, loses in 2011/2018/2022-type years: 2022 bootstrap -$75..-$115/eval).
+  Closed, no variants. Files: results/studies/day_hold/. Scoreboard: 17 families + 1 basket + 2 explorations, 0 PASS.

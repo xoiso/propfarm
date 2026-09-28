@@ -26,6 +26,7 @@ from ..engine import vault as vault_mod
 from ..engine.backtest import ExecConfig
 from ..engine.fast import Market, simulate_fast
 from ..engine.research import trades_in
+from ..farm import economics
 from ..farm import simulator as farm
 from ..strategies.common import asof_before
 from . import ledger, prereg, provenance
@@ -160,6 +161,7 @@ def verdict(ev: dict, kc: dict) -> tuple[str, list[str], list[str]]:
     if ev["folds_positive_frac"] == ev["folds_positive_frac"] and ev["folds_positive_frac"] < f["folds_positive_frac_lt"]:
         fails.append(f"only {ev['folds_positive_frac']:.0%} of traded walk-forward folds profitable")
     v4 = "lucid" in kc                     # v4: a Lucid breach fails that eval, not the strategy (see eval gate)
+    v5 = v4 and "money_gate" in kc["lucid"]  # v5: the eval pass-rate gate is replaced by expected $ per eval
     for prof, r in ev.get("prop", {}).items():
         if r["breached"] and not v4:
             fails.append(f"prop hard constraint {prof}: {r['breach_reason']} on {r['breach_day']} "
@@ -184,7 +186,16 @@ def verdict(ev: dict, kc: dict) -> tuple[str, list[str], list[str]]:
             gaps.append(f"{name} {v:.2f} below PASS bar {thr}" if v == v else f"{name} unavailable")
     if not ev["cost_stress"]["expectancy"] > p["cost_stress_expectancy_gt"]:
         gaps.append("not profitable under cost stress")
-    if v4:
+    if v5:
+        g = kc["lucid"]["money_gate"]
+        for prof in kc["lucid"]["profiles"]:
+            r = ev.get("money_gate", {}).get(prof)
+            if not r or r["ev_per_eval"] != r["ev_per_eval"]:
+                gaps.append(f"{prof}: money gate could not be computed")
+            elif r["ev_per_eval"] < g["ev_per_eval_ge"]:
+                gaps.append(f"{prof}: expected ${r['ev_per_eval']:.0f} per eval (fee: {g.get('fee', 'list')}) at its best "
+                            f"size ({r['size']} micros) - below the ${g['ev_per_eval_ge']:.0f} bar")
+    elif v4:
         g = kc["lucid"]["eval_gate"]
         for prof in kc["lucid"]["profiles"]:
             r = ev.get("eval_gate", {}).get(prof)
@@ -334,6 +345,9 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
             ev["prop"][prof] = farm.hard_constraint(dt, rules, base_qty)
             if "eval_gate" in prop_cfg:
                 ev["eval_gate"][prof] = farm.eval_gate(dt.loc[dt.index.isin(traded_days)], rules, **prop_cfg["eval_gate"])
+            if "money_gate" in prop_cfg:                                   # v5: expected $ per eval (the verdict)
+                ev.setdefault("money_gate", {})[prof] = economics.money_gate(
+                    dt.loc[dt.index.isin(traded_days)], prof, **prop_cfg["money_gate"])
             roll = farm.summarize(farm.rolling(dt, rules, step=5))        # information only, not in the verdict
             ev["prop_readout"][prof] = {**farm.sequential(dt, rules),
                                         "rolling_pass_rate": roll["pass_rate"], "rolling_fail_rate": roll["fail_rate"],
@@ -387,11 +401,15 @@ def report(ev: dict, fam: Family) -> str:
           + f" | starting on every 5th test day: pass {_f(r['rolling_pass_rate'], True)} (median"
           f" {_f(r['rolling_median_days_to_pass'])} trading days), fail {_f(r['rolling_fail_rate'], True)}"
           for k, r in ev.get("prop_readout", {}).items()] + ([""] + [
-          "## Lucid eval gate (v4): evals started every few test days, each must pass within the horizon"] + [
+          "## Lucid eval gate: evals started every few test days, each must pass within the horizon (verdict under v4, information under v5)"] + [
           f"- {k}: best size {g['best_size']} micros -> pass {_f(g['pass_rate'], True)}, fail {_f(g['fail_rate'], True)}"
           + (f", median {g['median_days_to_pass']:.0f} trading days to pass" if g.get('median_days_to_pass') else "")
           + f" ({g.get('evals', 0)} evals)" for k, g in ev.get("eval_gate", {}).items()]
-          if ev.get("eval_gate") else []) + ["",
+          if ev.get("eval_gate") else []) + ([""] + [
+          "## Lucid money gate (v5, the verdict): expected $ per eval bought, bootstrapping the test days"] + [
+          f"- {k}: best size {g['size']} micros ({g['policy']} payouts) -> expected ${_f(g['ev_per_eval'])} per eval "
+          f"(fee {g.get('fee', 'list')}), pass {_f(g['p_pass'], True)}" for k, g in ev.get("money_gate", {}).items()]
+          if ev.get("money_gate") else []) + ["",
           "## Null tests (share of random alternatives beaten)"] + [f"- {k}: {_f(v, True)}" for k, v in ev["nulls"].items()]
     L += ["", "## Robustness and multiple testing",
           f"- one-step parameter perturbations profitable in test: {_f(ev['robustness_frac'], True)}",

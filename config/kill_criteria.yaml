@@ -1,6 +1,6 @@
 # PREDEFINED verdict rules. Frozen into each family's preregistration before its first run; editing this file
 # afterwards makes every registered family refuse to run until re-registered as a NEW version (new trials).
-version: 4
+version: 5
 # v2 (2026-09-26): LucidPro evaluation rules added as HARD constraints at the owner's instruction.
 # v3 (2026-09-26): Lucid session rule enforced by the engine: flat by 16:45 ET and before holiday early closes.
 # v4 (2026-09-27, owner decision "option B"): a Lucid breach fails THAT eval, as in real life - not the strategy.
@@ -8,6 +8,12 @@ version: 4
 #     time depending only on day-to-day volatility (Monte Carlo, CLAUDE.md). The strategy is now judged on edge (below)
 #     plus how often it passes a LucidPro eval at its best size. Lucid rules themselves are unchanged and still hard
 #     inside every simulated eval (MLL, DLL, lock, contract limit, 16:45 flat).
+# v5 (2026-09-27, owner delegated the call to Claude): the eval pass-rate gate is replaced by a MONEY gate. The Lucid
+#     money model (propfarm/farm/economics.py, results/studies/lucid_economics/) showed the 40%-in-60-days gate
+#     demanded ~Sharpe 1.5-2 while the funnel (eval -> funded -> payouts) is already worth ~+$280 per eval at an
+#     after-cost Sharpe of 0.5 (list fee). Every EDGE gate below is unchanged - they decide whether the edge is real;
+#     the money gate decides whether it is worth deploying. Changed before any v5 family existed; no past verdict
+#     would flip (every earlier family failed the edge gates). The eval gate is still computed, as information.
 lucid:
   profiles: [lucid_pro_50k, lucid_pro_50k_owner]   # official + owner-stated (see docs/lucid_rules.md); both must pass
   flat_by_et: "16:44"            # leave at the 16:44 bar open (Lucid auto-liquidates 16:45 ET); no entries until 18:00
@@ -18,6 +24,13 @@ lucid:
     start_every_days: 5          # start an eval on every 5th traded test day
     pass_rate_ge: 0.40           # (a strategy with NO edge reaches ~25% at its best size; Sharpe 2 ~51%)
     pass_ge_fail: true           # and more evals passed than failed
+  money_gate:                    # v5 VERDICT, for every profile: expected $ per eval bought >= the bar, bootstrapping
+    sizes_micros: [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]   # the strategy's own traded test days (pnl +
+    funded_rules: lucid_pro_50k_funded                                 # intraday low) at its best legal size and
+    fee: list                    # list price ($192), not the discount   payout policy (config/firms.yaml)
+    ev_per_eval_ge: 150          # ~ after-cost Sharpe 0.35-0.4; zero edge ~ -$20, typical cost-drag ~ -$100
+    sims: 10000
+    seed: 7
 evidence_floor:
   min_oos_trades: 100            # stitched walk-forward test trades; fewer -> INCONCLUSIVE (not enough evidence)
   min_folds: 3

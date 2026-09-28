@@ -151,6 +151,7 @@ def test_planted_edge_is_found_with_full_evidence(edge_data, lab_dirs):
     assert {"volatility", "trend_20d", "session", "year"} <= set(ev["regimes"]["dimension"])
     assert set(ev["ablations"]) == set(FAMILIES["intraday_momentum"].ablations)
     assert ev["verdict"] in ("PASS", "INCONCLUSIVE")
+    assert set(ev["money_gate"]) == {"lucid_pro_50k", "lucid_pro_50k_owner"}      # kill criteria v5 gate computed
     man = json.loads(next(lab_dirs["runs_root"].glob("*/manifest.json")).read_text())
     for k in ("code_hash", "config_hashes", "data_hash_m1", "data_hash_d1", "research_range", "vault_start",
               "execution", "null_seed", "spec_hash", "environment"):
@@ -165,7 +166,9 @@ def test_verdict_rules_are_mechanical():
             "robustness_frac": 0.8, "folds_positive_frac": 0.8, "n_folds_traded": 5, "dsr": 0.97,
             "regimes": pd.DataFrame(columns=["dimension", "regime", "trades", "t_stat"]),
             "eval_gate": {p: {"best_size": 6, "pass_rate": 0.5, "fail_rate": 0.3, "evals": 200}
-                          for p in kc["lucid"]["profiles"]}}
+                          for p in kc["lucid"]["profiles"]},
+            "money_gate": {p: {"size": 6, "policy": "cap", "ev_per_eval": 800.0, "p_pass": 0.5}
+                           for p in kc["lucid"]["profiles"]}}
     assert pipeline.verdict(base, kc)[0] == "PASS"
     assert pipeline.verdict({**base, "dsr": 0.6}, kc)[0] == "INCONCLUSIVE"
     assert pipeline.verdict({**base, "oos": {**base["oos"], "trades": 40}}, kc)[0] == "INCONCLUSIVE"

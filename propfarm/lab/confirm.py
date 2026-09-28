@@ -25,6 +25,7 @@ from ..data.sessions import trading_day
 from ..engine import vault as vault_mod
 from ..engine.backtest import ExecConfig
 from ..engine.fast import Market, simulate_fast
+from ..farm import economics
 from ..farm import simulator as farm
 from . import ledger, prereg, provenance
 from .execution import ExecutionModel
@@ -190,13 +191,21 @@ def _confirm(name, cand, m1_all, d1_all, vault_start, out_root, ledger_root, pro
                       "max_drawdown": float((eq - eq.cummax()).min()), "worst_day": float(basket["pnl"].min())},
            "live_components": n_live,
            "eval_gate": {p: farm.eval_gate(basket, farm.load_rules(p), concurrent=max(n_live, 1), **lc["eval_gate"])
-                         for p in lc["profiles"]}}
-    bar, g = cand["pass_bar"], lc["eval_gate"]
+                         for p in lc["profiles"]} if "eval_gate" in lc else {}}
+    bar = cand["pass_bar"]
     checks = {"daily t-stat >= %.1f" % bar["daily_t_ge"]: res["basket"]["daily_t"] >= bar["daily_t_ge"],
               "net > 0": res["basket"]["net"] > bar["net_gt"]}
-    for p, r in res["eval_gate"].items():
-        checks[f"{p}: eval pass rate >= {g['pass_rate_ge']:.0%} at best size"] = r["pass_rate"] >= g["pass_rate_ge"]
-        checks[f"{p}: at least as many evals passed as failed"] = r["pass_rate"] >= r["fail_rate"]
+    if "money_gate" in lc:          # kill criteria v5: expected $ per eval decides; the eval gate is information
+        mg = lc["money_gate"]
+        res["money_gate"] = {p: economics.money_gate(basket, p, concurrent=max(n_live, 1), **mg) for p in lc["profiles"]}
+        for p, r in res["money_gate"].items():
+            checks[f"{p}: expected $ per eval >= {mg['ev_per_eval_ge']:.0f} at best size"] = \
+                bool(r["ev_per_eval"] == r["ev_per_eval"] and r["ev_per_eval"] >= mg["ev_per_eval_ge"])
+    else:
+        g = lc["eval_gate"]
+        for p, r in res["eval_gate"].items():
+            checks[f"{p}: eval pass rate >= {g['pass_rate_ge']:.0%} at best size"] = r["pass_rate"] >= g["pass_rate_ge"]
+            checks[f"{p}: at least as many evals passed as failed"] = r["pass_rate"] >= r["fail_rate"]
     res["checks"] = {k: bool(v) for k, v in checks.items()}
     res["verdict"] = "CONFIRMED" if all(checks.values()) else "NOT CONFIRMED"
     res["opened_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -239,7 +248,11 @@ def report(res: dict, cand: dict) -> str:
          f"{b['annual_sharpe']:.2f} | max drawdown ${b['max_drawdown']:,.2f} | worst day ${b['worst_day']:,.2f}", "",
          f"## Lucid eval gate on the vault year ({res['live_components']} live components; size = micros PER component)"] + [
          f"- {p}: best size {r['best_size']} micros each -> pass {r['pass_rate']:.0%}, fail {r['fail_rate']:.0%} "
-         f"({r.get('evals', 0)} evals)" for p, r in res["eval_gate"].items()] + ["", "## Components"]
+         f"({r.get('evals', 0)} evals)" for p, r in res["eval_gate"].items()] + ([
+         "", "## Lucid money gate (kill criteria v5): expected $ per eval bought, bootstrapping the vault days"] + [
+         f"- {p}: best size {r['size']} micros each ({r['policy']} payouts) -> ${r['ev_per_eval']:,.0f} per eval, "
+         f"pass {r['p_pass']:.0%}" for p, r in res.get("money_gate", {}).items()] if res.get("money_gate") else []) + [
+         "", "## Components"]
     for k, c in res["components"].items():
         line = f"- {k}: {c['action']}"
         if "pick" in c:

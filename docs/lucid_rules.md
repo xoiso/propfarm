@@ -5,9 +5,10 @@ notice. **Re-verify on lucidtrading.com / support.lucidtrading.com before buying
 update `config/firms.yaml` (which is what the code actually enforces) if anything differs.
 
 ## How the code uses these rules
-- Every strategy's stitched walk-forward test is run through consecutive LucidPro evaluations (a new eval starts the
-  day after each pass). **Any max-loss breach at any point = the whole run FAILS.** It is not a reduced score.
-  (`config/kill_criteria.yaml` -> `prop_hard_constraints`, enforced in `propfarm/lab/pipeline.py`.)
+- Every simulated eval enforces these rules as hard constraints. How they gate a verdict changed over time
+  (`config/kill_criteria.yaml`): v2/v3 - any max-loss breach anywhere in the stitched test = FAIL; v4 - a breach
+  fails that eval only, PASS needed >= 40% of 60-day evals passed; v5 (current) - expected $ per eval bought
+  (eval -> funded -> payouts, `propfarm/farm/economics.py`) must be >= +$150 at the list fee.
 - The daily loss limit is a soft breach: that day is flattened at the limit and no more trades are taken that
   session. The account is not failed by it, but the max-loss check sees the loss.
 - Position size must stay within the contract limit.
@@ -53,3 +54,15 @@ one-step with one-time fee.
 - ENFORCED from kill criteria v3 (2026-09-26): exit at the open of the 16:44 ET bar, and at the open of the last bar
   before any early close; no new entries until the 18:00 ET reopen. Pinned by tests/test_prop_rules.py.
 - Source: https://support.lucidtrading.com/en/articles/11404729-allowed-trading-times
+
+## LucidPro funded stage and fees (verified 2026-09-27) - used by the money model only
+- Funded MLL: same as the evaluation ($2,000 on 50K, trails end-of-day, locks at $50,100 once $52,100 is reached).
+  DLL $1,200 (optional; fixed or 60% of peak EOD). 4 minis / 40 micros, no scaling plan.
+- Payouts: 90/10 split; cycle needs >= $500 profit and the largest day <= 40% of the cycle's profit (resets after
+  each payout); balance must stay above the $52,100 buffer; request >= $500; max $2,000 (1st), $2,500 after.
+- Third-party listing (funded.now), not on the help center: $192 list fee (~$115 discounted), free activation,
+  $115 reset, >= 3 trading days per cycle, 5 payouts before the account converts to live.
+- Live: one live account per funded account with >= 1 payout; $0 start, EOD drawdown, daily payouts, no DLL.
+- Sources: support.lucidtrading.com articles 12890092 (payouts), 12890069 (funded), 12890109 (consistency),
+  12890136 (drawdown), 13425130 (live); funded.now/propfirm/lucid-trading/lucidpro-50000.
+- The money model (propfarm/farm/economics.py) and kill criteria v5 read config/firms.yaml lucid_pro_50k_funded.

@@ -42,3 +42,33 @@ lucid_pro_25k_owner:  {plan: LucidPro, source: owner_stated, verified: "2026-09-
 lucid_pro_50k_owner:  {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 50000, profit_target: 3000, max_loss: 2000, lock_trigger: 53000, lock_level: null, consistency: 0.50, daily_loss_limit: 1200, max_contracts: {minis: 4, micros: 40}}
 lucid_pro_100k_owner: {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 100000, profit_target: 6000, max_loss: 3000, lock_trigger: 106000, lock_level: null, consistency: 0.50, daily_loss_limit: 1800, max_contracts: {minis: 6, micros: 60}}
 lucid_pro_150k_owner: {plan: LucidPro, source: owner_stated, verified: "2026-09-26", start_balance: 150000, profit_target: 9000, max_loss: 4500, lock_trigger: 159000, lock_level: null, consistency: 0.50, daily_loss_limit: 2700, max_contracts: {minis: 10, micros: 100}}
+
+# LucidPro FUNDED stage + fees (verified 2026-09-27; help center + funded.now listing for fees/payout count).
+# Used only by propfarm/farm/economics.py (the money model); verdicts never read it. RE-VERIFY before buying.
+#   MLL trails EOD and locks like the eval (help center "LucidPro Drawdown"). Payout: balance above the buffer
+#   (MLL + $100 over start), >= $500 cycle profit, >= 3 trading days in the cycle, largest day <= 40% of the cycle's
+#   profit (resets after each payout), request >= $500, capped $2,000 (1st) / $2,500 (2nd-5th), 90/10 split.
+#   After 5 payouts the account converts (live) - valued at $0 here (conservative).
+lucid_pro_50k_funded:
+  plan: LucidPro
+  verified: "2026-09-27"
+  start_balance: 50000
+  max_loss: 2000
+  lock_trigger: 52100
+  lock_level: 50100
+  daily_loss_limit: 1200
+  buffer: 52100
+  cycle_min_profit: 500
+  cycle_min_days: 3
+  consistency: 0.40
+  min_request: 500
+  payout_caps: [2000, 2500, 2500, 2500, 2500]
+  profit_split: 0.9
+  eval_fee: 192          # list price; ~$115 with the common discount code
+  eval_fee_discounted: 115.4
+  sources:
+    - https://support.lucidtrading.com/en/articles/12890092-lucidpro-payouts
+    - https://support.lucidtrading.com/en/articles/12890069-lucidpro-funded-account
+    - https://support.lucidtrading.com/en/articles/12890109-lucidpro-consistency-percentage
+    - https://support.lucidtrading.com/en/articles/12890136-lucidpro-drawdown
+    - https://funded.now/propfirm/lucid-trading/lucidpro-50000

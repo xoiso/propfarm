@@ -23,6 +23,7 @@ from ..strategies import session as S
 from ..strategies import sweep_reclaim as sr
 from ..strategies import flows as F
 from ..strategies import trend as T
+from ..strategies import iso as ISO
 from ..strategies import common as _common
 from ..strategies.common import Days
 
@@ -191,3 +192,11 @@ for _f in [
 
 for _n in ("trend_pullback", "nr_breakout", "trend_dip", "trend_day"):
     FAMILIES[_n].retired = True     # batch 4: evaluated 2026-09-27 under kill criteria v3 (0 PASS); set apart: keeps hashes
+
+# Batch 5 (2026-09-27): Iso's own level method, formalized from his rule answers (2026-09-11..19) and frozen before
+# any test. Evaluated under kill criteria v4 on MNQX 2010-06..2025-08.
+FAMILIES["iso_levels"] = Family(
+    "iso_levels", 1, _doc(ISO), ISO.GRID, lambda c, p: ISO.signals(c.m1, **p),
+    {"htf_bias": {"bias": "none"}, "respected_rule": {"respect": 0}, "rr_minimum": {"min_rr": 0.0},
+     "chase_cap": {"chase": 1e9}}, deps=(ISO,))
+FAMILIES["iso_levels"].retired = True   # evaluated 2026-09-27 under kill criteria v4: FAIL; set apart: keeps hash
