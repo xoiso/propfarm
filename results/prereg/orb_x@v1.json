@@ -1,0 +1,153 @@
+{
+  "family": "orb_x@v1",
+  "spec_hash": "f552f078b88d39c0",
+  "hypothesis": "REPLICATION (batch 6, frozen 2026-09-27 before any ES or RTY data existed here) of orb@v2 on other equity-index futures - identical rule code, grid and ablations; nothing re-tuned. A real effect should appear beyond NQ; one that lives only in NQ is likely noise. Candidate rule fixed now: PASS under kill criteria v5 on one market AND positive stitched-test net expectancy on the other. Tick note: rules round prices to 0.25 (the NQ/ES tick); RTY ticks 0.10, so RTY levels sit on a 0.25 grid (<= 0.15 pt off). Original hypothesis: Opening-range breakout. Hypothesis: the NY cash open concentrates institutional order flow; a break of the opening range means one side won the auction, and that imbalance tends to continue for the next 1-2 hours (momentum after price discovery). Conditions: (time-of-day window) + (range break trigger) + (volatility regime filter). Rules: OR = high/low of 09:30 to 09:30+N min. Stop orders 1 tick beyond each side, live until `until`. Stop: other side of OR | OR midpoint | 0.25 sigma. Target: 1R | 2R | none. Exit: N min after entry or 15:55. Optional trailing stop at 1R distance.",
+  "grid": {
+    "or_min": [
+      5,
+      15,
+      30,
+      60
+    ],
+    "until": [
+      "11:00",
+      "12:00"
+    ],
+    "stop": [
+      "or",
+      "half",
+      "sig"
+    ],
+    "target": [
+      "r1",
+      "r2",
+      "none"
+    ],
+    "exit": [
+      "60",
+      "120",
+      "15:55"
+    ],
+    "trail": [
+      "none",
+      "r1"
+    ],
+    "vol": [
+      "none",
+      "skip_high"
+    ]
+  },
+  "ablations": {
+    "vol_filter": {
+      "vol": "none"
+    },
+    "trailing_stop": {
+      "trail": "none"
+    },
+    "profit_target": {
+      "target": "none"
+    }
+  },
+  "kill_criteria": {
+    "version": 5,
+    "lucid": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "flat_by_et": "16:44",
+      "base_contracts_micros": 1,
+      "eval_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "horizon_days": 60,
+        "start_every_days": 5,
+        "pass_rate_ge": 0.4,
+        "pass_ge_fail": true
+      },
+      "money_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "funded_rules": "lucid_pro_50k_funded",
+        "fee": "list",
+        "ev_per_eval_ge": 150,
+        "sims": 10000,
+        "seed": 7
+      }
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "06d2f2f6cf6dd0da",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-28T06:02:52+00:00"
+}

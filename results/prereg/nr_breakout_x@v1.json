@@ -1,0 +1,135 @@
+{
+  "family": "nr_breakout_x@v1",
+  "spec_hash": "bcf7a02f924ebd50",
+  "hypothesis": "REPLICATION (batch 6, frozen 2026-09-27 before any ES or RTY data existed here) of nr_breakout@v1 on other equity-index futures - identical rule code, grid and ablations; nothing re-tuned. A real effect should appear beyond NQ; one that lives only in NQ is likely noise. Candidate rule fixed now: PASS under kill criteria v5 on one market AND positive stitched-test net expectancy on the other. Tick note: rules round prices to 0.25 (the NQ/ES tick); RTY ticks 0.10, so RTY levels sit on a 0.25 grid (<= 0.15 pt off). Original hypothesis: Opening-range breakout after volatility compression (Crabel 1990, 'Day Trading with Short Term Price Patterns and Opening Range Breakout'). Hypothesis: volatility clusters and mean-reverts; after an unusually narrow session (the narrowest cash-session range of the last n, optionally also an inside day) the next session tends to expand, and the first break of its opening range catches the expansion. Unlike plain ORB (failed 2026-09-26), it trades only after compression - fewer trades, bigger moves. Rules: only FULL cash sessions count (a 09:30 open and a 16:00 bar - holiday half-days and Globex-only days are skipped). The last full session before today had the smallest 09:30-16:00 range of the last n full sessions (NR4 / NR7); inside = it also lay within the range of the full session before it. Opening range = 09:30 to 09:30 + or_min. Only the session right after the narrow one is traded (one flag never qualifies several days, e.g. across a holiday stretch). Stop orders 1 tick beyond each side, live until 12:00, ONE trade per day (the first side to trigger cancels the other); stop 1 tick beyond the other side; exit 15:55, optional trailing stop at the initial risk (trail = r1).",
+  "grid": {
+    "n": [
+      4,
+      7
+    ],
+    "inside": [
+      false,
+      true
+    ],
+    "or_min": [
+      5,
+      15,
+      30
+    ],
+    "trail": [
+      "none",
+      "r1"
+    ]
+  },
+  "ablations": {
+    "compression_filter": {
+      "n": 1,
+      "inside": false
+    },
+    "trailing_stop": {
+      "trail": "none"
+    }
+  },
+  "kill_criteria": {
+    "version": 5,
+    "lucid": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "flat_by_et": "16:44",
+      "base_contracts_micros": 1,
+      "eval_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "horizon_days": 60,
+        "start_every_days": 5,
+        "pass_rate_ge": 0.4,
+        "pass_ge_fail": true
+      },
+      "money_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "funded_rules": "lucid_pro_50k_funded",
+        "fee": "list",
+        "ev_per_eval_ge": 150,
+        "sims": 10000,
+        "seed": 7
+      }
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "06d2f2f6cf6dd0da",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-28T06:01:45+00:00"
+}

@@ -51,7 +51,10 @@ def _futures_open(ts: pd.DatetimeIndex) -> np.ndarray:
 
 
 def validate(df: pd.DataFrame, symbol: str, kind: str = "futures", bar_minutes: int = 1,
-             spike_sigma: float = 20.0, max_bad_prints: int = 5, min_coverage: float = 0.80) -> Report:
+             spike_sigma: float = 20.0, max_bad_prints: int = 5, min_coverage: float = 0.80,
+             verified_rolls=None) -> Report:
+    """verified_rolls: roll timestamps whose back-adjustment the builder proved EXACT (continuous move == the new
+    contract's own move). A large move there is a real market move (e.g. ES 2020-03-16, COVID), not an error."""
     r = Report(symbol, len(df), str(df.index.min()), str(df.index.max()))
     if df.empty:
         r.hard.append("empty frame")
@@ -125,6 +128,13 @@ def validate(df: pd.DataFrame, symbol: str, kind: str = "futures", bar_minutes: 
         r.stats["rolls"] = int(roll.sum())
         r.stats["max_roll_z"] = round(float(rz.max()), 1) if rz.notna().any() else None
         jumps = rz[rz > 10]
+        if verified_rolls is not None and len(jumps):
+            ok = pd.DatetimeIndex(pd.to_datetime(list(verified_rolls), utc=True))
+            real = jumps[jumps.index.isin(ok)]
+            jumps = jumps[~jumps.index.isin(ok)]
+            if len(real):
+                r.soft.append(f"{len(real)} large moves on roll bars verified exact by the builder (real market "
+                              f"moves, kept) at {list(real.index[:5])}")
         if len(jumps):
             r.hard.append(f"{len(jumps)} roll jumps look unadjusted (z>10) at {list(jumps.index[:5])}")
     elif kind == "futures":

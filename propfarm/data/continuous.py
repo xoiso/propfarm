@@ -32,6 +32,42 @@ def _expiry_key(contract: str, root: str, ref_year: int) -> tuple[int, int]:
     return y, mon
 
 
+def resolve_codes(raw: pd.DataFrame, root: str) -> tuple[pd.DataFrame, dict[str, tuple[int, int]]]:
+    """Exchange codes carry ONE year digit, which repeats every decade (ESH0 = March 2010 AND March 2020). Each row's
+    expiry year is read from its own timestamp: the first year >= the row's year ending in that digit whose contract
+    month has not passed. A code whose rows lie within 6 years is one contract and keeps its name; a code whose rows
+    are further apart covers two decades and is split and renamed with a 2-digit year (ESH10 / ESH20). Returns the raw rows and symbol -> (year, month)."""
+    sym = raw["symbol"].astype(str).to_numpy().copy()
+    key: dict[str, tuple[int, int]] = {}
+    pat = re.compile(rf"{re.escape(root)}([{MONTHS}])(\d{{1,2}})")
+    ts_y, ts_m = raw.index.year.to_numpy(), raw.index.month.to_numpy()
+    for s in pd.unique(sym):
+        mt = pat.fullmatch(s)
+        if not mt:
+            raise ValueError(s)
+        mon, digits = MONTHS.index(mt.group(1)) + 1, mt.group(2)
+        if len(digits) == 2:
+            key[s] = (2000 + int(digits), mon)
+            continue
+        rows = np.flatnonzero(sym == s)
+        yy, mm = ts_y[rows], ts_m[rows]
+        y = yy + (int(digits) - yy) % 10                          # first year >= row year ending in the digit
+        y = np.where((y == yy) & (mon < mm), y + 10, y)          # that month already expired this year -> next decade
+        years = np.unique(y)
+        when = raw.index[rows]
+        span_years = (when.max() - when.min()).days / 365.25
+        if len(years) == 1 or span_years <= 6:                  # one contract (no listing is 6+ years long)
+            key[s] = (int(y[np.argmin(when.asi8)]), mon)         # expiry as seen from its first trade
+            continue
+        for yr in years:                                          # one code, two contracts: split them
+            name = f"{root}{mt.group(1)}{yr % 100:02d}"
+            sym[rows[y == yr]] = name
+            key[name] = (int(yr), mon)
+    out = raw.copy()
+    out["symbol"] = sym
+    return out, key
+
+
 def outrights(raw: pd.DataFrame, root: str) -> pd.DataFrame:
     """Keep only outright contracts of `root` (drops spreads like 'MNQZ5-MNQH6' and other roots)."""
     pat = re.compile(rf"^{re.escape(root)}[{MONTHS}]\d{{1,2}}$")
@@ -43,9 +79,8 @@ def build_continuous(raw: pd.DataFrame, root: str) -> pd.DataFrame:
     raw = outrights(raw, root).copy()
     if raw.empty:
         raise ValueError(f"No outright {root} contracts in input")
+    raw, key = resolve_codes(raw, root)          # decade-safe expiry per contract (ESH0 2010 vs 2020)
     raw["tday"] = trading_day(raw.index)
-    ref_year = int(raw.index[0].year)
-    key = {s: _expiry_key(s, root, ref_year) for s in raw["symbol"].unique()}
 
     vol = raw.groupby(["tday", "symbol"])["volume"].sum().unstack(fill_value=0)
     days = vol.index

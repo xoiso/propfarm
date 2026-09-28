@@ -22,7 +22,8 @@ BAR_MIN = {"1m": 1, "5m": 5, "15m": 15, "1h": 60}
 
 def ingest(df: pd.DataFrame, symbol: str, kind: str, timeframes=TFS, base: str = "1m") -> list[str]:
     """Validate the base series, then resample and store every timeframe. Fails fast on bad data."""
-    reports = [str(validate_or_raise(df, symbol, kind=kind, bar_minutes=BAR_MIN.get(base, 1)))]
+    reports = [str(validate_or_raise(df, symbol, kind=kind, bar_minutes=BAR_MIN.get(base, 1),
+                                     verified_rolls=df.attrs.get("verified_rolls")))]
     order = list(BAR_MIN) + ["1d"]
     for tf in timeframes:
         if order.index(tf) < order.index(base):
@@ -58,8 +59,11 @@ def rebuild(symbol: str, root: Path | None = None) -> list[str]:
     if worst > ROLL_RESID_MAX_PTS:
         bad = [(str(t), round(r, 2)) for t, r in resid if abs(r) > ROLL_RESID_MAX_PTS]
         raise DataValidationError(f"{symbol}: back-adjustment off at {len(bad)} roll(s) {bad[:5]} - not stored")
+    cont.attrs["verified_rolls"] = [t for t, _ in resid]           # every roll passed the exact check above
     rolls = "\n".join(f"  roll {d.date()} {o}->{n} adj {a:+.2f}" for d, o, n, a in cont.attrs["rolls"])
-    return (ingest(cont, symbol, "futures") + [f"  built from {len(chunks)} raw download(s)",
+    rep = ingest(cont, symbol, "futures")
+    store.write_meta({"verified_rolls": [str(t) for t in cont.attrs["verified_rolls"]]}, symbol)
+    return (rep + [f"  built from {len(chunks)} raw download(s)",
             f"  roll adjustment check: {len(resid)} rolls, worst residual {worst:.2f} pts (limit {ROLL_RESID_MAX_PTS})"]
             + ([rolls] if rolls else []))
 
@@ -69,7 +73,11 @@ def research_copy(name: str, src: str) -> list[str]:
     RTY -> RTYX as M2K; aliases in config/instruments.yaml + execution.yaml). Mini and micro quote the same index
     points, so point moves are exact. Uses stored data only: free. Validated like any other series."""
     df = store.read(src, "1m")
-    return ingest(df, name, "futures") + [f"  {name} = copy of {src} ({len(df):,} 1m bars), costed per its alias"]
+    meta = store.read_meta(src)
+    df.attrs["verified_rolls"] = meta.get("verified_rolls")
+    rep = ingest(df, name, "futures")
+    store.write_meta(meta, name)
+    return rep + [f"  {name} = copy of {src} ({len(df):,} 1m bars), costed per its alias"]
 
 
 def splice(name: str, older: str, newer: str) -> list[str]:
@@ -89,6 +97,8 @@ def splice(name: str, older: str, newer: str) -> list[str]:
     out = pd.concat([o, n])
     out["roll"] = out["contract"] != out["contract"].shift()
     out.iloc[0, out.columns.get_loc("roll")] = False
+    ver = (store.read_meta(older).get("verified_rolls") or []) + (store.read_meta(newer).get("verified_rolls") or [])
+    out.attrs["verified_rolls"] = ver or None
     rep = ingest(out, name, "futures")
     return rep + [f"  spliced {older} {o.index[0]:%Y-%m-%d}..{o.index[-1]:%Y-%m-%d} ({c_old}) onto {newer} from "
                   f"{n.index[0]:%Y-%m-%d} ({c_new}); offset {off:+.2f} pts"]

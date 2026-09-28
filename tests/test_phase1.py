@@ -327,3 +327,35 @@ def test_splice_refuses_mismatched_expiries(tmp_path, monkeypatch):
     store.write(build_continuous(new, "MNQ"), "MNQ", "1m")
     with pytest.raises(DataValidationError, match="expiry"):
         pipeline.splice("MNQX", "NQ", "MNQ")
+
+
+def test_single_digit_year_codes_are_resolved_per_decade():
+    """ES 2010-2025: 'ESM0' is June 2010 AND June 2020. The builder must not stop at 2019 (the bug that truncated
+    the first ES build) and must keep one-decade codes (all of NQ/MNQ) under their original names."""
+    from propfarm.data.continuous import resolve_codes
+    idx = pd.DatetimeIndex(["2010-06-07 14:00", "2010-06-08 14:00", "2020-06-01 14:00", "2020-06-02 14:00",
+                            "2019-12-02 14:00", "2020-03-02 14:00"], tz="UTC")
+    raw = pd.DataFrame({"symbol": ["ESM0", "ESM0", "ESM0", "ESM0", "ESH0", "ESH0"], "open": 1.0, "high": 1.0,
+                        "low": 1.0, "close": 1.0, "volume": 1.0}, index=idx)
+    out, key = resolve_codes(raw, "ES")
+    assert list(out["symbol"]) == ["ESM10", "ESM10", "ESM20", "ESM20", "ESH0", "ESH0"]
+    assert key == {"ESM10": (2010, 6), "ESM20": (2020, 6), "ESH0": (2020, 3)}
+    from propfarm.data.continuous import outrights
+    mnq, k2 = resolve_codes(outrights(synth_contracts(), "MNQ"), "MNQ")    # one decade: names untouched
+    assert set(mnq["symbol"]) == {"MNQU5", "MNQZ5"} and k2 == {"MNQU5": (2025, 9), "MNQZ5": (2025, 12)}
+
+
+def test_verified_roll_moves_pass_but_unverified_jumps_fail():
+    """A crash-sized move on a roll bar (ES 2020-03-16) is kept when the builder proved the adjustment exact,
+    and still blocks storage when nothing verified it."""
+    from propfarm.data.validate import validate
+    raw = synth_contracts("2025-01-05", "2025-12-01", roll="2025-09-12", seed=3)
+    cont = build_continuous(raw, "MNQ")
+    i = int(np.flatnonzero(cont["roll"].to_numpy())[0])
+    jump = cont.copy()
+    for c in ("open", "high", "low", "close"):
+        jump.iloc[i:, jump.columns.get_loc(c)] += 3000.0            # huge move exactly on the roll bar
+    t = jump.index[i]
+    assert any("roll jumps look unadjusted" in h for h in validate(jump, "MNQ").hard)
+    r = validate(jump, "MNQ", verified_rolls=[str(t)])
+    assert not any("roll jumps" in h for h in r.hard) and any("verified exact" in s for s in r.soft)

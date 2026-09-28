@@ -199,3 +199,19 @@ then parquet is used anywhere.
   Families orb_x / noise_area_x / nr_breakout_x = the three weakly positive NQ families, code/grid/ablations
   unchanged. Candidate rule fixed now: PASS (v5) on one market AND positive stitched-test net on the other. Vault for
   them = ES/RTY 2025-09 onward (not downloaded). Run each only with --symbol ESX and --symbol RTYX (not `lab run all`).
+- 2026-09-28 ES + RTY bought ($11.51 + $29.54 credit; $8.48 left). RTY on CME only exists from 2017-07 (8 years).
+  BUG FOUND + FIXED: contract codes carry one year digit (ESH0 = Mar 2010 AND Mar 2020); over a 15-year download the
+  builder stopped at ESZ9 (2019-12). continuous.resolve_codes now reads each row's decade from its own timestamp and
+  splits a code seen 6+ years apart into 2-digit names (ESM10/ESM20); one-decade codes (NQ, MNQ, RTY) keep their names.
+  Also: the validator now accepts a huge move on a roll bar when the builder proved that roll exact (ES 2020-03-16,
+  COVID; stored as symbol=X/meta.json verified_rolls). ES rebuilt free: 5,321,121 bars 2010-06..2025-08, 61 rolls,
+  worst residual 0.25 pts. Tests: tests/test_phase1.py (decade codes, verified roll moves).
+- 2026-09-28 BATCH 6 RESULTS (breadth replication, frozen before the data): 0 PASS, no candidate by the pre-set rule.
+  ESX (tests 2012-11..2025-08): orb_x FAIL (-$3.63/trade, t -0.87), nr_breakout_x FAIL (-$9.17, t -1.26),
+  noise_area_x INCONCLUSIVE (838 trades, +$4.64/trade, t 1.52, PF 1.17, nulls 100%, money gate +$238/eval, but
+  DSR 0.33, PBO 0.83, robustness 56%; profit is 2021-2025 and LONG side only: longs +$10.29 t 2.39, shorts -$1.29).
+  RTYX (tests 2020-2025): orb_x FAIL (-$5.53), nr_breakout_x FAIL (-$4.99), noise_area_x FAIL (+$1.94, t 0.43,
+  nulls 86-88%). Reading: noise-area momentum is the only idea with the same sign on NQ, ES and RTY, but it carries
+  the same signature as every near-miss so far - long-side, 2021+ regime, high PBO - i.e. most likely the post-2021
+  intraday upward drift, not a durable edge. Scoreboard: 20 families (26 evaluations) + 1 basket + 2 explorations,
+  0 PASS.
