@@ -136,13 +136,23 @@ def crypto(symbol: str, start: str, end: str) -> list[str]:
 
 
 def equities(symbol: str, start: str, end: str) -> list[str]:
+    if symbol in CFG["regime"]["yahoo"]:
+        raise ValueError(f"{symbol} is stored as a Yahoo regime series (config/data.yaml regime); refusing to overwrite it")
     df = sources.alpaca_bars(symbol, start, end)
     return ingest(df, symbol, "equities")
 
 
+REGIME_SOURCE = "yahoo_regime"
+
+
 def regime() -> list[str]:
+    """Free daily signal series (never traded). Dividend-adjusted so ETF returns are total returns. A Yahoo daily
+    row dated D is that day's 16:00 ET close: usable from the CME session that opens at 18:00 ET on D."""
     out = []
     for name, ticker in CFG["regime"]["yahoo"].items():
-        store.write(sources.yahoo(ticker, "1d"), name, "1d")
-        out.append(f"regime {name} ({ticker}) 1d stored")
+        df = sources.yahoo(ticker, "1d", adjust=True)
+        store.write(df, name, "1d")
+        store.write_meta({"source": REGIME_SOURCE, "ticker": ticker, "adjusted": True, "rows": len(df),
+                          "first": str(df.index[0].date()), "last": str(df.index[-1].date())}, name)
+        out.append(f"regime {name} ({ticker}) 1d stored: {len(df)} days {df.index[0]:%Y-%m-%d} -> {df.index[-1]:%Y-%m-%d}")
     return out

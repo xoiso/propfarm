@@ -11,8 +11,8 @@ crypto:
   symbols: [BTC/USDT, ETH/USDT, SOL/USDT]
 equities:
   symbols: [SPY, QQQ]
-regime:
-  yahoo: {VIX: ^VIX, DXY: DX-Y.NYB}
+regime:                       # free daily series from Yahoo (signals only, never traded): python main.py data fetch --asset regime --symbols all
+  yahoo: {VIX: ^VIX, VIX3M: ^VIX3M, DXY: DX-Y.NYB, TNX: ^TNX, TLT: TLT, IEF: IEF, HYG: HYG, SPY: SPY}
 orderflow:                    # 'big' aggressive trades (institution-sized) per root, in contracts
   NQ: {big_lot: 10}
   MNQ: {big_lot: 50}

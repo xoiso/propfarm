@@ -99,11 +99,12 @@ def databento_futures(parent: str, start: str, end: str, dataset: str = "GLBX.MD
 YAHOO_MAX = {"1m": "7d", "5m": "60d", "15m": "60d", "1h": "730d", "1d": "max"}
 
 
-def yahoo(ticker: str, timeframe: str, period: str | None = None) -> pd.DataFrame:
+def yahoo(ticker: str, timeframe: str, period: str | None = None, adjust: bool = False) -> pd.DataFrame:
+    """adjust=True: dividend/split-adjusted OHLC (needed for ETF returns - TLT/IEF pay monthly, SPY quarterly)."""
     import yfinance as yf
     interval = {"1h": "60m"}.get(timeframe, timeframe)
     df = yf.download(ticker, period=period or YAHOO_MAX[timeframe], interval=interval,
-                     auto_adjust=False, progress=False, multi_level_index=False)
+                     auto_adjust=adjust, progress=False, multi_level_index=False)
     if df.empty:
         raise RuntimeError(f"Yahoo returned no data for {ticker} {timeframe}")
     df.columns = [c.lower() for c in df.columns]

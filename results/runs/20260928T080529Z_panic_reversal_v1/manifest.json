@@ -1,0 +1,51 @@
+{
+  "run_id": "20260928T080529Z_panic_reversal_v1",
+  "family": "panic_reversal@v1",
+  "spec_hash": "732aeb09b201ffd0",
+  "code_hash": "0f32448142af363e",
+  "config_hashes": {
+    "candidates.yaml": "c8f3c1600cee8ced",
+    "data.yaml": "611703d9ef547c37",
+    "execution.yaml": "efb2e18855498dee",
+    "firms.yaml": "d937ea0464f8feb2",
+    "instruments.yaml": "9924ddde37f555fa",
+    "kill_criteria.yaml": "06d2f2f6cf6dd0da",
+    "research.yaml": "0a8ed5401cc59e9b",
+    "vault.yaml": "720d734326180120"
+  },
+  "data_hash_m1": "6e1877dd850847a9",
+  "data_hash_d1": "7e20c609e4dc4f82",
+  "research_range": [
+    "2010-06-08",
+    "2025-08-28"
+  ],
+  "vault_start": "2025-09-01",
+  "symbol": "ESX",
+  "git": {
+    "commit": null,
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Linux-6.18.44-fc-v37-x86_64-with-glibc2.39",
+    "numpy": "2.4.4",
+    "pandas": "3.0.2",
+    "scipy": "1.17.1",
+    "numba": "0.67.0"
+  },
+  "execution": {
+    "symbol": "ESX",
+    "tick_size": 0.25,
+    "tick_value": 1.25,
+    "commission_per_side": 0.85,
+    "spread_rth": 1.0,
+    "spread_eth": 2.0,
+    "slip_market": 0.0,
+    "slip_stop": 1.0,
+    "slip_limit": 0.0,
+    "latency_bars": 0,
+    "limit_fill_prob": 1.0,
+    "stress_multiplier": 1.5
+  },
+  "null_seed": 12345
+}

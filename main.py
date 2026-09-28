@@ -216,9 +216,11 @@ def cmd_lab_run(a) -> None:
     names = active() if a.family == "all" else [a.family]
     if a.family != "all" and FAMILIES[a.family].retired:
         sys.exit(f"{a.family} is retired (evaluated under older frozen criteria). Re-testing it needs a new version.")
+    from propfarm.lab.data import load_ext
     for n in names:
         print(f"== {n}")
-        ev = pipeline.evaluate(FAMILIES[n], m1, d1, symbol=a.symbol)
+        ext = load_ext(FAMILIES[n].ext) if FAMILIES[n].ext else None
+        ev = pipeline.evaluate(FAMILIES[n], m1, d1, symbol=a.symbol, ext_all=ext)
         print(f"   VERDICT: {ev['verdict']}  " + "; ".join((ev.get("fail_reasons") or ev.get("pass_gaps") or ev.get("reasons") or [])[:3]))
 
 
@@ -229,9 +231,9 @@ def cmd_lab_audit(a) -> None:
     from propfarm.lab.audit import audit, audit_engine, cutoffs
     from propfarm.lab.execution import ExecutionModel
     from propfarm.lab.registry import FAMILIES, Context
-    from tests.synth import make
+    from tests.synth import make, make_ext
     m1, d1 = make(days=260, seed=a.seed)     # long enough for 100/120-day trend filters
-    ctx = Context(m1, d1)
+    ctx = Context(m1, d1, make_ext(d1, sorted({n for f in FAMILIES.values() for n in f.ext}), seed=a.seed))
     random.seed(a.seed)
     cases = [(f, p) for f in FAMILIES.values() for p in random.sample(f.variants(), min(a.per_family, len(f.variants())))]
     cases += [(f, {**f.variants()[0], **ov}) for f in FAMILIES.values() for ov in f.ablations.values()]  # ablations too

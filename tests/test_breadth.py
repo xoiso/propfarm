@@ -17,7 +17,7 @@ def test_research_series_are_costed_as_the_micro():
 def test_replication_families_are_identical_copies_frozen_with_their_source():
     for n, orig in (("orb_x", "orb"), ("noise_area_x", "noise_area"), ("nr_breakout_x", "nr_breakout")):
         f, o = FAMILIES[n], FAMILIES[orig]
-        assert f.grid == o.grid and f.ablations == o.ablations and not f.retired and o.retired
+        assert f.grid == o.grid and f.ablations == o.ablations and o.retired   # batch 6 itself retired after its run
         assert f.deps and "REPLICATION" in f.hypothesis
 
 

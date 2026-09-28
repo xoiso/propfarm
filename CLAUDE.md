@@ -72,7 +72,7 @@ that trade several times a day (faster forward validation); forward-test candida
   (all RETIRED v2), flows.py (batch 3, RETIRED: overnight_drift, turn_of_month, late_day_momentum, noise_area,
   vwap_reversion), trend.py (batch 4: trend_pullback, nr_breakout, trend_dip, trend_day, RETIRED),
   iso.py (batch 5: iso_levels = Iso's own level method, RETIRED); batch 6 = orb_x / noise_area_x / nr_breakout_x
-  (registry only: identical code to the originals, run on ESX / RTYX)
+  (registry only: identical code to the originals, run on ESX / RTYX); screen.py = screen500 rule grammar
 - `propfarm/lab/` registry (families + Context), audit (lookahead), execution (costs: spread/slippage/latency/
   limit fill prob, gross vs net), pipeline (walk-forward, nulls, robustness, regimes, ablations, verdict),
   ledger, prereg, provenance, data (vault-enforced loader)
@@ -215,3 +215,45 @@ then parquet is used anywhere.
   the same signature as every near-miss so far - long-side, 2021+ regime, high PBO - i.e. most likely the post-2021
   intraday upward drift, not a durable edge. Scoreboard: 20 families (26 evaluations) + 1 basket + 2 explorations,
   0 PASS.
+- 2026-09-28 SCREEN500 (owner's idea: push ~500 strategies through the tests, survivors through every fail-safe).
+  Valid form = screen then confirm on years the screen never saw. scripts/screen500.py + propfarm/strategies/screen.py
+  + results/studies/screen500/protocol.md: 500 rules drawn with seed 20260928 from a 28,512-rule grammar (orb, mom,
+  gap, vwap, pdhl, tod x follow/fade x filters x stops x targets x exits). Round 1 2010-2017 NQ+ES (pooled daily
+  t >= 2, both nets > 0); round 2 2018-2025 NQ+ES+RTY (pooled t >= max(2, Bonferroni), all nets > 0, beats >= 95%
+  of same-session time_shift and day_shuffle nulls on GROSS $/trade). Independent review before freezing: no
+  lookahead (full 500-rule audit), 2 MAJOR + 6 MINOR fixed pre-freeze (bounded time_shift, pinned code/config hashes,
+  single run, limit entries costed as market, finite-rep nulls, bar floor). Frozen 2026-09-28 07:13 UTC (protocol
+  954be707, rules ec1667b2); disclosure: 3 rules were smoke-tested on ES 2018+ before freezing (all lost).
+  RESULT: NOTHING CONFIRMED - 0 of 500 survived round 1 (best pooled t 0.73; 493 of 500 lost money after costs, 417
+  significantly; median t -4.0). Before costs (post-hoc, descriptive): median -$0.16/trade, t centred at -0.2 - zero
+  signal, the ~$3 round trip is the whole loss. Mass screening simple intraday rules on NQ/ES finds nothing because
+  there is nothing systematic to find at this level. Scoreboard: 20 families (26 evaluations) + 500-rule screen +
+  1 basket + 2 explorations, 0 PASS.
+- 2026-09-28 CHANGE OF DIRECTION (owner: "don't be stuck repeating something that obviously has no edge"). 526 intraday
+  price-pattern tests say that class is dead on NQ/ES/RTY. New rule: every hypothesis must name WHO pays us and why
+  (a risk premium or a forced flow), and prefer day holds (18:00 reopen -> 16:44 flat) where costs are ~1% of the daily
+  move. Framework: Family.nulls lets a day-hold family declare its nulls up front (no time_shift; default unchanged,
+  old spec hashes unchanged). Free daily cross-asset signals via Yahoo (config/data.yaml regime: VIX, VIX3M, DXY,
+  TNX, TLT, HYG, SPY).
+- 2026-09-28 batch 7 panic_reversal@v1 (Nagel 2012 liquidity-provision reversal: long the Lucid day after a >= k-sigma
+  down session, optionally only in high-vol regimes): NQ INCONCLUSIVE (131 trades, +$62/trade, t 1.39, PF 1.70,
+  day_shuffle 100%, but DSR 0.22 and money gate +$21/eval - lumpy: 2019/2024/2025 carry it); ES FAIL (t 0.56, nulls
+  86/76%); RTY FAIL (-$10.25/trade). Not a candidate (needed PASS on one + positive on both others).
+- 2026-09-28 DROPPED before spending: diversified trend-following across Lucid products. Lucid's daily flat forces a
+  round trip every day; cost/daily-sigma x sqrt(252) = Sharpe lost per position: MNQ ~0.09, MGC ~0.13, MES ~0.16,
+  M2K ~0.22, MCL ~0.26, full-size FX ~0.2-0.35, grains ~0.75 - most or all of a per-market trend edge (~0.2-0.4).
+  On equity indices trend = the already-measured long bet (day_hold study). No ohlcv-1d purchase; credit stays $8.48.
+- 2026-09-28 BATCH 8 month_end_rebalance@v1 DESIGNED + FROZEN before the SPY/IEF data existed here (spec hash
+  865db85efcf81416): Harvey, Mazzoleni & Melone 2025 (NBER w33554) rebalancing flow - fixed-weight 60/40 funds sell
+  stocks at month-end after stocks beat bonds, buy after they lagged. Equity side only (Lucid has no Treasuries).
+  Signal = 60/40 SPY/IEF stock-weight drift since the previous month-end (dividend-adjusted Yahoo, closes before the
+  session only); trade the last 3|5 NYSE days against it, optional first-session-of-month unwind, min |dev| 0|0.5pp;
+  18:00 reopen -> 16:44 flat. 8 variants; ablations sig=none (always long same days), window=23 (no month-end timing).
+  Nulls day_shuffle + random_direction. Candidate rule (same as batch 7): PASS v5 on one of ESX/MNQX/RTYX AND
+  positive stitched-test net on the other two. Independent pre-freeze review: no lookahead; fixed pre-freeze: NYSE
+  holiday sessions skipped (fixed NYSE calendar in rebalance.py), unwind checked before window (clean window=23
+  ablation), stale (> 7 days) or anchor-less external data never trades, coverage check in evaluate/confirm, ext data
+  hashes in verdict + vault fingerprints, regime series carry meta.json source=yahoo_regime (lab refuses others;
+  equities fetch refuses regime names). Framework: Context.ext (external daily series, row dated D = D's 16:00 ET
+  close; poisoned/truncated by the audit), Family.ext (in the spec only when used), lab.data.read_ext/load_ext.
+  panic_reversal retired. Tests 133.

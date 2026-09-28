@@ -28,6 +28,7 @@ from ..engine.fast import Market, simulate_fast
 from ..farm import economics
 from ..farm import simulator as farm
 from . import ledger, prereg, provenance
+from .data import check_ext_coverage, read_ext
 from .execution import ExecutionModel
 from .pipeline import _stats, _t, trades_in
 from .registry import FAMILIES, Context
@@ -159,7 +160,11 @@ def _confirm(name, cand, m1_all, d1_all, vault_start, out_root, ledger_root, pro
     em = ExecutionModel.load(cand["symbol"])
     cfg = ExecConfig(qty=int(lc.get("base_contracts_micros", 1)), flat_et=str(lc["flat_by_et"]))
     mkt_r, mkt_all = Market(m1_r, cfg), Market(m1_all, cfg)
-    ctx_r, ctx_all = Context(m1_r, d1_r), Context(m1_all, d1_all)
+    ext_names = sorted({n for key in cand["components"] for n in _family(key).ext})
+    ext_all = read_ext(ext_names)
+    check_ext_coverage(ext_all, m1_all)                       # the vault look must not reuse a stale close
+    ext_r = {n: vault_mod.split_bars(df, str(vstart.date()))[0] for n, df in ext_all.items()}
+    ctx_r, ctx_all = Context(m1_r, d1_r, ext_r), Context(m1_all, d1_all, ext_all)
 
     comps, day_tables, vault_trades = {}, [], []
     for key in cand["components"]:
@@ -211,7 +216,8 @@ def _confirm(name, cand, m1_all, d1_all, vault_start, out_root, ledger_root, pro
     res["opened_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     res["fingerprints"] = {"spec_hashes": specs, "code_hash": provenance.code_hash(),
                            "config_hashes": provenance.config_hashes(), "data_hash_research": provenance.data_hash(m1_r),
-                           "data_hash_vault": provenance.data_hash(m1_v), "kill_criteria_version": kc.get("version")}
+                           "data_hash_vault": provenance.data_hash(m1_v), "kill_criteria_version": kc.get("version"),
+                           **({"data_hash_ext": {n: provenance.data_hash(df) for n, df in ext_all.items()}} if ext_all else {})}
     text = report(res, cand)                                  # everything built in memory BEFORE anything is written
 
     entries = vault_mod.log()                                 # re-check just before recording the one look

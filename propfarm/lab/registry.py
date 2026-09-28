@@ -17,22 +17,37 @@ import numpy as np
 import pandas as pd
 
 from ..data.resample import resample
-from ..data.sessions import trading_day
+from ..data.sessions import ET, trading_day
 from ..strategies import iv_walls as iv
 from ..strategies import session as S
 from ..strategies import sweep_reclaim as sr
 from ..strategies import flows as F
 from ..strategies import trend as T
 from ..strategies import iso as ISO
+from ..strategies import daily as DY
+from ..strategies import rebalance as RB
 from ..strategies import common as _common
 from ..strategies.common import Days
 
 
-class Context:
-    """Market data available to a strategy. `truncate(T)` gives exactly what was knowable at time T."""
+EXT_CLOSE_ET = pd.Timedelta(hours=16)   # an external daily row dated D (Yahoo) is D's 16:00 ET close
 
-    def __init__(self, m1: pd.DataFrame, d1: pd.DataFrame):
+
+def ext_known(df: pd.DataFrame, T: pd.Timestamp) -> np.ndarray:
+    """True for external daily rows whose close (16:00 ET on their date) had happened by T."""
+    d = df.index.tz_localize(None) if df.index.tz is not None else df.index
+    avail = (pd.DatetimeIndex(d).normalize().tz_localize(ET) + EXT_CLOSE_ET).tz_convert("UTC")
+    return np.asarray(avail <= T)
+
+
+class Context:
+    """Market data available to a strategy. `truncate(T)` gives exactly what was knowable at time T.
+    `ext`: optional external DAILY series (e.g. Yahoo SPY/IEF, signals only), name -> OHLC frame, row dated D =
+    D's 16:00 ET close."""
+
+    def __init__(self, m1: pd.DataFrame, d1: pd.DataFrame, ext: dict | None = None):
         self.m1, self.d1 = m1, d1
+        self.ext = dict(ext or {})
 
     @cached_property
     def m15(self):
@@ -74,14 +89,27 @@ class Context:
             f = np.exp(rng.normal(0, 0.03, futd.sum()))
             for col in ("open", "high", "low", "close"):
                 d1.loc[futd, col] = d1.loc[futd, col].to_numpy() * f
-        return Context(m1, d1)
+        ext = {}
+        for name, df in self.ext.items():
+            df = df.copy()
+            unk = ~ext_known(df, T)
+            if unk.any():
+                f = np.exp(rng.normal(0, 0.03, unk.sum()))
+                for col in ("open", "high", "low", "close"):
+                    if col in df:
+                        df.loc[unk, col] = df.loc[unk, col].to_numpy() * f
+            ext[name] = df
+        return Context(m1, d1, ext)
 
     def truncate(self, T: pd.Timestamp) -> "Context":
         """Bars that had CLOSED by T (1m bar at t closes at t+1m), and daily bars of COMPLETED trading days."""
         m1 = self.m1[self.m1.index + pd.Timedelta(minutes=1) <= T]
         td = pd.Timestamp(trading_day(pd.DatetimeIndex([T]))[0])
         d_idx = self.d1.index.tz_localize(None) if self.d1.index.tz is not None else self.d1.index
-        return Context(m1, self.d1[d_idx < td])
+        return Context(m1, self.d1[d_idx < td], {n: df[ext_known(df, T)] for n, df in self.ext.items()})
+
+
+ALL_NULLS = ("day_shuffle", "random_direction", "time_shift")
 
 
 @dataclass
@@ -94,6 +122,8 @@ class Family:
     ablations: dict = field(default_factory=dict)   # component -> param overrides that REMOVE it
     retired: bool = False    # evaluated under older frozen criteria; kept for the record, never re-run
     deps: tuple = ()         # modules whose full source is frozen into the spec (batch 4 on); editing them = new version
+    nulls: tuple = ALL_NULLS  # null tests that apply; day-hold families drop time_shift (declared up front, in the spec)
+    ext: tuple = ()          # external daily series the family reads (Context.ext); part of the spec when used
 
     def variants(self) -> list[dict]:
         return [dict(zip(self.grid, v)) for v in itertools.product(*self.grid.values())]
@@ -110,6 +140,10 @@ class Family:
                 "ablations": self.ablations, "code": inspect.getsource(self.fn)}
         if self.deps:   # batch 4 on: the strategy module and the Days helpers are part of the frozen spec
             spec["deps"] = [inspect.getsource(m) for m in self.deps]
+        if tuple(self.nulls) != ALL_NULLS:   # only non-default null sets enter the spec (older hashes unchanged)
+            spec["nulls"] = list(self.nulls)
+        if self.ext:
+            spec["ext"] = list(self.ext)
         return hashlib.sha256(json.dumps(spec, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
     def neighbours(self, params: dict) -> list[dict]:
@@ -223,3 +257,25 @@ for _f in [
            {"compression_filter": {"n": 1, "inside": False}, "trailing_stop": {"trail": "none"}}, deps=(T, _common)),
 ]:
     FAMILIES[_f.name] = _f
+for _n in ("orb_x", "noise_area_x", "nr_breakout_x"):
+    FAMILIES[_n].retired = True     # batch 6: evaluated 2026-09-28 on ESX + RTYX under v5 (0 PASS); keeps hashes
+
+# Batch 7 (2026-09-28): day-hold families with an economic reason (paid-for risk or forced flow). Frozen before any
+# run. Evaluated on MNQX, ESX and RTYX; candidate rule fixed now: PASS (kill criteria v5) on at least one market AND
+# positive stitched-test net on the other two. Nulls: day_shuffle + random_direction (no time_shift: moving an
+# 18:00 entry says nothing about a day-hold).
+FAMILIES["panic_reversal"] = Family(
+    "panic_reversal", 1, _doc(DY.PanicReversal), DY.PanicReversal.GRID,
+    lambda c, p: DY.PanicReversal.signals(c.days, c.d1, **p),
+    {"reversal_condition": {"k": 0.0}, "stress_filter": {"vol": "none"}}, deps=(DY, _common),
+    nulls=("day_shuffle", "random_direction"))
+FAMILIES["panic_reversal"].retired = True   # evaluated 2026-09-28 on MNQX/ESX/RTYX: not a candidate; keeps its hash
+
+# Batch 8 (2026-09-28): month-end rebalancing flow (Harvey, Mazzoleni & Melone 2025). Frozen before any run and before
+# the SPY/IEF data existed here. Evaluated on ESX (primary: pension equity is mostly S&P), MNQX and RTYX; candidate
+# rule fixed now: PASS (kill criteria v5) on at least one market AND positive stitched-test net on the other two.
+FAMILIES["month_end_rebalance"] = Family(
+    "month_end_rebalance", 1, _doc(RB.MonthEndRebalance), RB.MonthEndRebalance.GRID,
+    lambda c, p: RB.MonthEndRebalance.signals(c.days, c.ext["SPY"], c.ext["IEF"], **p),
+    {"rebalance_signal": {"sig": "none"}, "month_end_timing": {"window": 23}}, deps=(RB, _common),
+    nulls=("day_shuffle", "random_direction"), ext=("SPY", "IEF"))

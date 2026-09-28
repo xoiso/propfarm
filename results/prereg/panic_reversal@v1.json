@@ -1,0 +1,134 @@
+{
+  "family": "panic_reversal@v1",
+  "spec_hash": "732aeb09b201ffd0",
+  "hypothesis": "Liquidity-provision reversal (Nagel 2012, 'Evaporating Liquidity', RFS; Campbell, Grossman & Wang 1993). Hypothesis: a large one-day selloff is partly forced selling; whoever buys from the sellers is paid a premium, and that premium is larger when markets are stressed (high volatility). So after a big down session, holding a long through the next Lucid day earns more than holding on a random day. Counter-view: in crashes momentum wins and the reversal buyer is run over (2008, 2020, 2022 losses). Rules: z = last completed session's return / its prior 20-session daily volatility. If z <= -k: long at the 18:00 reopen. side = both also shorts after z >= +k (the up-day mirror; the literature says it is weaker). vol = high: only when the prior 20-day volatility is above its 1-year median (the 'stress' condition). exit = 09:25 (the overnight part only) | flat (hold to the 16:44 Lucid flat). No stop (the Lucid daily loss limit is enforced inside every simulated eval). Ablation: k = 0 -> every day (long every day for side=long; for side=both, against yesterday's direction every day).",
+  "grid": {
+    "k": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "side": [
+      "long",
+      "both"
+    ],
+    "vol": [
+      "none",
+      "high"
+    ],
+    "exit": [
+      "09:25",
+      "flat"
+    ]
+  },
+  "ablations": {
+    "reversal_condition": {
+      "k": 0.0
+    },
+    "stress_filter": {
+      "vol": "none"
+    }
+  },
+  "kill_criteria": {
+    "version": 5,
+    "lucid": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "flat_by_et": "16:44",
+      "base_contracts_micros": 1,
+      "eval_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "horizon_days": 60,
+        "start_every_days": 5,
+        "pass_rate_ge": 0.4,
+        "pass_ge_fail": true
+      },
+      "money_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "funded_rules": "lucid_pro_50k_funded",
+        "fee": "list",
+        "ev_per_eval_ge": 150,
+        "sims": 10000,
+        "seed": 7
+      }
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "06d2f2f6cf6dd0da",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-28T08:04:19+00:00"
+}

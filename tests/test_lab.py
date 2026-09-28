@@ -17,7 +17,7 @@ from propfarm.lab.audit import audit, audit_engine, cutoffs
 from propfarm.lab.execution import ExecutionModel
 from propfarm.lab.registry import FAMILIES, Context, Family
 from propfarm.strategies.common import frame
-from tests.synth import make
+from tests.synth import make, make_ext
 
 WF_SMALL = {"walk_forward": {"train_days": 200, "val_days": 40, "test_days": 40},
             "selection": {"score": "t_stat", "min_train_trades": 30, "min_val_trades": 5, "val_rule": "expectancy_gt_0"},
@@ -46,7 +46,7 @@ def lab_dirs(tmp_path):
 
 # ---------------------------------------------------------------- 1. lookahead
 def test_all_families_pass_lookahead_audit(small):
-    ctx = Context(*small)
+    ctx = Context(*small, make_ext(small[1], sorted({n for f in FAMILIES.values() for n in f.ext})))
     random.seed(0)
     cases = [(f, p) for f in FAMILIES.values() for p in random.sample(f.variants(), 2)]
     assert audit(cases, ctx, cutoffs(ctx, n_random=4)) == []

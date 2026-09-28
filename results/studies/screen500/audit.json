@@ -1,0 +1,16 @@
+{
+ "rules_sha256": "ec1667b231d81aefc334a81ab323bbc3ccdbd67547a0f84e00ebe0d52a6a2abe",
+ "pinned": {
+  "propfarm/strategies/screen.py": "58d475e842138de7",
+  "propfarm/strategies/common.py": "cf544c6086d2cce4",
+  "propfarm/engine/fast.py": "60ed36123c9cbc96",
+  "propfarm/lab/execution.py": "69ff90c240b3114c",
+  "config/execution.yaml": "efb2e18855498dee",
+  "config/instruments.yaml": "9924ddde37f555fa",
+  "scripts/screen500.py": "30986a9649d0ac7e"
+ },
+ "cases": 500,
+ "cutoffs": 36,
+ "failures": [],
+ "seconds": 817
+}

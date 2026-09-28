@@ -30,6 +30,7 @@ from ..farm import economics
 from ..farm import simulator as farm
 from ..strategies.common import asof_before
 from . import ledger, prereg, provenance
+from .data import check_ext_coverage
 from .execution import ExecutionModel
 from .registry import Context, Family
 
@@ -214,7 +215,7 @@ def verdict(ev: dict, kc: dict) -> tuple[str, list[str], list[str]]:
 def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: str = "MNQ",
              vault_start: str | None = None, research_path: Path = prereg.RESEARCH, kill_path: Path = prereg.KILL,
              ledger_root: Path | None = None, prereg_root: Path = prereg.PREREG, runs_root: Path = RUNS,
-             progress=print) -> dict:
+             progress=print, ext_all: dict | None = None) -> dict:
     reg = prereg.ensure(fam, prereg_root, kill_path, research_path)
     rc, kc = reg["research_config"], reg["kill_criteria"]
     ledger.ensure_legacy(ledger_root)
@@ -225,7 +226,12 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     folds = make_folds(days, rc["walk_forward"])
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + fam.key.replace("@", "_")
     em = ExecutionModel.load(symbol)
-    ctx = Context(m1, d1)
+    missing = [n for n in fam.ext if n not in (ext_all or {})]
+    if missing:
+        raise ValueError(f"{fam.key} reads external daily series {missing}: fetch them first (data fetch --asset regime)")
+    ext = {n: vault_mod.split_bars(ext_all[n], vault_start)[0] for n in fam.ext}   # vault cut applies to them too
+    check_ext_coverage(ext, m1)
+    ctx = Context(m1, d1, ext)
     prop_cfg = kc.get("prop_hard_constraints") or kc.get("lucid") or {}   # v2/v3 hard constraint | v4 eval gate
     base_qty = int(prop_cfg.get("contracts_micros", prop_cfg.get("base_contracts_micros", 1)))
     mkt = Market(m1, ExecConfig(qty=base_qty, flat_et=str(prop_cfg.get("flat_by_et", ExecConfig.flat_et))))
@@ -234,6 +240,8 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
             "data_hash_d1": provenance.data_hash(d1), "research_range": [str(days[0].date()), str(days[-1].date())] if len(days) else None,
             "vault_start": vault_start or vault_mod.config()["start"], "symbol": symbol, "git": provenance.git_state(),
             "environment": provenance.environment(), "execution": em.__dict__, "null_seed": rc["nulls"]["seed"]}
+    if ext:
+        prov["data_hash_ext"] = {n: provenance.data_hash(df) for n, df in ext.items()}
     if len(folds) < kc["evidence_floor"]["min_folds"]:
         ev = {"error": f"only {len(days)} research days -> {len(folds)} walk-forward folds (need {kc['evidence_floor']['min_folds']})"}
         rec = {"family": fam.key, "run_id": run_id, "verdict": "INCONCLUSIVE", "reasons": [ev["error"]]}
@@ -316,7 +324,7 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     reps, seed = rc["nulls"]["reps"], rc["nulls"]["seed"]
     ev["nulls"] = {}
     if len(oos):
-        for kind in ("day_shuffle", "random_direction", "time_shift"):
+        for kind in fam.nulls:           # a day-hold family declares no time_shift (moving an 18:00 entry proves nothing)
             base = _null_runs(kind, oos, test_days, mkt, em, reps, seed + zlib.crc32(kind.encode()) % 1000)
             base = base[np.isfinite(base)]
             ev["nulls"][kind] = float((base < oos.net_pnl.mean()).mean()) if len(base) else np.nan
@@ -363,7 +371,8 @@ def evaluate(fam: Family, m1_all: pd.DataFrame, d1_all: pd.DataFrame, symbol: st
     v, fails, gaps = verdict(ev, kc)
     ev.update({"verdict": v, "fail_reasons": fails, "pass_gaps": gaps, "provenance": prov})
     ledger.append(ledger.VERDICTS, [{"family": fam.key, "run_id": run_id, "verdict": v, "reasons": fails or gaps,
-                                     "oos": ev["oos"], "code_hash": prov["code_hash"], "data_hash": prov["data_hash_m1"]}], ledger_root)
+                                     "oos": ev["oos"], "code_hash": prov["code_hash"], "data_hash": prov["data_hash_m1"],
+                                     **({"data_hash_ext": prov["data_hash_ext"]} if ext else {})}], ledger_root)
     save(ev, oos, fam, runs_root)
     return ev
 

@@ -1,0 +1,14 @@
+{
+ "protocol_sha256": "954be707c2df2f8b6da9a69eb3abed4a7eaeda523a40bc7cebb9c7ad72d0cff5",
+ "rules_sha256": "ec1667b231d81aefc334a81ab323bbc3ccdbd67547a0f84e00ebe0d52a6a2abe",
+ "code_hash": "7826bb1fdc813247",
+ "data": {
+  "NQ": "db95f4d5db35e3eb",
+  "ES": "6e1877dd850847a9",
+  "RTY": "90aa78d913f0a729"
+ },
+ "round1_survivors": [],
+ "round2_bar_t": NaN,
+ "confirmed": [],
+ "round2": []
+}
