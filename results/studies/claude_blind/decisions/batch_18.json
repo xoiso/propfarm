@@ -1,0 +1,22 @@
+[
+{"id": 341, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered from deep selloff, consolidating near highs of rebound, VIX easing"},
+{"id": 342, "direction": "long", "confidence": 3, "recognized": false, "reason": "Steady uptrend closing at new highs, very low VIX"},
+{"id": 343, "direction": "long", "confidence": 1, "recognized": false, "reason": "Volatile downtrend, weak close, but near recent support; no clear short edge"},
+{"id": 344, "direction": "long", "confidence": 1, "recognized": false, "reason": "Capitulation-style close with VIX spike; oversold bounce odds offset momentum"},
+{"id": 345, "direction": "long", "confidence": 3, "recognized": false, "reason": "Uptrend pullback, hammer day with strong afternoon recovery"},
+{"id": 346, "direction": "long", "confidence": 2, "recognized": false, "reason": "Range-bound, mild down day, low VIX; default drift"},
+{"id": 347, "direction": "long", "confidence": 2, "recognized": false, "reason": "Crash conditions stabilizing, VIX easing, rebound odds favor long"},
+{"id": 348, "direction": "long", "confidence": 2, "recognized": false, "reason": "Modest pullback within broader range, intraday recovery"},
+{"id": 349, "direction": "long", "confidence": 3, "recognized": false, "reason": "Recovery rally reclaiming highs, VIX falling sharply"},
+{"id": 350, "direction": "long", "confidence": 2, "recognized": false, "reason": "Quiet range near highs, no reason to deviate"},
+{"id": 351, "direction": "long", "confidence": 2, "recognized": false, "reason": "Rally into range top, record-low VIX, late-day strength"},
+{"id": 352, "direction": "long", "confidence": 3, "recognized": false, "reason": "V-shaped recovery, closed at session high, VIX collapsing"},
+{"id": 353, "direction": "long", "confidence": 1, "recognized": false, "reason": "Bearish reversal after gap up, but recovery trend intact"},
+{"id": 354, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy bear-range, rejected at resistance; late bounce, weak edge"},
+{"id": 355, "direction": "long", "confidence": 1, "recognized": false, "reason": "Rolling over, weak close, but holding recent support"},
+{"id": 356, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong uptrend, dip bought, closed at high, low VIX"},
+{"id": 357, "direction": "long", "confidence": 2, "recognized": false, "reason": "Down day recovered intraday lows, VIX down sharply over week"},
+{"id": 358, "direction": "long", "confidence": 2, "recognized": false, "reason": "Range with strong intraday recovery from lows"},
+{"id": 359, "direction": "long", "confidence": 1, "recognized": false, "reason": "Uptrend broken by heavy selloff, failed bounce; low conviction"},
+{"id": 360, "direction": "long", "confidence": 2, "recognized": false, "reason": "Correction recovering, strong afternoon reversal, VIX dropping"}
+]

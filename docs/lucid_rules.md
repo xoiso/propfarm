@@ -1,6 +1,8 @@
 # Lucid Trading rules - reference for backtests
 
-**Status:** verified against Lucid's official help center on **2026-09-26**. Prop firms change rules without
+**Status:** verified against Lucid's official help center on **2026-09-26**; re-verified **2026-09-29** (eval article
+updated 2026-08-26, payouts article 2026-08-06): 50K target $3,000, $2,000 EOD trailing MLL, $1,200 DLL, 4 minis /
+40 micros, one-time fee, payout rules as below - no differences from this file or config/firms.yaml. Prop firms change rules without
 notice. **Re-verify on lucidtrading.com / support.lucidtrading.com before buying or trading any live eval**, and
 update `config/firms.yaml` (which is what the code actually enforces) if anything differs.
 

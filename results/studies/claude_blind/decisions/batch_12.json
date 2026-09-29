@@ -1,0 +1,22 @@
+[
+{"id": 221, "direction": "long", "confidence": 2, "recognized": false, "reason": "Steady uptrend at highs, very low VIX, quiet close"},
+{"id": 222, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range, faded overnight gains; no clear edge against drift"},
+{"id": 223, "direction": "long", "confidence": 3, "recognized": false, "reason": "Breakout close at session high, new highs, VIX collapsing"},
+{"id": 224, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovering from shakeout, closed firm, low VIX"},
+{"id": 225, "direction": "long", "confidence": 2, "recognized": false, "reason": "Pressing range highs, low VIX, orderly tape"},
+{"id": 226, "direction": "long", "confidence": 2, "recognized": false, "reason": "Volatile but higher lows; closed at day high, VIX easing"},
+{"id": 227, "direction": "long", "confidence": 1, "recognized": false, "reason": "Pullback from highs with VIX jump; shallow, dip likely bought"},
+{"id": 228, "direction": "long", "confidence": 2, "recognized": false, "reason": "V-recovery back to highs, VIX falling sharply"},
+{"id": 229, "direction": "flat", "confidence": 1, "recognized": false, "reason": "Lower highs, breaking range lows, VIX spike; reversal possible, stand aside"},
+{"id": 230, "direction": "long", "confidence": 2, "recognized": false, "reason": "Holding gap-up gains near highs, VIX near yearly low"},
+{"id": 231, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong uptrend, holiday half-session, seasonal and VIX tailwind"},
+{"id": 232, "direction": "long", "confidence": 3, "recognized": false, "reason": "Big intraday reversal closing at high after pullback, VIX falling"},
+{"id": 233, "direction": "long", "confidence": 2, "recognized": false, "reason": "Tight consolidation at highs, extremely low VIX"},
+{"id": 234, "direction": "long", "confidence": 1, "recognized": false, "reason": "Price near highs though VIX rising; mild caution only"},
+{"id": 235, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong close into session high, VIX very low"},
+{"id": 236, "direction": "long", "confidence": 2, "recognized": false, "reason": "Established uptrend, minor down day, nothing broken"},
+{"id": 237, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range, late fade; no strong directional signal"},
+{"id": 238, "direction": "long", "confidence": 3, "recognized": false, "reason": "Two strong up days closing at highs, VIX dropping"},
+{"id": 239, "direction": "long", "confidence": 2, "recognized": false, "reason": "Sharp V-rebound held, VIX crushed, bullish follow-through likely"},
+{"id": 240, "direction": "long", "confidence": 2, "recognized": false, "reason": "Grinding at highs, low VIX, quiet session"}
+]

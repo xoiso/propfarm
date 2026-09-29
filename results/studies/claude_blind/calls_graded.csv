@@ -1,0 +1,401 @@
+id,direction,confidence,recognized,reason,market,session,long_ret,short_ret,call_ret,skill
+1,long,2,False,"Recovered to range top, VIX falling, higher lows since pullback.",ES,2015-04-15,0.004379108402055695,-0.005182263654834469,0.004379108402055695,0.0
+2,long,2,False,Strong persistent uptrend at new highs; late fade minor.,NQ,2012-03-28,-0.0034594594594594594,0.0024864864864864865,-0.0034594594594594594,0.0
+3,long,1,False,"Choppy range, late-day selloff; no clear edge, default drift.",NQ,2015-08-14,0.003688116070439694,-0.004286188946727213,0.003688116070439694,0.0
+4,long,3,False,"Steady uptrend, closed at highs, very low VIX.",ES,2011-01-19,-0.01243911867027445,0.011140316969462698,-0.01243911867027445,0.0
+5,long,1,False,Strong trend but afternoon reversal off new high; weak conviction.,NQ,2020-08-20,0.01369675568307217,-0.013935113661443389,0.01369675568307217,0.0
+6,flat,1,False,"Lower highs, heavy-volume distribution, closed at session low.",ES,2021-10-13,0.006160600808781052,-0.006548815713460427,0.0,-0.006160600808781052
+7,long,1,False,Uptrend intact; VIX jump on small dip tempers conviction.,ES,2018-09-18,0.005581074080469694,-0.006161284752201693,0.005581074080469694,0.0
+8,long,2,False,"Strong rally day to range top, VIX collapsing to lows.",ES,2023-06-02,0.012975719265079459,-0.013372718142612395,0.012975719265079459,0.0
+9,long,1,False,"Two-day drop into high VIX; mean reversion odds, wide risk.",ES,2025-02-25,-0.004843086656122534,0.004563389661200366,-0.004843086656122534,0.0
+10,long,2,False,"Orderly uptrend near highs, calm VIX.",NQ,2025-07-22,-0.006088782243551289,0.005973091096066501,-0.006088782243551289,0.0
+11,long,3,False,"Low-vol grind to new highs, closed at high.",ES,2017-12-12,0.000622655663915979,-0.0012528132033008251,0.000622655663915979,0.0
+12,long,2,False,"Capitulation-style hammer off lows, VIX extreme and easing.",ES,2025-03-10,-0.021960716148096648,0.021668694594124804,-0.021960716148096648,0.0
+13,long,1,False,Bounce after sharp two-day drop; still unsettled.,NQ,2014-04-09,0.017825008855827135,-0.01859015232022671,0.017825008855827135,0.0
+14,long,2,False,"V-recovery to range high, VIX near year lows.",NQ,2016-12-12,-0.006353097390327358,0.005801542311424339,-0.006353097390327358,0.0
+15,long,2,False,"Uptrend, dip bought, closed near highs.",ES,2011-01-25,-0.0018167701863354036,0.0005124223602484472,-0.0018167701863354036,0.0
+16,long,2,False,"Gap-up breakout held, VIX collapsing.",ES,2013-01-04,0.003204951856946355,-0.004360385144429161,0.003204951856946355,0.0
+17,long,2,False,"Uptrend at new highs, very low VIX.",ES,2023-07-18,0.007287511675182683,-0.00765672215812318,0.007287511675182683,0.0
+18,long,1,False,"Sideways range, no directional signal; default drift.",NQ,2018-09-26,-0.0014609107659910503,0.0011055540931824166,-0.0014609107659910503,0.0
+19,long,2,False,"Recovered selloff losses, VIX falling fast.",ES,2019-09-10,-0.00061760510195519,5.370479147436434e-05,-0.00061760510195519,0.0
+20,long,2,False,Uptrend holding near highs; VIX creeping up slightly.,NQ,2017-02-03,0.004805536602007993,-0.005331903694317185,0.004805536602007993,0.0
+21,long,2,False,"Steady uptrend at new highs, low VIX; intraday dip bought back.",ES,2021-07-07,0.005177911275415896,-0.005566081330868762,0.005177911275415896,0.0
+22,long,2,False,"V-shaped recovery back to prior highs, VIX easing over week.",ES,2014-02-19,-0.005764049530548375,0.004849639406722003,-0.005764049530548375,0.0
+23,long,2,False,Slow grind uptrend intact near highs; VIX jump not confirmed by price.,ES,2017-11-14,-0.0014882278848948746,0.0008371281852533669,-0.0014882278848948746,0.0
+24,long,2,False,"Choppy near highs, strong close off session lows.",NQ,2024-04-10,-0.011455613577023498,0.011308746736292428,-0.011455613577023498,0.0
+25,long,2,False,"Strong uptrend, shallow pullback held, very low VIX.",NQ,2023-07-26,-0.0063814565746172554,0.006209758191443698,-0.0063814565746172554,0.0
+26,long,2,False,"Recovered from correction, VIX at yearly low, steady intraday bid.",ES,2021-03-23,-0.00784084408567978,0.007413716392296448,-0.00784084408567978,0.0
+27,long,2,True,Recovered trend after crash; overnight shock dip bought during session.,NQ,2025-06-16,0.017464586279646675,-0.017589780446525864,0.017464586279646675,0.0
+28,long,2,False,"Recovery rally holding near highs, VIX falling.",ES,2020-11-20,-0.0037471910112359553,0.0032752808988764045,-0.0037471910112359553,0.0
+29,long,1,False,"Choppy range, no clear edge; default long.",NQ,2023-10-18,-0.011864462376172669,0.011687331890047892,-0.011864462376172669,0.0
+30,long,2,True,Low-volatility melt-up at highs; VIX divergence not enough to fade.,ES,2018-01-19,0.005151948516267429,-0.005752592062924562,0.005151948516267429,0.0
+31,long,2,False,"Rebound from selloff, higher lows, VIX dropping sharply.",NQ,2014-04-22,0.009046781568765387,-0.009806542384804783,0.009046781568765387,0.0
+32,long,1,False,"Volatile bounce off lows, VIX easing; weak conviction.",NQ,2019-01-18,0.010732215239299394,-0.011133836599605816,0.010732215239299394,0.0
+33,long,1,False,"Gap-up reversal after four down days, VIX collapsed.",NQ,2016-11-08,0.004793301936159079,-0.005358451072736787,0.004793301936159079,0.0
+34,long,2,False,"Full V-recovery to highs, low VIX.",NQ,2016-07-12,0.003602218439404755,-0.004195266597111636,0.003602218439404755,0.0
+35,long,1,False,"Recovered from deep low, but choppy; late-day buying.",ES,2019-01-24,-3.4155597722960165e-05,-0.0006034155597722961,-3.4155597722960165e-05,0.0
+36,long,1,False,Near highs; rising VIX a mild caution only.,ES,2012-04-10,-0.01351262947483191,0.01229147737597674,-0.01351262947483191,0.0
+37,short,2,False,"Downtrend, VIX extreme; violent two-day squeeze into resistance likely fades.",ES,2018-12-28,-0.0018422636965683323,0.0011679711017459362,0.0011679711017459362,0.0030102347983142685
+38,long,2,False,"Recovering from correction, VIX falling hard, strong close.",NQ,2021-03-16,0.005978770201778713,-0.006185330400688534,0.005978770201778713,0.0
+39,long,1,False,"Tight range near highs, no edge; default long.",ES,2025-02-21,-0.01668813697513249,0.016414186710150835,-0.01668813697513249,0.0
+40,long,2,False,"Pullback recovering, strong session off open, VIX easing.",ES,2013-09-10,0.006379413524835427,-0.0073847995212447635,0.006379413524835427,0.0
+41,long,3,False,"Steady uptrend, very low VIX, closed at high on holiday session.",ES,2016-11-28,-0.0034375000000000005,0.002676630434782609,-0.0034375000000000005,0.0
+42,long,2,False,"Two-day selloff into lows; short-term oversold, bounce odds favored.",NQ,2012-11-09,0.0028737864077669904,-0.003922330097087379,0.0028737864077669904,0.0
+43,long,1,False,Uptrend intact; after-hours drop and VIX jump temper conviction.,ES,2024-05-30,-0.004475856180628024,0.004157100844322171,-0.004475856180628024,0.0
+44,long,2,False,Bounce off lows holding in volatile tape; VIX easing on week.,ES,2022-11-01,-0.005623069001029866,0.0051905252317198764,-0.005623069001029866,0.0
+45,long,1,False,Downtrend with extreme VIX; oversold but no reversal signal yet.,ES,2018-12-19,-0.012081358609794628,0.01141785150078989,-0.012081358609794628,0.0
+46,long,2,True,Pullback within strong rally; still above prior breakout area.,NQ,2023-02-22,-0.0006275157394984003,0.00040458251625554754,-0.0006275157394984003,0.0
+47,long,2,False,"Choppy range, dip toward support; no clear short edge.",NQ,2019-10-09,0.010350934732699246,-0.010705149229255494,0.010350934732699246,0.0
+48,long,3,False,Recovery rally with higher lows; VIX falling sharply.,NQ,2016-03-07,-0.004709557972691507,0.004084702615135385,-0.004709557972691507,0.0
+49,long,1,False,Drifting lower with rising VIX; weak but structure not broken.,ES,2012-10-25,-0.006460554371002133,0.005266524520255863,-0.006460554371002133,0.0
+50,long,3,False,"Steady post-crash recovery to new highs, calm tape.",ES,2025-06-13,-0.010354011579818032,0.01007609594706369,-0.010354011579818032,0.0
+51,long,3,False,"Orderly uptrend at highs, stable VIX.",ES,2018-06-18,-0.0011115107913669065,0.0005071942446043165,-0.0011115107913669065,0.0
+52,long,2,False,"Range-bound after dip recovery; neutral, default to drift.",NQ,2016-10-19,0.0012231147965794248,-0.001782845296708992,0.0012231147965794248,0.0
+53,long,2,False,"Rebound after sharp drop, VIX easing, closed near high.",ES,2016-09-16,-0.002265387315703253,0.0014790545284343553,-0.002265387315703253,0.0
+54,long,2,False,"Quiet range near highs, low VIX.",ES,2017-07-12,0.006251546391752577,-0.006944329896907217,0.006251546391752577,0.0
+55,long,3,False,V-shaped recovery with upward momentum and low VIX.,NQ,2012-11-28,0.0074431818181818175,-0.008465909090909092,0.0074431818181818175,0.0
+56,long,2,False,"Quiet range near highs, closed at session high.",ES,2015-05-29,-0.007112053729232945,0.006320254506892895,-0.007112053729232945,0.0
+57,long,2,True,"High-vol rebound regime; sharp down day, mean reversion favored.",NQ,2020-04-22,0.021747239409100328,-0.022066964682199,0.021747239409100328,0.0
+58,long,3,False,"Strong recovery, low VIX, closing at highs.",ES,2023-11-17,-0.0007928882999282203,0.0004218430787918945,-0.0007928882999282203,0.0
+59,long,3,True,"Overnight flush fully reversed, closed at session high, VIX falling.",ES,2018-04-05,0.006107908910516866,-0.006742889539828026,0.006107908910516866,0.0
+60,long,2,True,VIX spike to yearly extreme; contrarian bounce favored despite reversal.,ES,2021-12-02,0.015097181460767484,-0.015469295088321611,0.015097181460767484,0.0
+61,long,3,False,"Strong uptrend at highs; overnight gap-down fully recovered intraday, low VIX.",NQ,2021-07-09,0.006671084603490171,-0.0068545989023126195,0.006671084603490171,0.0
+62,long,2,False,"Uptrend near highs, quiet inside day, VIX mid-range.",NQ,2024-12-13,0.0027603050620953434,-0.0028847261583834476,0.0027603050620953434,0.0
+63,long,2,False,"Sharp pullback in uptrend; buyers defended overnight low, elevated VIX favors bounce.",ES,2014-08-07,-0.005791878835357096,0.0049144796970883925,-0.005791878835357096,0.0
+64,long,1,False,"Downtrend but extreme VIX after flush; reversal day, mean-reversion odds slightly up.",ES,2022-04-28,0.013864229765013055,-0.014262995490149536,0.013864229765013055,0.0
+65,long,2,False,"Recovered from lows, strong close off overnight low, low VIX.",NQ,2012-12-18,0.013473447175830362,-0.014486770501032089,0.013473447175830362,0.0
+66,long,2,False,"V-rebound from capitulation low, VIX collapsing, relief momentum intact.",NQ,2019-01-08,0.007746695358130956,-0.008161696895173686,0.007746695358130956,0.0
+67,long,2,False,"Steady uptrend; late-day dip bought back, no structural break.",ES,2016-04-29,-0.006553345388788427,0.005743218806509945,-0.006553345388788427,0.0
+68,long,1,False,"Range with lower highs, weak close at lows; mild caution only.",NQ,2011-06-06,-0.007799868909766223,0.006620056805767971,-0.007799868909766223,0.0
+69,long,1,False,"Bear regime, high VIX, after-hours drop; no clear edge against drift.",NQ,2022-04-29,-0.02755471698113208,0.027350943396226412,-0.02755471698113208,0.0
+70,long,3,False,"Clean uptrend at new highs, low and falling VIX.",NQ,2013-09-23,-0.004219998448529982,0.0033822046388953535,-0.004219998448529982,0.0
+71,long,1,False,"Four down days, VIX spike, oversold; bounce odds versus weak close.",ES,2022-01-24,0.0024287992709045338,-0.002811574390521759,0.0024287992709045338,0.0
+72,long,3,False,"Grinding uptrend near highs, very low VIX, shallow pullback held.",ES,2014-06-18,0.0074528057926040855,-0.008321696405482287,0.0074528057926040855,0.0
+73,long,2,False,"Choppy range, neutral day, VIX easing; default long drift.",NQ,2025-02-12,0.0016237042473167599,-0.0017475460966883774,0.0016237042473167599,0.0
+74,long,2,False,"Recovery to range top, VIX at yearly low, calm tape.",ES,2011-04-25,0.00012025554302893647,-0.0013829387448327695,0.00012025554302893647,0.0
+75,long,3,False,"Strong uptrend, closed at session high, VIX falling.",NQ,2019-04-11,-0.003545264259549974,0.003192046049188906,-0.003545264259549974,0.0
+76,long,3,False,"Breakout to new highs, VIX near yearly low and collapsing.",NQ,2017-04-27,0.009105279797660449,-0.009593062643963687,0.009105279797660449,0.0
+77,long,3,False,"Steady grind to highs, VIX at yearly low, quiet holiday-like tape.",ES,2014-05-28,-0.0008325697080769735,-4.7126587249640025e-05,-0.0008325697080769735,0.0
+78,long,2,False,"V-recovery from correction low, VIX falling; gap faded but held.",ES,2018-12-04,-0.03283089882605968,0.032228694327448695,-0.03283089882605968,0.0
+79,long,2,False,"Range support held, strong recovery day, VIX dropped sharply.",NQ,2013-02-28,-0.002134257570229843,0.0011492156147391462,-0.002134257570229843,0.0
+80,long,2,False,"Sharp V-recovery, intraday fade minor, low VIX.",NQ,2023-11-10,0.021888264311116207,-0.022065258362149495,0.021888264311116207,0.0
+81,long,3,False,"Recovery to 60-day high, VIX falling hard, strong close.",ES,2018-06-07,-0.00048318759578112327,-0.0001225998377355089,-0.00048318759578112327,0.0
+82,long,2,False,Steady uptrend closing at highs; low VIX supports drift.,NQ,2017-11-07,0.00045947872930365206,-0.000887269270379466,0.00045947872930365206,0.0
+83,long,1,False,"Choppy post-selloff range; strong close, VIX dropping; no fade edge.",NQ,2019-09-05,0.01737638029856546,-0.0177261099057673,0.01737638029856546,0.0
+84,long,1,False,Bear trend but mixed signals after three down days; default long.,ES,2022-07-14,0.000371468089310413,-0.0008140683659355858,0.000371468089310413,0.0
+85,long,2,False,"Two-day rebound closing strong, VIX easing.",ES,2021-12-23,0.005792279803796119,-0.006150565152484538,0.005792279803796119,0.0
+86,long,2,False,Grinding near highs with very low VIX.,NQ,2017-10-05,0.009558701082431308,-0.010008326394671108,0.009558701082431308,0.0
+87,long,1,False,Choppy recovery from downtrend; no clear short signal.,ES,2023-10-18,-0.011446111869031378,0.01106412005457026,-0.011446111869031378,0.0
+88,long,3,False,"Strong V-rally breaking out near highs, low VIX.",NQ,2021-11-05,0.00016222337853141928,-0.00032750757552569556,0.00016222337853141928,0.0
+89,long,1,False,Shallow pullback after strong rally; uptrend intact.,NQ,2019-02-08,0.002919443639524775,-0.0033106345986670532,0.002919443639524775,0.0
+90,long,2,False,Capitulation-style reversal closing at high; extreme VIX favors bounce.,NQ,2018-12-28,-0.002314154382627992,0.0018861943255666508,-0.002314154382627992,0.0
+91,long,1,False,"Consolidating near highs, low VIX; no edge to deviate.",NQ,2017-08-04,0.0012565800645270844,-0.0017150619799626422,0.0012565800645270844,0.0
+92,long,2,True,"Post-crash stabilization, VIX falling sharply, firm close.",ES,2025-04-14,-0.004693259972489683,0.004385144429160936,-0.004693259972489683,0.0
+93,long,2,False,"Recovered uptrend, minor holiday half-day dip.",NQ,2025-06-20,0.006068204037034907,-0.006192420495715682,0.006068204037034907,0.0
+94,long,2,False,"Sharp dip bought hard, VIX collapsed; trend intact.",ES,2024-12-23,0.0054000916399383515,-0.005680009997084183,0.0054000916399383515,0.0
+95,long,1,False,Selloff with VIX spike but late-day buying; mean reversion.,NQ,2021-09-21,-0.0004902860001667639,0.00031018093888101397,-0.0004902860001667639,0.0
+96,long,1,True,Crash regime rebound; weak last hour tempers conviction.,ES,2020-03-30,0.061980479869865795,-0.06266368442456284,0.061980479869865795,0.0
+97,long,1,False,Downtrend chop with high VIX; no conviction to short.,ES,2022-05-09,-0.024366016270108263,0.023954981956082942,-0.024366016270108263,0.0
+98,long,3,False,"Strong intraday reversal closing at high, VIX falling.",ES,2024-09-12,0.007360561353004678,-0.007662828355523569,0.007360561353004678,0.0
+99,long,2,False,Steady low-vol uptrend into holiday; drift favors long.,NQ,2014-07-07,-0.0025813047089642835,0.0018912529550827424,-0.0025813047089642835,0.0
+100,long,2,False,"Range high retest, VIX low and falling.",NQ,2017-09-18,-0.002141934408467725,0.0016918781514355962,-0.002141934408467725,0.0
+101,long,2,False,"Recovered to range highs, VIX mid and falling; intraday fade minor",NQ,2015-03-25,-0.023728622227239374,0.023119038211886888,-0.023728622227239374,0.0
+102,long,2,False,"V-recovery, grinding uptrend near highs, VIX very low",ES,2016-08-01,-0.004411223551057958,0.003638454461821527,-0.004411223551057958,0.0
+103,long,2,False,"Steady uptrend, closed at high, VIX near yearly low",NQ,2017-05-08,-0.0007246056642954976,0.00024742632439358456,-0.0007246056642954976,0.0
+104,long,2,False,"Strong three-day breakout from base, VIX collapsing",NQ,2018-06-06,0.0046854875204511435,-0.005061440456713197,0.0046854875204511435,0.0
+105,long,2,False,"Uptrend intact after shallow dip, VIX very low",NQ,2014-07-17,-0.012464914519009952,0.011775963255932635,-0.012464914519009952,0.0
+106,long,2,False,"Uptrend, dip bought, closed near highs, low VIX",ES,2021-07-13,-0.004304318026045237,0.003920493488690884,-0.004304318026045237,0.0
+107,long,2,False,"Range-bound chop, strong intraday recovery to close, low VIX",NQ,2014-05-20,-0.004042921426098996,0.003295257874697127,-0.004042921426098996,0.0
+108,long,2,False,"Sharp rebound from lows, VIX falling fast, momentum up",NQ,2016-05-27,0.00381619937694704,-0.0044170004450378286,0.00381619937694704,0.0
+109,long,2,False,"Steady uptrend consolidating at highs, calm tape",NQ,2015-03-06,-0.01041222059979782,0.009805683477479501,-0.01041222059979782,0.0
+110,long,2,False,"Recovered from pullback, closed near high, low VIX",NQ,2012-05-03,-0.012223953083478421,0.011234307706405204,-0.012223953083478421,0.0
+111,long,2,False,"Capitulation-style reversal, closed at high on heavy volume",ES,2022-04-26,-0.03635072193758734,0.03595947834187238,-0.03635072193758734,0.0
+112,long,2,False,"Choppy upward drift, no clear sell signal",ES,2012-12-17,0.008415474297827238,-0.00960254372019078,0.008415474297827238,0.0
+113,long,2,False,"Persistent uptrend, closed at high, VIX near lows",NQ,2016-08-15,0.0034118687262703487,-0.0039735788214490045,0.0034118687262703487,0.0
+114,long,1,False,"Uptrend but heavy-volume churn at highs, VIX elevated",NQ,2018-01-26,0.01299365811473047,-0.013382819256269817,0.01299365811473047,0.0
+115,long,2,True,"Strong post-crash recovery, breakout close at high, VIX falling",ES,2020-06-04,-0.001151471413679737,0.0006126212813727849,-0.001151471413679737,0.0
+116,flat,2,False,"VIX +15% on minor dip, reversal off highs, divergence",ES,2020-09-01,0.009850425821226652,-0.010331353324268232,0.0,-0.009850425821226652
+117,long,1,False,"Gap faded to close at low, but choppy range, weak signal",ES,2011-07-21,0.019867097019176005,-0.021142965635086386,0.019867097019176005,0.0
+118,long,2,False,"V-shaped rebound to highs, VIX collapsing",ES,2014-12-23,0.0028509406657018814,-0.003661360347322721,0.0028509406657018814,0.0
+119,long,2,False,"Recovery rally after deep drop, quiet half-day, trend up",ES,2019-01-22,-0.010471086036671367,0.009839210155148097,-0.010471086036671367,0.0
+120,long,2,False,"Powerful three-day rebound, VIX down 27% in five days",ES,2020-11-06,-0.0005244032775204845,4.560028500178125e-05,-0.0005244032775204845,0.0
+121,long,1,False,"Bearish engulfing, VIX up, but uptrend intact; dip likely mean-reverts",NQ,2015-08-07,-0.0025070406979954716,0.0019106521619084433,-0.0025070406979954716,0.0
+122,long,1,False,"Choppy range, late-session bid off lows; no edge beyond drift",NQ,2012-06-29,0.03349490552972599,-0.03456326046097537,0.03349490552972599,0.0
+123,long,2,False,"Strong V-recovery trend; outside-day pullback after gap, trend still up",NQ,2024-06-21,-0.0018509279584913191,0.0017162243065256435,-0.0018509279584913191,0.0
+124,long,3,False,"Five-day rally closing at highs, breaking range, VIX collapsing",ES,2013-10-18,0.00530246020260492,-0.006274963820549928,0.00530246020260492,0.0
+125,long,2,False,"Bear-market bounce, VIX easing, quiet holiday-period tape grinding up",ES,2016-02-17,0.019811995233681982,-0.020701707930623592,0.019811995233681982,0.0
+126,long,2,False,"Low VIX, steady recovery approaching prior highs",ES,2011-04-07,-0.0013839789394509213,0.0001203459947348627,-0.0013839789394509213,0.0
+127,long,2,False,"Strong rally from lows, holding highs, VIX falling over week",NQ,2015-02-18,0.0005473828258638385,-0.0011631885049606567,0.0005473828258638385,0.0
+128,long,2,False,"Capitulation-style hammer, late reversal on heavy volume, oversold",NQ,2016-02-09,-0.004698749526335734,0.004016672982190224,-0.004698749526335734,0.0
+129,long,2,False,"Post-crash recovery, three up days, VIX dropping sharply",ES,2025-04-28,-1.623376623376624e-05,-0.0002867965367965368,-1.623376623376624e-05,0.0
+130,long,2,False,"Extremely low VIX, persistent low-volatility grind higher",NQ,2016-08-12,0.0006562499999999999,-0.00121875,0.0006562499999999999,0.0
+131,long,1,False,Pullback stabilizing after heavy selling; no clear signal,NQ,2018-09-11,0.007157697205281147,-0.007519603243750419,0.007157697205281147,0.0
+132,long,1,False,Uptrend intact though session faded to low close,ES,2025-07-16,0.004010360629607491,-0.004278143056385734,0.004010360629607491,0.0
+133,long,1,False,"Choppy wide range, low VIX, no directional edge",ES,2022-12-28,-0.012918610679108346,0.01248315189217211,-0.012918610679108346,0.0
+134,long,2,False,"Strong up day breaking recent range, VIX down 10%",NQ,2024-09-20,-0.002857498754359741,0.002722969606377678,-0.002857498754359741,0.0
+135,long,2,False,"Flush then close at day high, VIX falling",ES,2020-05-15,0.00146157224418094,-0.002051822573561704,0.00146157224418094,0.0
+136,long,2,False,"Afternoon reversal off lows, closed at highs, VIX easing",NQ,2022-02-17,-0.02930121802888322,0.029116200983331335,-0.02930121802888322,0.0
+137,long,2,False,"Ultra-low VIX, tight consolidation near highs after rally",ES,2023-12-06,-0.003955611436068441,0.003588257803531405,-0.003955611436068441,0.0
+138,long,1,False,"Rising range, VIX falling, mid-range close; drift only",NQ,2023-03-28,-0.005373868248517015,0.005163128317202623,-0.005373868248517015,0.0
+139,long,2,False,"Rebound after sharp two-day selloff, closed at high, VIX dropping",ES,2014-01-29,-0.015361915367483294,0.01442650334075724,-0.015361915367483294,0.0
+140,long,2,False,"Recovery trend, strong up day near highs, VIX down",ES,2025-06-09,-9.816971713810316e-05,-0.00018136439267886855,-9.816971713810316e-05,0.0
+141,long,3,False,"Uptrend intact; bullish outside reversal closing at highs, VIX low and falling.",NQ,2014-07-21,-0.0015523603511897186,0.000865250031810663,-0.0015523603511897186,0.0
+142,long,2,False,Crash regime but strong close at highs; high-vol rebounds favor long.,ES,2011-08-24,0.009189655172413793,-0.010637931034482758,0.009189655172413793,0.0
+143,long,3,False,"Steady uptrend, low VIX, after-hours pop to new closing high.",NQ,2025-07-31,-0.014994936281542748,0.014881002616254536,-0.014994936281542748,0.0
+144,long,2,False,"Two-day pullback within uptrend; VIX still low, buy the dip.",NQ,2013-02-22,0.006774668630338733,-0.007768777614138439,0.006774668630338733,0.0
+145,long,2,False,"Range-bound; heavy-volume flush recovered intraday, support near 99 held.",NQ,2017-06-30,0.0010888328243261187,-0.001566856991103439,0.0010888328243261187,0.0
+146,long,3,False,"Persistent uptrend near highs, very low VIX, dip bought intraday.",NQ,2012-03-23,-0.002688368690563277,0.0017008046817849306,-0.002688368690563277,0.0
+147,long,3,False,"Recovery trend grinding higher, quiet tape, VIX easing.",ES,2015-02-27,-0.0026499170419530694,0.0018535197914197677,-0.0026499170419530694,0.0
+148,long,3,False,"Uptrend near highs, low VIX; mild consolidation only.",NQ,2023-04-05,-0.0123072853688029,0.012103234582829504,-0.0123072853688029,0.0
+149,long,3,False,"V-shaped recovery breaking out, VIX falling over the week.",ES,2019-06-21,-0.002566139802214521,0.0019981404784041924,-0.002566139802214521,0.0
+150,long,3,False,"Strong uptrend, close at highs with late after-hours strength.",NQ,2020-01-24,-0.011793319641119878,0.011501459301697114,-0.011793319641119878,0.0
+151,long,2,False,Choppy recovery with higher lows; elevated but falling VIX.,ES,2018-04-20,-0.008018570102135561,0.007394614670380687,-0.008018570102135561,0.0
+152,long,3,False,"Strong rally consolidating near highs, VIX at yearly lows.",ES,2023-12-05,-0.00018368685764268535,-0.00018368685764268535,-0.00018368685764268535,0.0
+153,long,2,False,"Uptrend with shallow pullback; VIX rising modestly, no breakdown.",ES,2013-12-04,-0.00046875000000000004,-0.00046875000000000004,-0.00046875000000000004,0.0
+154,long,3,False,"Recovery with higher lows, steady intraday bid, VIX easing.",ES,2022-04-05,-0.011601201857416006,0.01123408904670855,-0.011601201857416006,0.0
+155,long,1,False,"Pullback from highs losing momentum, but no clear short edge.",NQ,2012-10-15,0.006321415407298193,-0.0073166236638407675,0.006321415407298193,0.0
+156,long,3,False,"Recovery uptrend near highs, orderly consolidation.",NQ,2020-12-30,-0.0015824261275272163,0.0013724727838258163,-0.0015824261275272163,0.0
+157,long,2,False,Weak close in range; short-term mean reversion favors bounce.,ES,2024-05-01,-0.00021584158415841585,-0.00011683168316831683,-0.00021584158415841585,0.0
+158,long,2,False,Volatile sideways range near highs; no directional signal.,ES,2011-03-10,-0.01774230330672748,0.01646522234891676,-0.01774230330672748,0.0
+159,flat,2,False,"VIX near yearly max, lower highs, close at lows breaking support.",ES,2022-05-02,0.0007022200772200773,-0.0011076254826254826,0.0,-0.0007022200772200773
+160,long,3,False,"Recovered pullback, closing near highs, low VIX.",ES,2013-04-30,0.0021466792571608437,-0.0032042807680201448,0.0021466792571608437,0.0
+161,long,3,False,"Full recovery to 60-day highs, steady grind, VIX falling",NQ,2012-01-23,0.0013991769547325103,-0.002510288065843621,0.0013991769547325103,0.0
+162,long,2,False,Strong V-rally intact despite intraday fade from overnight spike,NQ,2019-06-21,-0.002009014810045074,0.0016613007083065036,-0.002009014810045074,0.0
+163,long,2,False,"Uptrend, shallow two-day pullback after gap up",ES,2024-03-18,0.005526683700525479,-0.005850648411512317,0.005526683700525479,0.0
+164,long,2,False,"Bounce off lows holding, elevated vol but VIX easing",ES,2022-06-01,-0.010774435181829165,0.010368490999154283,-0.010774435181829165,0.0
+165,long,3,False,"Recovered range, strong late close, VIX down",NQ,2019-07-01,0.005244992097029128,-0.005593367955872392,0.005244992097029128,0.0
+166,long,3,False,"Low-vol grind higher, trend intact",ES,2014-07-08,-0.005501141842172038,0.00464856635371733,-0.005501141842172038,0.0
+167,long,1,False,"Bear trend but two-day reversal, late strength; no edge short",NQ,2022-10-19,-0.015772160282591898,0.015533723369025278,-0.015772160282591898,0.0
+168,long,3,False,"Quiet uptrend at highs, low VIX, closed on high",ES,2017-02-27,0.0009141889747116708,-0.001625224843931859,0.0009141889747116708,0.0
+169,long,2,False,"Pullback in uptrend, intraday recovery off lows",NQ,2016-05-02,0.008047037122434863,-0.008669587272308047,0.008047037122434863,0.0
+170,long,3,False,"Steady recovery to highs, low vol",ES,2014-12-04,-0.0006464061746261457,-0.0001640135069946937,-0.0006464061746261457,0.0
+171,long,3,False,"Sharp V-recovery closing on highs, VIX collapsing",NQ,2021-10-18,0.009599735908228109,-0.009777997854254353,0.009599735908228109,0.0
+172,long,3,False,"Uptrend near highs, VIX falling",NQ,2013-09-16,-0.012138728323699423,0.011295110139040774,-0.012138728323699423,0.0
+173,long,3,False,"Holiday half-session in uptrend, near highs",ES,2018-09-04,-0.0032980827099991406,0.002720316395838707,-0.0032980827099991406,0.0
+174,long,3,False,"Steady uptrend, low VIX, dip bought late",ES,2025-07-29,-0.0035163637778729035,0.003254854652294042,-0.0035163637778729035,0.0
+175,long,3,False,"Shock drop fully recovered, low VIX",NQ,2017-05-24,0.003572992381119187,-0.004045888431561433,0.003572992381119187,0.0
+176,long,2,False,"Choppy range, overnight flush bought back",ES,2020-10-05,0.009720238095238096,-0.010220238095238095,0.009720238095238096,0.0
+177,long,2,False,"Volatile range but closed firm, VIX dropping",NQ,2019-08-30,-0.004198163708918665,0.003847776011420043,-0.004198163708918665,0.0
+178,long,1,False,"Bear-market rally, stretched; no clear short signal",NQ,2022-03-24,0.020752238393196665,-0.02093891520033187,0.020752238393196665,0.0
+179,long,2,False,"Topping chop, rising VIX, but trend not broken",NQ,2013-06-17,0.01026732504682445,-0.011186786991316193,0.01026732504682445,0.0
+180,long,3,False,"Strong recovery rally, closed on high",NQ,2021-11-19,0.004537881312289843,-0.00470146314864742,0.004537881312289843,0.0
+181,long,3,False,"Steady uptrend near highs, low VIX, strong late push into close.",NQ,2019-05-01,-0.013709189361363274,0.013365185539098583,-0.013709189361363274,0.0
+182,long,1,False,"Capitulation-style selloff, VIX spike; bounce odds offset weak close.",NQ,2016-01-08,-0.007352256863657516,0.006724057701256398,-0.007352256863657516,0.0
+183,long,3,False,"Dip fully recovered, new highs, VIX collapsing to yearly lows.",NQ,2016-09-23,-0.006875031970944806,0.006322574044708169,-0.006875031970944806,0.0
+184,long,2,False,"Holiday-thin session; bounce off lows holding, VIX easing.",ES,2012-05-29,0.00882664647993944,-0.010098410295230887,0.00882664647993944,0.0
+185,long,2,False,"Range-bound near highs, low VIX; reversal day not decisive.",NQ,2011-05-12,0.009612761045230348,-0.01074614335187323,0.009612761045230348,0.0
+186,long,3,False,"Strong recovery uptrend, VIX at yearly low, quiet half session.",NQ,2024-05-28,-0.0002955145118733509,0.00015303430079155673,-0.0002955145118733509,0.0
+187,long,2,False,"Recovered to highs after crash; consolidating, no breakdown.",ES,2024-10-25,-0.0023644983556144025,0.00207747832400803,-0.0023644983556144025,0.0
+188,long,3,False,"Persistent V-recovery uptrend, higher lows, steady close near highs.",NQ,2025-07-15,-0.0008725283788769996,0.0007553230742517309,-0.0008725283788769996,0.0
+189,long,3,False,"Strong intraday recovery off lows, VIX near yearly low.",ES,2021-03-26,0.014116442738323737,-0.014546385156749839,0.014116442738323737,0.0
+190,flat,1,False,"Huge VIX spike, close at lows into weekend; stand aside.",NQ,2015-12-14,0.008205864487271522,-0.00880225302335855,0.0,-0.008205864487271522
+191,long,2,False,"Quiet range, low VIX, firm afternoon; default drift long.",ES,2023-09-12,-0.004924501267496969,0.004554171718285021,-0.004924501267496969,0.0
+192,long,2,False,"Volatile but rebuilding from lows; gap faded, no breakdown.",ES,2022-06-07,0.007013585638039787,-0.007421154779233381,0.007013585638039787,0.0
+193,long,2,False,"Slow uptrend, low VIX; after-hours dip recovered.",ES,2025-08-28,0.00492058596761758,-0.00517964533538936,0.00492058596761758,0.0
+194,flat,2,False,"Downtrend, new closing low, heavy selling into weekend, VIX rising.",NQ,2016-02-08,-0.014985411881556894,0.014314979204171581,0.0,0.014985411881556894
+195,long,1,False,Grinding downtrend but VIX extreme; oversold bounce potential.,ES,2025-03-14,0.015597472924187726,-0.015900722021660648,0.015597472924187726,0.0
+196,long,2,False,"Two-day sharp reversal off lows, VIX falling, closed strong.",ES,2022-10-05,-0.0013391212838726651,0.000897132333596422,-0.0013391212838726651,0.0
+197,long,3,False,"Low-volatility grind higher, VIX near yearly low.",ES,2017-09-21,-0.001832701137951687,0.0011619085645837492,-0.001832701137951687,0.0
+198,long,1,False,"Whipsaw high-vol range; no clear edge, default long.",ES,2022-10-20,-0.008654261057173677,0.008201186623516722,-0.008654261057173677,0.0
+199,long,3,False,"Orderly uptrend, low VIX, dip bought intraday.",ES,2016-04-25,-0.004107100167344012,0.0033038489122639253,-0.004107100167344012,0.0
+200,long,1,False,"Choppy downtrend, VIX easing; oversold, no decisive signal.",ES,2022-05-20,0.0004896808101525446,-0.0009203948211767721,0.0004896808101525446,0.0
+201,long,2,False,"Uptrend pullback; hammer reversal off 98.77 low, VIX falling from high.",NQ,2014-08-11,0.008105317501290656,-0.008802271553949406,0.008105317501290656,0.0
+202,long,2,False,"Recovery uptrend; bounced from pullback low, closed strong, VIX down 12%.",NQ,2021-07-21,0.006901116806408908,-0.007084422417597339,0.006901116806408908,0.0
+203,long,1,False,"Choppy range near highs, no clear edge; default long.",ES,2013-09-27,-0.005954558866922396,0.0049631159634110356,-0.005954558866922396,0.0
+204,long,1,False,"Strong rally, quiet inside day consolidation; no reason to fade.",ES,2021-11-12,0.007512373574349043,-0.007873897137938455,0.007512373574349043,0.0
+205,long,1,False,"Low VIX, grinding at range highs; default long.",ES,2023-05-23,-0.01142959001782531,0.011030303030303031,-0.01142959001782531,0.0
+206,long,1,False,Strong rally but high VIX and faded gap; weak long.,NQ,2018-02-01,-0.00944356804818586,0.00905636024666571,-0.00944356804818586,0.0
+207,long,1,False,"Tight range, low VIX, nothing actionable; default long.",ES,2016-10-07,-0.004565595638557012,0.00378610370026679,-0.004565595638557012,0.0
+208,long,1,False,"V recovery intact; mild down day, held 99.6 support.",NQ,2013-08-07,-0.0005131906021970973,-0.0003528185390105044,-0.0005131906021970973,0.0
+209,long,1,False,"Two down days, VIX rising, but afternoon bounce off lows.",ES,2015-05-01,0.00883927499699916,-0.009645900852238628,0.00883927499699916,0.0
+210,long,2,False,"Record-low VIX, steady grind, closed at session high breakout.",ES,2017-06-02,0.0027415869095399814,-0.003433158382216734,0.0027415869095399814,0.0
+211,long,2,False,"Sharp recovery from 96.4 low, strong close, VIX falling.",ES,2024-09-13,0.005297847637760114,-0.0055979280164329724,0.005297847637760114,0.0
+212,long,2,True,"Post-crash rebound intact, VIX collapsing; believe this is spring 2020.",ES,2020-04-29,0.028448005573941823,-0.029033269465249957,0.028448005573941823,0.0
+213,long,1,False,"Volatile range, holding above breakout, low volume; default long.",ES,2022-11-22,0.012421198913524098,-0.012845682521634767,0.012421198913524098,0.0
+214,long,2,False,"Uptrend, higher lows, closing near highs, VIX easing.",NQ,2019-04-03,0.008134894239723293,-0.008494080085140349,0.008134894239723293,0.0
+215,long,2,False,"Uptrend near highs, very low VIX, recovered overnight dip.",NQ,2023-12-06,-0.005494142621275257,0.0053243179495243344,-0.005494142621275257,0.0
+216,long,1,False,"Heavy drop off highs, but uptrend; expect some mean reversion.",NQ,2024-07-18,-0.004399665405695594,0.004264828894964856,-0.004399665405695594,0.0
+217,long,1,False,"Rally stalling with soft afternoon; trend still up, weak long.",NQ,2024-12-11,0.014688698937646495,-0.014814642053339242,0.014688698937646495,0.0
+218,long,2,False,"V-shaped recovery from selloff, VIX falling, closed near high.",ES,2019-01-16,0.003035594358629953,-0.0036803223640026867,0.003035594358629953,0.0
+219,long,1,False,"Recovered d-2 shakeout, near highs; choppy close tempers conviction.",ES,2021-01-07,0.011501665556295804,-0.011949367088607594,0.011501665556295804,0.0
+220,long,1,False,"Strong breakout trend; pullback day on minimal VIX, weak long.",NQ,2023-06-22,0.01260803084696184,-0.012787528254221513,0.01260803084696184,0.0
+221,long,2,False,"Steady uptrend at highs, very low VIX, quiet close",NQ,2019-11-25,0.010546003016591253,-0.010871794871794871,0.010546003016591253,0.0
+222,long,1,False,"Choppy range, faded overnight gains; no clear edge against drift",NQ,2012-08-02,-0.0027052771956563152,0.0016765098113926463,-0.0027052771956563152,0.0
+223,long,3,False,"Breakout close at session high, new highs, VIX collapsing",ES,2013-04-11,0.0021534575307862332,-0.003214398484370066,0.0021534575307862332,0.0
+224,long,2,False,"Recovering from shakeout, closed firm, low VIX",NQ,2017-06-26,-0.004196105462691712,0.0037308288816129587,-0.004196105462691712,0.0
+225,long,2,False,"Pressing range highs, low VIX, orderly tape",NQ,2017-10-09,-0.00022268041237113404,-0.00022268041237113404,-0.00022268041237113404,0.0
+226,long,2,False,"Volatile but higher lows; closed at day high, VIX easing",NQ,2020-07-30,0.016112902472078135,-0.016365250712650124,0.016112902472078135,0.0
+227,long,1,False,"Pullback from highs with VIX jump; shallow, dip likely bought",ES,2019-05-09,-0.00401872399445215,0.0034361997226074895,-0.00401872399445215,0.0
+228,long,2,False,"V-recovery back to highs, VIX falling sharply",ES,2015-11-24,0.0001968314930388862,-0.0010033605376860296,0.0001968314930388862,0.0
+229,flat,1,False,"Lower highs, breaking range lows, VIX spike; reversal possible, stand aside",ES,2011-06-16,0.00171360571201904,-0.0030464101547005157,0.0,-0.00171360571201904
+230,long,2,False,"Holding gap-up gains near highs, VIX near yearly low",NQ,2013-01-15,-0.005346027096301721,0.004357378249725375,-0.005346027096301721,0.0
+231,long,3,False,"Strong uptrend, holiday half-session, seasonal and VIX tailwind",NQ,2012-02-21,-0.0009066358024691359,-0.0001350308641975309,-0.0009066358024691359,0.0
+232,long,3,False,"Big intraday reversal closing at high after pullback, VIX falling",NQ,2018-07-03,-0.012718327183271831,0.012373923739237394,-0.012718327183271831,0.0
+233,long,2,False,"Tight consolidation at highs, extremely low VIX",ES,2016-12-23,0.00029235880398671097,-0.0010365448504983388,0.00029235880398671097,0.0
+234,long,1,False,Price near highs though VIX rising; mild caution only,NQ,2018-08-14,0.005174853446533252,-0.005538710329492622,0.005174853446533252,0.0
+235,long,2,False,"Strong close into session high, VIX very low",ES,2023-01-27,0.00428290282902829,-0.0046961869618696184,0.00428290282902829,0.0
+236,long,2,False,"Established uptrend, minor down day, nothing broken",NQ,2019-04-10,0.006837494236216323,-0.007193202028851854,0.006837494236216323,0.0
+237,long,1,False,"Choppy range, late fade; no strong directional signal",NQ,2015-12-31,-0.012553786574870912,0.01197289156626506,-0.012553786574870912,0.0
+238,long,3,False,"Two strong up days closing at highs, VIX dropping",NQ,2017-09-01,-0.001309642976309643,0.0008591925258591926,-0.001309642976309643,0.0
+239,long,2,False,"Sharp V-rebound held, VIX crushed, bullish follow-through likely",NQ,2021-12-09,-0.014214855852143523,0.014050028234360454,-0.014214855852143523,0.0
+240,long,2,False,"Grinding at highs, low VIX, quiet session",ES,2019-04-23,0.009241864857903324,-0.009818837468876105,0.009241864857903324,0.0
+241,long,3,False,"Uptrend intact, full recovery of shakeout, closed at highs, low VIX",NQ,2011-02-02,-0.0015512226650867178,0.0003878056662716794,-0.0015512226650867178,0.0
+242,long,2,False,"Oversold after sharp drop, hammer close, VIX easing from high levels",NQ,2016-01-12,0.00857861782433144,-0.009210603312072093,0.00857861782433144,0.0
+243,long,2,False,"Grinding uptrend, quiet inside day, low VIX falling",ES,2013-04-25,0.004869675778766688,-0.005937698664971393,0.004869675778766688,0.0
+244,long,3,False,"Steady uptrend, closed at new highs, very low VIX",ES,2011-01-13,-0.001629312024946404,0.0003196258039368544,-0.001629312024946404,0.0
+245,long,2,False,"Uptrend at highs, afternoon fade minor, low VIX",ES,2024-01-25,0.00493111541994081,-0.005274007551790999,0.00493111541994081,0.0
+246,long,3,False,"Uptrend, late dip bought hard, closed at session high",ES,2025-07-31,-0.009919975137906923,0.009658923160593583,-0.009919975137906923,0.0
+247,flat,2,False,"Heavy-volume reversal off highs, VIX spiking; whipsaw regime, no edge",NQ,2020-02-03,0.01315152358424934,-0.013452066230694308,0.0,-0.01315152358424934
+248,long,2,False,"Uptrend near highs, mild intraday drift lower, nothing bearish structural",NQ,2017-11-20,0.0004594423320659062,-0.0008871989860583016,0.0004594423320659062,0.0
+249,long,3,False,"Capitulation hammer, strong last-hour reversal, VIX extreme high",ES,2022-05-03,0.005888312628151007,-0.006293571342419491,0.005888312628151007,0.0
+250,short,2,False,"Lower highs, closed on lows, VIX rising sharply; downside momentum",NQ,2023-10-20,-0.013474520630965808,0.01329270551000825,0.01329270551000825,0.026767226140974057
+251,long,2,False,"Uptrend consolidating at highs, low stable VIX",NQ,2012-02-23,0.008202443280977311,-0.009249563699825481,0.008202443280977311,0.0
+252,long,2,False,"V-recovery to highs, shallow afternoon dip, trend up",NQ,2014-02-27,0.00588275253039875,-0.006616398342503906,0.00588275253039875,0.0
+253,long,3,False,"Recovery rally, closed at high, VIX collapsing",ES,2015-10-08,0.008129794994340335,-0.008974971701672746,0.008129794994340335,0.0
+254,long,2,False,"Uptrend pullback recovered, VIX easing",ES,2019-12-05,0.0017389906782385085,-0.0022790099646415947,0.0017389906782385085,0.0
+255,long,1,False,Volatile downtrend but bounced off lows; mean reversion likely,NQ,2021-03-05,0.017500201013106054,-0.01771729516764493,0.017500201013106054,0.0
+256,long,2,False,"Uptrend consolidating near highs, very low VIX",NQ,2024-06-27,0.005696456317979049,-0.005831787880306751,0.005696456317979049,0.0
+257,long,1,False,"Choppy range, bearish day but range support holding",NQ,2016-05-18,0.0030432770192085168,-0.003668132376764638,0.0030432770192085168,0.0
+258,long,1,False,"Inside day after drop, VIX elevated; unclear, default long",ES,2024-09-05,-0.0030465852555404795,0.002742650384441429,-0.0030465852555404795,0.0
+259,long,3,False,"Crash fully recovered, new post-crash high, steady uptrend",NQ,2015-11-04,-0.0011885180665357881,0.0006154825701703188,-0.0011885180665357881,0.0
+260,long,2,False,"Uptrend, pullback held, recovered into close",NQ,2019-03-29,0.008319444916839563,-0.008686779361246216,0.008319444916839563,0.0
+261,long,2,False,"Recovered to range highs, low VIX, quiet consolidation; default drift up.",NQ,2021-06-02,0.0012927561708049513,-0.0014905149051490515,0.0012927561708049513,0.0
+262,long,2,False,"Post half-day, very low VIX, uptrend recovery intact.",NQ,2021-06-01,-0.000629656068676441,0.00043197334944081417,-0.000629656068676441,0.0
+263,long,1,False,Bearish reversal day but low VIX range; no strong edge to fade.,ES,2023-05-24,-0.003148148148148148,0.002744107744107744,-0.003148148148148148,0.0
+264,long,1,False,Uptrend intact despite outside-down day; VIX still low.,ES,2013-04-04,0.002686470778172425,-0.0037713916693574425,0.002686470778172425,0.0
+265,long,3,False,"Steady uptrend, overnight dip fully bought back, closed at highs.",NQ,2017-10-20,0.001992538231314829,-0.002435324504940347,0.001992538231314829,0.0
+266,long,3,False,"Strong V-shaped recovery momentum, higher highs, dip held.",ES,2020-06-11,-0.05656537102473499,0.056037691401649,-0.05656537102473499,0.0
+267,long,1,False,"Capitulation-like flush, VIX spike extreme; bounce odds offset continuation risk.",NQ,2011-08-05,-0.007068418667874943,0.005845038513819665,-0.007068418667874943,0.0
+268,long,2,False,"Uptrend, low VIX, late fade minor within range.",ES,2023-07-10,0.0017261971830985915,-0.0021047887323943663,0.0017261971830985915,0.0
+269,long,2,False,"Powerful post-crash recovery, higher lows; late fade not decisive.",NQ,2020-04-21,-0.03220187968844308,0.03189147242261374,-0.03220187968844308,0.0
+270,long,1,False,"Three down days, VIX near highs; hammer suggests short-term bounce.",NQ,2013-06-25,0.00409310496267018,-0.005041721563460694,0.00409310496267018,0.0
+271,long,1,False,"Outside-down day in uptrend; VIX still low, trend intact.",NQ,2013-04-04,-0.002277618364418938,0.0013091822094691535,-0.002277618364418938,0.0
+272,long,3,False,"Strong close at highs, breakout from base, VIX falling.",NQ,2016-03-30,0.004573221991817519,-0.005178501373087486,0.004573221991817519,0.0
+273,long,2,False,"Low-vol grinding uptrend, VIX very low.",ES,2017-03-17,-0.00192917936324472,0.0012230744982662605,-0.00192917936324472,0.0
+274,long,2,False,"Recovery uptrend, shallow pullback, closed off lows, VIX easing.",ES,2022-04-04,0.00879413870985512,-0.009164325455847519,0.00879413870985512,0.0
+275,long,2,False,"Recovery trend, intraday dip bought back to close near highs.",ES,2016-03-11,0.015544380186069903,-0.016389238119185315,0.015544380186069903,0.0
+276,flat,2,False,"Persistent downtrend, lower highs, VIX near yearly high; no long edge.",NQ,2022-10-12,-0.0026295223647313016,0.0023812807428860387,0.0,0.0026295223647313016
+277,long,2,False,"Low VIX, rebounding from range lows, closed at highs.",ES,2023-03-31,0.01431266846361186,-0.014724332271502083,0.01431266846361186,0.0
+278,long,1,False,Choppy downswing but strong late recovery off lows.,NQ,2020-11-02,0.002527402844460549,-0.0027719902165051183,0.002527402844460549,0.0
+279,long,2,False,"Strong reversal up day from support, VIX dropping.",NQ,2013-08-23,0.005123247945867569,-0.005993233446109232,0.005123247945867569,0.0
+280,long,1,False,"Pullback in broader uptrend; VIX elevated, weak close tempers conviction.",ES,2013-10-04,0.008938848920863308,-0.009946043165467626,0.008938848920863308,0.0
+281,long,2,False,"Uptrend intact; holiday-session dip is a shallow pullback, low VIX",ES,2012-04-09,-0.0006109090909090909,-0.0006109090909090909,-0.0006109090909090909,0.0
+282,long,1,False,"Bear trend but oversold, VIX elevated and easing; intraday low rejected",NQ,2022-05-09,-0.03239201998968786,0.032177844762622455,-0.03239201998968786,0.0
+283,long,2,False,"Recovered from correction, higher lows, quiet tape, VIX falling",ES,2011-07-25,0.00181203007518797,-0.003075187969924812,0.00181203007518797,0.0
+284,long,3,False,"V-shaped recovery to range highs, VIX collapsing, strong momentum",ES,2014-11-03,-0.0010391547545059042,0.0002038533250466128,-0.0010391547545059042,0.0
+285,long,2,False,Post-crash V rebound holding; extreme VIX favors mean-reversion upside,NQ,2015-09-01,-0.027097984060009375,0.026465072667604315,-0.027097984060009375,0.0
+286,long,3,False,"Steady uptrend, closed at new high, low VIX",ES,2024-03-04,-0.0017191754181252433,0.0013924542979385451,-0.0017191754181252433,0.0
+287,long,3,False,"Grinding uptrend at highs, low and calm VIX",NQ,2013-11-27,0.0062808239048447925,-0.007064113722077169,0.0062808239048447925,0.0
+288,long,2,False,"Bear trend but strong reversal day off lows, VIX easing",NQ,2022-10-04,0.029399027839151565,-0.02963764913831198,0.029399027839151565,0.0
+289,long,2,False,"Uptrend, closed at session high, VIX dropping",NQ,2013-10-02,-0.004183328206705629,0.0033528145186096587,-0.004183328206705629,0.0
+290,long,1,False,"Volatile bear chop, no edge; wide-range day closed mid",NQ,2022-07-14,0.006896551724137932,-0.007126720941136353,0.006896551724137932,0.0
+291,long,2,False,"Recovered to highs, tight consolidation, very low VIX",NQ,2021-05-03,-0.007050092764378478,0.006855557757083416,-0.007050092764378478,0.0
+292,long,2,False,"Uptrend consolidating near highs, nothing bearish",NQ,2018-07-23,0.006738599348534202,-0.0071050488599348535,0.006738599348534202,0.0
+293,long,2,False,Rebounding off range lows with rising closes,NQ,2022-09-13,-0.058361509463293305,0.058151645874625936,-0.058361509463293305,0.0
+294,long,1,False,"Sharp selloff, VIX spike; bounce odds modest, high variance",NQ,2019-08-06,0.022667301414581068,-0.02303454842219804,0.022667301414581068,0.0
+295,long,1,False,"Choppy pullback in range, VIX rising; weak default long",NQ,2015-05-06,-0.00858471308686777,0.007972329326377862,-0.00858471308686777,0.0
+296,long,3,False,"Breakout to new highs, strong close, VIX near lows",ES,2013-11-14,0.004023036943390925,-0.004966989745750808,0.004023036943390925,0.0
+297,long,2,False,"Full recovery grind to highs, VIX moderate",ES,2019-02-26,-0.002088884914602522,0.0014879728158812484,-0.002088884914602522,0.0
+298,long,2,False,"Crash fully retraced, inside day consolidation, VIX easing",NQ,2015-08-31,-0.014303885291396855,0.013679463459759482,-0.014303885291396855,0.0
+299,long,2,False,Quiet uptrend holding near highs,ES,2018-08-24,0.006353538004023441,-0.006941310242281116,0.006353538004023441,0.0
+300,long,1,False,Range breakdown but VIX spike likely overdone; low conviction,ES,2015-07-01,0.007743976636651253,-0.008561693842784133,0.007743976636651253,0.0
+301,long,2,False,"Strong reversal day after high-volume flush; closed near highs, VIX easing",NQ,2025-01-29,0.0002041005659152055,-0.0003293440949995361,0.0002041005659152055,0.0
+302,long,2,False,"Steady low-vol uptrend, minor two-day pause, default long",NQ,2016-08-26,0.00013588376711612835,-0.0007003240305215846,0.00013588376711612835,0.0
+303,long,1,False,"Heavy -4.5% day closing at lows; weak mean-reversion lean, high risk",NQ,2022-08-29,0.0008330496425496126,-0.0010493221459038388,0.0008330496425496126,0.0
+304,long,2,False,"Recovering from lows, strong close into final hour, VIX falling",NQ,2016-02-26,-0.003382041008720245,0.0027456987980202688,-0.003382041008720245,0.0
+305,long,2,False,"Pullback recovered, VIX collapsing, quiet inside day consolidation",ES,2014-02-11,0.009419300933017686,-0.01035510374599638,0.009419300933017686,0.0
+306,long,2,False,"Persistent uptrend at new highs, low VIX",NQ,2019-03-19,0.0014126116336717716,-0.0017793473462596352,0.0014126116336717716,0.0
+307,flat,1,False,"Bear regime, repeated failure near 102, weak close at session lows",ES,2020-05-20,0.01970482237858246,-0.020281448429723698,0.0,-0.01970482237858246
+308,long,2,False,"Recovering from volatile pullback, higher lows, VIX dropping",NQ,2021-03-17,0.0010562912020061935,-0.001261470068582936,0.0010562912020061935,0.0
+309,long,2,False,Shallow pullback within uptrend; no breakdown yet,NQ,2024-05-31,-0.00039535258996288526,0.00025012102630304987,-0.00039535258996288526,0.0
+310,long,1,False,"Choppy range, no clear edge; default long",NQ,2023-01-06,0.024926760628359204,-0.02517588982953104,0.024926760628359204,0.0
+311,long,3,False,"Strong trend to new highs, calm VIX",NQ,2013-10-30,-0.0009881277191947496,0.00019172627387360812,-0.0009881277191947496,0.0
+312,long,3,False,"Grinding at highs, VIX at yearly low, steady buying",ES,2021-06-28,0.0013239766081871345,-0.0017169590643274855,0.0013239766081871345,0.0
+313,long,3,False,"Breakout to new highs, closing strong, VIX falling",NQ,2013-10-21,0.0022124224530981388,-0.0030196576724717842,0.0022124224530981388,0.0
+314,long,1,False,"Downtrend bounce, after-hours giveback; weak default long",NQ,2018-11-27,0.011770464643421946,-0.012177121771217712,0.011770464643421946,0.0
+315,long,2,False,"VIX spike near yearly high, reversal day; mean reversion favored",ES,2021-12-03,-0.012009373807836938,0.01164314131560303,-0.012009373807836938,0.0
+316,long,2,False,"Higher lows after dip, VIX easing, closing at highs",ES,2015-12-30,-0.008248069498069499,0.007437258687258687,-0.008248069498069499,0.0
+317,long,2,False,"Uptrend intact near highs, low VIX",ES,2011-02-08,0.004495151169423845,-0.005772960638904735,0.004495151169423845,0.0
+318,long,2,False,"Low-vol grind at highs, nothing bearish",ES,2017-08-01,0.0019894651539708267,-0.0026701782820097246,0.0019894651539708267,0.0
+319,long,2,False,"Sideways consolidation near highs, holding support",ES,2016-05-10,0.010788704965920156,-0.011606621226874392,0.010788704965920156,0.0
+320,long,2,False,"Sharp V recovery from pullback lows, momentum up",NQ,2016-11-09,0.002527432523792189,-0.0030890841957460086,0.002527432523792189,0.0
+321,long,2,False,"Steady uptrend, closed at session high, VIX falling",ES,2015-12-02,-0.007663729459395094,0.0068635389378423435,-0.007663729459395094,0.0
+322,long,2,False,"Recovered from selloff, VIX collapsing, late rally into close",NQ,2019-09-11,0.00938829021839926,-0.00973363604387171,0.00938829021839926,0.0
+323,long,2,False,"Strong multi-day momentum, low VIX",NQ,2013-10-22,0.000864897107068297,-0.0016701461377870562,0.000864897107068297,0.0
+324,long,3,True,"Capitulation reversal, big close-at-high rally, VIX easing from extreme",NQ,2015-08-27,0.023953584749274764,-0.024592978509265288,0.023953584749274764,0.0
+325,long,2,False,"Low-vol uptrend, minor pullback within trend",ES,2021-04-21,0.008713375796178344,-0.009121019108280254,0.008713375796178344,0.0
+326,long,1,False,"Choppy range after three down days, mild mean-reversion bias",ES,2022-12-20,0.0018632489753431785,-0.0023004358857588968,0.0018632489753431785,0.0
+327,long,2,False,"Strong reversal day closing at high, VIX falling",NQ,2018-08-03,0.0010687229437229438,-0.001433982683982684,0.0010687229437229438,0.0
+328,long,1,False,"Pullback in uptrend, elevated VIX, late stabilization",NQ,2015-01-06,-0.01598463938557542,0.015336613464538582,-0.01598463938557542,0.0
+329,long,3,False,"Hammer reversal closing at high, low-VIX uptrend",NQ,2021-08-17,-0.011008507475014454,0.010830098290245314,-0.011008507475014454,0.0
+330,long,2,False,"Quiet grind at highs, VIX drifting lower",ES,2019-04-05,0.004912402428447528,-0.005495229835212489,0.004912402428447528,0.0
+331,short,2,True,"Bear trend, big down day closing near lows, VIX spiking",ES,2022-05-19,-0.005129579982126899,0.004700625558534405,0.004700625558534405,0.009830205540661306
+332,long,1,False,Weak close but low-VIX range near highs,NQ,2011-05-16,-0.016525781910397296,0.015384615384615384,-0.016525781910397296,0.0
+333,long,2,False,Sharp two-day recovery closing at high,NQ,2023-03-16,0.02550059486600391,-0.02571837631828356,0.02550059486600391,0.0
+334,long,1,False,"Two-day pullback in uptrend, late bounce, VIX rising",ES,2024-07-19,-0.00925301204819277,0.008953145917001339,-0.00925301204819277,0.0
+335,long,3,False,"V-recovery closing at high, low VIX",NQ,2021-11-01,0.0007968503937007875,-0.0009669291338582677,0.0007968503937007875,0.0
+336,long,1,False,Shock selloff with VIX spike; bounce odds slightly favor long,NQ,2017-08-11,0.01137978852487433,-0.011847807245623157,0.01137978852487433,0.0
+337,long,2,False,"Overnight flush fully reversed, closed at high",ES,2019-08-27,-0.006188535252796809,0.005605758390425809,-0.006188535252796809,0.0
+338,long,2,False,"Dip bought, closed at high, VIX falling",NQ,2015-11-19,0.002236679391365127,-0.0028173557718156887,0.002236679391365127,0.0
+339,flat,1,False,"Lower-highs downtrend, weak Friday close, no clear edge",ES,2011-06-27,0.00941501976284585,-0.01074308300395257,0.0,-0.00941501976284585
+340,long,1,False,Consolidating after big rebound in choppy high-vol regime,ES,2011-12-08,-0.0247649150533386,0.02343737653101541,-0.0247649150533386,0.0
+341,long,2,False,"Recovered from deep selloff, consolidating near highs of rebound, VIX easing",ES,2019-01-25,0.010776671408250357,-0.011413940256045519,0.010776671408250357,0.0
+342,long,3,False,"Steady uptrend closing at new highs, very low VIX",ES,2013-05-08,0.0042634582754897425,-0.005300015424957582,0.0042634582754897425,0.0
+343,long,1,False,"Volatile downtrend, weak close, but near recent support; no clear short edge",NQ,2020-09-24,0.008298428713581562,-0.008548353504732372,0.008298428713581562,0.0
+344,long,1,False,Capitulation-style close with VIX spike; oversold bounce odds offset momentum,ES,2022-01-21,-0.016016164337430545,0.01563899646405119,-0.016016164337430545,0.0
+345,long,3,False,"Uptrend pullback, hammer day with strong afternoon recovery",ES,2021-02-24,0.012682360528861658,-0.01311576910673976,0.012682360528861658,0.0
+346,long,2,False,"Range-bound, mild down day, low VIX; default drift",ES,2016-09-30,0.005317488057788652,-0.006100431084702319,0.005317488057788652,0.0
+347,long,2,False,"Crash conditions stabilizing, VIX easing, rebound odds favor long",ES,2011-08-15,0.014333545242636152,-0.01575757575757576,0.014333545242636152,0.0
+348,long,2,False,"Modest pullback within broader range, intraday recovery",ES,2016-06-20,0.0016465475615644618,-0.0024577498792853693,0.0016465475615644618,0.0
+349,long,3,False,"Recovery rally reclaiming highs, VIX falling sharply",NQ,2019-09-09,-0.0034167912703210006,0.003073203321350173,-0.0034167912703210006,0.0
+350,long,2,False,"Quiet range near highs, no reason to deviate",ES,2017-04-07,-0.0015242543254431588,0.0008109542511410679,-0.0015242543254431588,0.0
+351,long,2,False,"Rally into range top, record-low VIX, late-day strength",ES,2023-04-17,0.0008768042163262862,-0.0012792717254596633,0.0008768042163262862,0.0
+352,long,3,False,"V-shaped recovery, closed at session high, VIX collapsing",ES,2014-10-29,-0.0021963562753036436,0.0013461538461538463,-0.0021963562753036436,0.0
+353,long,1,False,"Bearish reversal after gap up, but recovery trend intact",NQ,2018-03-14,-0.00015574669923188562,-0.00022654065342819725,-0.00015574669923188562,0.0
+354,long,1,False,"Choppy bear-range, rejected at resistance; late bounce, weak edge",NQ,2022-12-06,-0.0212350799966139,0.02100651824261407,-0.0212350799966139,0.0
+355,long,1,False,"Rolling over, weak close, but holding recent support",ES,2014-10-08,0.017604153147306945,-0.018476314081765085,0.017604153147306945,0.0
+356,long,3,False,"Strong uptrend, dip bought, closed at high, low VIX",ES,2023-12-22,0.0005025282802481364,-0.0008528384507115675,0.0005025282802481364,0.0
+357,long,2,False,"Down day recovered intraday lows, VIX down sharply over week",NQ,2024-12-30,-0.01502020888269636,0.014895846527641836,-0.01502020888269636,0.0
+358,long,2,False,Range with strong intraday recovery from lows,ES,2016-05-17,-0.008773035887487877,0.007958292919495635,-0.008773035887487877,0.0
+359,long,1,False,"Uptrend broken by heavy selloff, failed bounce; low conviction",ES,2021-09-22,0.01116338060647988,-0.011550789807448402,0.01116338060647988,0.0
+360,long,2,False,"Correction recovering, strong afternoon reversal, VIX dropping",NQ,2021-03-18,-0.029903317535545024,0.029698578199052132,-0.029903317535545024,0.0
+361,long,2,True,"Capitulation crash, strong late-day reversal off lows; bounce odds favor long.",ES,2020-03-19,-0.017727367325702393,0.01702809573361082,-0.017727367325702393,0.0
+362,long,2,False,"Low VIX, tight consolidation at highs after full recovery.",ES,2016-07-28,0.000883134897699688,-0.0016599237082418217,0.000883134897699688,0.0
+363,long,2,False,"Quiet steady uptrend, very low volatility, no reason to fade.",ES,2017-10-18,0.0012360649325249364,-0.001893213377664776,0.0012360649325249364,0.0
+364,long,2,False,Hammer reversal off lows with VIX easing; expect follow-through bounce.,NQ,2015-12-15,0.00769862563653288,-0.008289985216010513,0.00769862563653288,0.0
+365,long,2,False,"Steady recovery uptrend, closed at session high, calm VIX.",ES,2019-02-28,-0.002715320633217065,0.0021143010464180307,-0.002715320633217065,0.0
+366,long,2,False,Half-day holiday session in uptrend near highs; seasonal drift up.,NQ,2024-02-20,-0.010939652022374005,0.010787868566770666,-0.010939652022374005,0.0
+367,long,2,False,"Recovering to range highs, VIX falling, closed at high.",ES,2024-11-27,-0.004525178963048785,0.00424711383291265,-0.004525178963048785,0.0
+368,long,1,False,"Failed breakout and VIX jump, but range support held; weak long.",NQ,2013-04-18,-0.010232809962100704,0.009258256632376827,-0.010232809962100704,0.0
+369,long,1,False,"Choppy range after sharp drop; held lows, no clear edge to short.",NQ,2022-01-07,-0.014293625302596395,0.01412274733794282,-0.014293625302596395,0.0
+370,long,2,False,"V-shaped recovery intact, low VIX, flat consolidation day.",ES,2012-11-28,0.005660107334525938,-0.006862254025044723,0.005660107334525938,0.0
+371,long,2,False,"Recovered correction losses, VIX declining, holding near highs.",NQ,2019-09-16,-0.0007099391480730223,0.0003676470588235294,-0.0007099391480730223,0.0
+372,long,2,False,"Pullback within uptrend, inside day stabilization; default long.",NQ,2016-10-13,-0.0023102138508767365,0.0017482699412040168,-0.0023102138508767365,0.0
+373,long,2,False,"Breakout to highs, VIX near yearly lows, trend up.",NQ,2013-03-11,0.002018578063594141,-0.0029832082886745263,0.002018578063594141,0.0
+374,long,2,False,"Gap up on thin holiday tape, recovering from lows; seasonal support.",ES,2012-01-04,-0.0006598586017282012,-0.0006598586017282012,-0.0006598586017282012,0.0
+375,long,1,False,"Choppy but closed at high, VIX falling; mild long.",NQ,2015-04-09,0.004773869346733668,-0.005390589310187301,0.004773869346733668,0.0
+376,long,2,True,"Violent afternoon flush, VIX spike extreme; expect relief bounce.",NQ,2024-12-19,-0.004062979673473185,0.003937392436857529,-0.004062979673473185,0.0
+377,long,2,False,"Volatile range, strong close at high, VIX easing.",ES,2020-07-01,0.007028474081284984,-0.00757361888537357,0.007028474081284984,0.0
+378,long,2,False,"Persistent grind higher, low VIX, closed at high.",NQ,2019-04-23,0.013298009821659344,-0.013646937193073146,0.013298009821659344,0.0
+379,long,2,False,"Recovering from correction, VIX falling sharply over week.",ES,2016-02-19,-0.0022633637548891785,0.0013872229465449804,-0.0022633637548891785,0.0
+380,long,1,False,"Post-shock base forming, VIX easing; elevated risk keeps confidence low.",ES,2018-10-23,-0.004568629229792253,0.003958994828993922,-0.004568629229792253,0.0
+381,long,2,False,"Strong rally closing at high, low VIX, recovering from pullback.",NQ,2012-07-30,-0.0020265151515151516,0.0010037878787878787,-0.0020265151515151516,0.0
+382,long,2,False,Downtrend but reversal day from lows on high volume.,NQ,2023-09-29,0.0015392888351146064,-0.0017207770383813941,0.0015392888351146064,0.0
+383,long,2,False,Steady uptrend; one-day pullback from new highs.,ES,2018-08-31,0.002211870255348516,-0.002791580400276053,0.002211870255348516,0.0
+384,long,1,False,"Capitulation-like close at lows, VIX maxed; bounce odds offset momentum.",NQ,2022-03-08,-0.007159796725014116,0.006956521739130435,-0.007159796725014116,0.0
+385,long,1,False,"Sharp drop near highs, VIX spike; bounce plausible, no clear edge.",NQ,2013-10-09,-0.004799364322606277,0.003941199841080652,-0.004799364322606277,0.0
+386,long,2,False,Choppy range; intraday recovery from lows into close.,NQ,2020-10-23,0.0001414275612317055,-0.0003728544796108599,0.0001414275612317055,0.0
+387,long,1,False,"Heavy selloff, VIX surging; oversold but weak close, low conviction.",NQ,2024-09-09,0.01786189842115275,-0.01800864153917226,0.01786189842115275,0.0
+388,long,3,False,"Uptrend intact, dip bought for two sessions, VIX easing.",NQ,2011-03-01,-0.01969825754356141,0.01855078623034424,-0.01969825754356141,0.0
+389,long,3,False,"V-shaped recovery closing at 60-day high, low VIX.",ES,2021-11-01,-0.0008333333333333333,0.00046875000000000004,-0.0008333333333333333,0.0
+390,long,2,False,Range-bound chop; no edge against drift.,NQ,2015-04-08,0.009318955077561848,-0.009941756530765239,0.009318955077561848,0.0
+391,long,3,False,"Quiet grind higher after holiday half-session, low VIX.",ES,2016-11-25,0.0016022662889518414,-0.0022504249291784703,0.0016022662889518414,0.0
+392,long,2,False,"Strong recovery rally, VIX falling; minor fade only.",ES,2022-03-31,-0.01273972602739726,0.012374429223744293,-0.01273972602739726,0.0
+393,long,2,False,"Higher lows, strong afternoon recovery closing at high.",ES,2020-08-03,0.0049388753056234715,-0.005452322738386309,0.0049388753056234715,0.0
+394,long,2,False,"Uptrend near highs, VIX easing.",ES,2018-09-19,0.0006556814280810161,-0.001232406453827669,0.0006556814280810161,0.0
+395,long,2,False,High-volume intraday reversal from lows after sharp drop.,ES,2018-10-24,-0.027808032055368363,0.027196065932064476,-0.027808032055368363,0.0
+396,long,2,False,"Uptrend with shallow two-day pullback, stabilized.",ES,2013-08-19,-0.004597213809812236,0.003579648697758934,-0.004597213809812236,0.0
+397,long,1,False,"Short-term breakdown, elevated VIX; weak close but no strong short case.",ES,2014-08-08,0.009137908410969689,-0.010019682456370556,0.009137908410969689,0.0
+398,long,2,False,"Very low VIX, grinding uptrend at highs.",ES,2016-08-15,0.0020222400550269403,-0.002792617218846727,0.0020222400550269403,0.0
+399,long,2,False,"Recovery rally reaching prior highs, VIX falling.",ES,2019-06-20,0.009096647615798004,-0.009669879723620232,0.009096647615798004,0.0
+400,long,2,False,"Record-low VIX, quiet trend at new highs.",ES,2017-01-30,-0.0029973707274320773,0.002261174408413672,-0.0029973707274320773,0.0

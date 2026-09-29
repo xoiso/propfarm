@@ -1,0 +1,22 @@
+[
+{"id": 201, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend pullback; hammer reversal off 98.77 low, VIX falling from high."},
+{"id": 202, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovery uptrend; bounced from pullback low, closed strong, VIX down 12%."},
+{"id": 203, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range near highs, no clear edge; default long."},
+{"id": 204, "direction": "long", "confidence": 1, "recognized": false, "reason": "Strong rally, quiet inside day consolidation; no reason to fade."},
+{"id": 205, "direction": "long", "confidence": 1, "recognized": false, "reason": "Low VIX, grinding at range highs; default long."},
+{"id": 206, "direction": "long", "confidence": 1, "recognized": false, "reason": "Strong rally but high VIX and faded gap; weak long."},
+{"id": 207, "direction": "long", "confidence": 1, "recognized": false, "reason": "Tight range, low VIX, nothing actionable; default long."},
+{"id": 208, "direction": "long", "confidence": 1, "recognized": false, "reason": "V recovery intact; mild down day, held 99.6 support."},
+{"id": 209, "direction": "long", "confidence": 1, "recognized": false, "reason": "Two down days, VIX rising, but afternoon bounce off lows."},
+{"id": 210, "direction": "long", "confidence": 2, "recognized": false, "reason": "Record-low VIX, steady grind, closed at session high breakout."},
+{"id": 211, "direction": "long", "confidence": 2, "recognized": false, "reason": "Sharp recovery from 96.4 low, strong close, VIX falling."},
+{"id": 212, "direction": "long", "confidence": 2, "recognized": true, "reason": "Post-crash rebound intact, VIX collapsing; believe this is spring 2020."},
+{"id": 213, "direction": "long", "confidence": 1, "recognized": false, "reason": "Volatile range, holding above breakout, low volume; default long."},
+{"id": 214, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend, higher lows, closing near highs, VIX easing."},
+{"id": 215, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend near highs, very low VIX, recovered overnight dip."},
+{"id": 216, "direction": "long", "confidence": 1, "recognized": false, "reason": "Heavy drop off highs, but uptrend; expect some mean reversion."},
+{"id": 217, "direction": "long", "confidence": 1, "recognized": false, "reason": "Rally stalling with soft afternoon; trend still up, weak long."},
+{"id": 218, "direction": "long", "confidence": 2, "recognized": false, "reason": "V-shaped recovery from selloff, VIX falling, closed near high."},
+{"id": 219, "direction": "long", "confidence": 1, "recognized": false, "reason": "Recovered d-2 shakeout, near highs; choppy close tempers conviction."},
+{"id": 220, "direction": "long", "confidence": 1, "recognized": false, "reason": "Strong breakout trend; pullback day on minimal VIX, weak long."}
+]

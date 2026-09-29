@@ -1,0 +1,22 @@
+[
+{"id": 361, "direction": "long", "confidence": 2, "recognized": true, "reason": "Capitulation crash, strong late-day reversal off lows; bounce odds favor long."},
+{"id": 362, "direction": "long", "confidence": 2, "recognized": false, "reason": "Low VIX, tight consolidation at highs after full recovery."},
+{"id": 363, "direction": "long", "confidence": 2, "recognized": false, "reason": "Quiet steady uptrend, very low volatility, no reason to fade."},
+{"id": 364, "direction": "long", "confidence": 2, "recognized": false, "reason": "Hammer reversal off lows with VIX easing; expect follow-through bounce."},
+{"id": 365, "direction": "long", "confidence": 2, "recognized": false, "reason": "Steady recovery uptrend, closed at session high, calm VIX."},
+{"id": 366, "direction": "long", "confidence": 2, "recognized": false, "reason": "Half-day holiday session in uptrend near highs; seasonal drift up."},
+{"id": 367, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovering to range highs, VIX falling, closed at high."},
+{"id": 368, "direction": "long", "confidence": 1, "recognized": false, "reason": "Failed breakout and VIX jump, but range support held; weak long."},
+{"id": 369, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range after sharp drop; held lows, no clear edge to short."},
+{"id": 370, "direction": "long", "confidence": 2, "recognized": false, "reason": "V-shaped recovery intact, low VIX, flat consolidation day."},
+{"id": 371, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered correction losses, VIX declining, holding near highs."},
+{"id": 372, "direction": "long", "confidence": 2, "recognized": false, "reason": "Pullback within uptrend, inside day stabilization; default long."},
+{"id": 373, "direction": "long", "confidence": 2, "recognized": false, "reason": "Breakout to highs, VIX near yearly lows, trend up."},
+{"id": 374, "direction": "long", "confidence": 2, "recognized": false, "reason": "Gap up on thin holiday tape, recovering from lows; seasonal support."},
+{"id": 375, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy but closed at high, VIX falling; mild long."},
+{"id": 376, "direction": "long", "confidence": 2, "recognized": true, "reason": "Violent afternoon flush, VIX spike extreme; expect relief bounce."},
+{"id": 377, "direction": "long", "confidence": 2, "recognized": false, "reason": "Volatile range, strong close at high, VIX easing."},
+{"id": 378, "direction": "long", "confidence": 2, "recognized": false, "reason": "Persistent grind higher, low VIX, closed at high."},
+{"id": 379, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovering from correction, VIX falling sharply over week."},
+{"id": 380, "direction": "long", "confidence": 1, "recognized": false, "reason": "Post-shock base forming, VIX easing; elevated risk keeps confidence low."}
+]

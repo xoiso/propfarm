@@ -1,0 +1,22 @@
+[
+{"id": 241, "direction": "long", "confidence": 3, "recognized": false, "reason": "Uptrend intact, full recovery of shakeout, closed at highs, low VIX"},
+{"id": 242, "direction": "long", "confidence": 2, "recognized": false, "reason": "Oversold after sharp drop, hammer close, VIX easing from high levels"},
+{"id": 243, "direction": "long", "confidence": 2, "recognized": false, "reason": "Grinding uptrend, quiet inside day, low VIX falling"},
+{"id": 244, "direction": "long", "confidence": 3, "recognized": false, "reason": "Steady uptrend, closed at new highs, very low VIX"},
+{"id": 245, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend at highs, afternoon fade minor, low VIX"},
+{"id": 246, "direction": "long", "confidence": 3, "recognized": false, "reason": "Uptrend, late dip bought hard, closed at session high"},
+{"id": 247, "direction": "flat", "confidence": 2, "recognized": false, "reason": "Heavy-volume reversal off highs, VIX spiking; whipsaw regime, no edge"},
+{"id": 248, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend near highs, mild intraday drift lower, nothing bearish structural"},
+{"id": 249, "direction": "long", "confidence": 3, "recognized": false, "reason": "Capitulation hammer, strong last-hour reversal, VIX extreme high"},
+{"id": 250, "direction": "short", "confidence": 2, "recognized": false, "reason": "Lower highs, closed on lows, VIX rising sharply; downside momentum"},
+{"id": 251, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend consolidating at highs, low stable VIX"},
+{"id": 252, "direction": "long", "confidence": 2, "recognized": false, "reason": "V-recovery to highs, shallow afternoon dip, trend up"},
+{"id": 253, "direction": "long", "confidence": 3, "recognized": false, "reason": "Recovery rally, closed at high, VIX collapsing"},
+{"id": 254, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend pullback recovered, VIX easing"},
+{"id": 255, "direction": "long", "confidence": 1, "recognized": false, "reason": "Volatile downtrend but bounced off lows; mean reversion likely"},
+{"id": 256, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend consolidating near highs, very low VIX"},
+{"id": 257, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range, bearish day but range support holding"},
+{"id": 258, "direction": "long", "confidence": 1, "recognized": false, "reason": "Inside day after drop, VIX elevated; unclear, default long"},
+{"id": 259, "direction": "long", "confidence": 3, "recognized": false, "reason": "Crash fully recovered, new post-crash high, steady uptrend"},
+{"id": 260, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend, pullback held, recovered into close"}
+]

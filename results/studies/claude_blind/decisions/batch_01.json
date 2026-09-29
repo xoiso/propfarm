@@ -1,0 +1,22 @@
+[
+{"id": 1, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered to range top, VIX falling, higher lows since pullback."},
+{"id": 2, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong persistent uptrend at new highs; late fade minor."},
+{"id": 3, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range, late-day selloff; no clear edge, default drift."},
+{"id": 4, "direction": "long", "confidence": 3, "recognized": false, "reason": "Steady uptrend, closed at highs, very low VIX."},
+{"id": 5, "direction": "long", "confidence": 1, "recognized": false, "reason": "Strong trend but afternoon reversal off new high; weak conviction."},
+{"id": 6, "direction": "flat", "confidence": 1, "recognized": false, "reason": "Lower highs, heavy-volume distribution, closed at session low."},
+{"id": 7, "direction": "long", "confidence": 1, "recognized": false, "reason": "Uptrend intact; VIX jump on small dip tempers conviction."},
+{"id": 8, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong rally day to range top, VIX collapsing to lows."},
+{"id": 9, "direction": "long", "confidence": 1, "recognized": false, "reason": "Two-day drop into high VIX; mean reversion odds, wide risk."},
+{"id": 10, "direction": "long", "confidence": 2, "recognized": false, "reason": "Orderly uptrend near highs, calm VIX."},
+{"id": 11, "direction": "long", "confidence": 3, "recognized": false, "reason": "Low-vol grind to new highs, closed at high."},
+{"id": 12, "direction": "long", "confidence": 2, "recognized": false, "reason": "Capitulation-style hammer off lows, VIX extreme and easing."},
+{"id": 13, "direction": "long", "confidence": 1, "recognized": false, "reason": "Bounce after sharp two-day drop; still unsettled."},
+{"id": 14, "direction": "long", "confidence": 2, "recognized": false, "reason": "V-recovery to range high, VIX near year lows."},
+{"id": 15, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend, dip bought, closed near highs."},
+{"id": 16, "direction": "long", "confidence": 2, "recognized": false, "reason": "Gap-up breakout held, VIX collapsing."},
+{"id": 17, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend at new highs, very low VIX."},
+{"id": 18, "direction": "long", "confidence": 1, "recognized": false, "reason": "Sideways range, no directional signal; default drift."},
+{"id": 19, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered selloff losses, VIX falling fast."},
+{"id": 20, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend holding near highs; VIX creeping up slightly."}
+]

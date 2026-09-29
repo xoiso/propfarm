@@ -1,0 +1,22 @@
+[
+{"id": 161, "direction": "long", "confidence": 3, "recognized": false, "reason": "Full recovery to 60-day highs, steady grind, VIX falling"},
+{"id": 162, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong V-rally intact despite intraday fade from overnight spike"},
+{"id": 163, "direction": "long", "confidence": 2, "recognized": false, "reason": "Uptrend, shallow two-day pullback after gap up"},
+{"id": 164, "direction": "long", "confidence": 2, "recognized": false, "reason": "Bounce off lows holding, elevated vol but VIX easing"},
+{"id": 165, "direction": "long", "confidence": 3, "recognized": false, "reason": "Recovered range, strong late close, VIX down"},
+{"id": 166, "direction": "long", "confidence": 3, "recognized": false, "reason": "Low-vol grind higher, trend intact"},
+{"id": 167, "direction": "long", "confidence": 1, "recognized": false, "reason": "Bear trend but two-day reversal, late strength; no edge short"},
+{"id": 168, "direction": "long", "confidence": 3, "recognized": false, "reason": "Quiet uptrend at highs, low VIX, closed on high"},
+{"id": 169, "direction": "long", "confidence": 2, "recognized": false, "reason": "Pullback in uptrend, intraday recovery off lows"},
+{"id": 170, "direction": "long", "confidence": 3, "recognized": false, "reason": "Steady recovery to highs, low vol"},
+{"id": 171, "direction": "long", "confidence": 3, "recognized": false, "reason": "Sharp V-recovery closing on highs, VIX collapsing"},
+{"id": 172, "direction": "long", "confidence": 3, "recognized": false, "reason": "Uptrend near highs, VIX falling"},
+{"id": 173, "direction": "long", "confidence": 3, "recognized": false, "reason": "Holiday half-session in uptrend, near highs"},
+{"id": 174, "direction": "long", "confidence": 3, "recognized": false, "reason": "Steady uptrend, low VIX, dip bought late"},
+{"id": 175, "direction": "long", "confidence": 3, "recognized": false, "reason": "Shock drop fully recovered, low VIX"},
+{"id": 176, "direction": "long", "confidence": 2, "recognized": false, "reason": "Choppy range, overnight flush bought back"},
+{"id": 177, "direction": "long", "confidence": 2, "recognized": false, "reason": "Volatile range but closed firm, VIX dropping"},
+{"id": 178, "direction": "long", "confidence": 1, "recognized": false, "reason": "Bear-market rally, stretched; no clear short signal"},
+{"id": 179, "direction": "long", "confidence": 2, "recognized": false, "reason": "Topping chop, rising VIX, but trend not broken"},
+{"id": 180, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong recovery rally, closed on high"}
+]

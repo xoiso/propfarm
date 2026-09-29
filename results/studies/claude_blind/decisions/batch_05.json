@@ -1,0 +1,22 @@
+[
+{"id": 81, "direction": "long", "confidence": 3, "recognized": false, "reason": "Recovery to 60-day high, VIX falling hard, strong close."},
+{"id": 82, "direction": "long", "confidence": 2, "recognized": false, "reason": "Steady uptrend closing at highs; low VIX supports drift."},
+{"id": 83, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy post-selloff range; strong close, VIX dropping; no fade edge."},
+{"id": 84, "direction": "long", "confidence": 1, "recognized": false, "reason": "Bear trend but mixed signals after three down days; default long."},
+{"id": 85, "direction": "long", "confidence": 2, "recognized": false, "reason": "Two-day rebound closing strong, VIX easing."},
+{"id": 86, "direction": "long", "confidence": 2, "recognized": false, "reason": "Grinding near highs with very low VIX."},
+{"id": 87, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy recovery from downtrend; no clear short signal."},
+{"id": 88, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong V-rally breaking out near highs, low VIX."},
+{"id": 89, "direction": "long", "confidence": 1, "recognized": false, "reason": "Shallow pullback after strong rally; uptrend intact."},
+{"id": 90, "direction": "long", "confidence": 2, "recognized": false, "reason": "Capitulation-style reversal closing at high; extreme VIX favors bounce."},
+{"id": 91, "direction": "long", "confidence": 1, "recognized": false, "reason": "Consolidating near highs, low VIX; no edge to deviate."},
+{"id": 92, "direction": "long", "confidence": 2, "recognized": true, "reason": "Post-crash stabilization, VIX falling sharply, firm close."},
+{"id": 93, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered uptrend, minor holiday half-day dip."},
+{"id": 94, "direction": "long", "confidence": 2, "recognized": false, "reason": "Sharp dip bought hard, VIX collapsed; trend intact."},
+{"id": 95, "direction": "long", "confidence": 1, "recognized": false, "reason": "Selloff with VIX spike but late-day buying; mean reversion."},
+{"id": 96, "direction": "long", "confidence": 1, "recognized": true, "reason": "Crash regime rebound; weak last hour tempers conviction."},
+{"id": 97, "direction": "long", "confidence": 1, "recognized": false, "reason": "Downtrend chop with high VIX; no conviction to short."},
+{"id": 98, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong intraday reversal closing at high, VIX falling."},
+{"id": 99, "direction": "long", "confidence": 2, "recognized": false, "reason": "Steady low-vol uptrend into holiday; drift favors long."},
+{"id": 100, "direction": "long", "confidence": 2, "recognized": false, "reason": "Range high retest, VIX low and falling."}
+]

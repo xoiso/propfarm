@@ -1,0 +1,22 @@
+[
+{"id": 21, "direction": "long", "confidence": 2, "recognized": false, "reason": "Steady uptrend at new highs, low VIX; intraday dip bought back."},
+{"id": 22, "direction": "long", "confidence": 2, "recognized": false, "reason": "V-shaped recovery back to prior highs, VIX easing over week."},
+{"id": 23, "direction": "long", "confidence": 2, "recognized": false, "reason": "Slow grind uptrend intact near highs; VIX jump not confirmed by price."},
+{"id": 24, "direction": "long", "confidence": 2, "recognized": false, "reason": "Choppy near highs, strong close off session lows."},
+{"id": 25, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong uptrend, shallow pullback held, very low VIX."},
+{"id": 26, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered from correction, VIX at yearly low, steady intraday bid."},
+{"id": 27, "direction": "long", "confidence": 2, "recognized": true, "reason": "Recovered trend after crash; overnight shock dip bought during session."},
+{"id": 28, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovery rally holding near highs, VIX falling."},
+{"id": 29, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range, no clear edge; default long."},
+{"id": 30, "direction": "long", "confidence": 2, "recognized": true, "reason": "Low-volatility melt-up at highs; VIX divergence not enough to fade."},
+{"id": 31, "direction": "long", "confidence": 2, "recognized": false, "reason": "Rebound from selloff, higher lows, VIX dropping sharply."},
+{"id": 32, "direction": "long", "confidence": 1, "recognized": false, "reason": "Volatile bounce off lows, VIX easing; weak conviction."},
+{"id": 33, "direction": "long", "confidence": 1, "recognized": false, "reason": "Gap-up reversal after four down days, VIX collapsed."},
+{"id": 34, "direction": "long", "confidence": 2, "recognized": false, "reason": "Full V-recovery to highs, low VIX."},
+{"id": 35, "direction": "long", "confidence": 1, "recognized": false, "reason": "Recovered from deep low, but choppy; late-day buying."},
+{"id": 36, "direction": "long", "confidence": 1, "recognized": false, "reason": "Near highs; rising VIX a mild caution only."},
+{"id": 37, "direction": "short", "confidence": 2, "recognized": false, "reason": "Downtrend, VIX extreme; violent two-day squeeze into resistance likely fades."},
+{"id": 38, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovering from correction, VIX falling hard, strong close."},
+{"id": 39, "direction": "long", "confidence": 1, "recognized": false, "reason": "Tight range near highs, no edge; default long."},
+{"id": 40, "direction": "long", "confidence": 2, "recognized": false, "reason": "Pullback recovering, strong session off open, VIX easing."}
+]

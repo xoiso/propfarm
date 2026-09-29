@@ -310,3 +310,60 @@ then parquet is used anywhere.
   (poison only scaled values, so a sign never flipped; GEX treated as known at 16:00 instead of 05:30 next day). Now
   poisoned rows are redrawn from the series itself, registry.EXT_AVAIL gives GEX its real publication time, and the
   audit adds cutoffs 1 minute after the 15:30/15:45 decision clocks; a planted GEX leak went from 0 to 12-27 failures.
+- 2026-09-29 RESULTS after the owner said "test until a proven edge; don't come back until it's real":
+  * VAULT LOOK rule 1213 on MNQ 2025-09..2026-08 (exceptional, pre-registered, vault_log.json): fired on only 3 of 252
+    sessions (+$2,044) - label SUPPORTS by the pre-set bar, but 3 trades carry no weight (no minimum count was set -
+    lesson: always set one). The forward paper test will be far slower than planned at that frequency.
+  * OVERNIGHT-HOLD study (reopened the drift direction once, disclosed; results/studies/overnight_hold/): NO CANDIDATE.
+    In index futures the drift is NOT concentrated overnight (NQ splits ~evenly night/day; ES overnight flat). Note:
+    in PERCENT terms whole-day long NQ has Sharpe 0.63 (halves 0.62/0.66) - day_hold's dollar bar (0.44) stands.
+  * VAULT LOOK trend-long (day_hold ma200) on MNQ 2025-26 (exceptional, pre-registered): +$6,900, $26.6/day, t 0.67
+    ("WEAK"), max DD $8,005 at 1 MNQ; money model on that year +$164/eval list (always-long +$211). Consistent with a
+    drift bet, not proof.
+  * BATCH 10 gamma_momentum@v1: ESX FAIL (t 0.89), MNQX INCONCLUSIVE (t 1.16, +$8.74/trade, money gate +$280), RTYX FAIL.
+    The gamma filter does help (ES -$0.47 -> +$5.03/trade; NQ +$1.03 -> +$8.74) but is far from t >= 2. Retired.
+  Scoreboard: 25 families (38 evaluations) + 2,000 screened rules + 1 basket + 3 explorations + 3 vault looks, 0 PASS.
+  The only positive-expectancy use of Lucid found is a DRIFT BET (long NQ through the Lucid day, optionally only above
+  its 200-day average): ~+$150-310 per eval at the list fee on 2018-2025, ~30-40% pass, loses the fee in 2022-type
+  years. It is a bet on the Nasdaq rising, not an edge - owner's decision.
+- 2026-09-29 OWNER DIRECTIVES (mission / agentic upgrade / "no edge found != no edge exists" / final research layer):
+  two separate tracks (A Lucid funded, B $200-500 personal); data-coverage audit first; revisit dealer gamma correctly;
+  HARD DATA BUDGET ~$8.48 credit + max $25 cash, $0 if nothing is justified (money rules above still apply). Files:
+  docs/data_gap_map.md, docs/research_memory.md (every hypothesis with status), docs/lucid_rules.md re-verified 2026-09-29.
+- 2026-09-29 GAMMA AUDIT (gamma_audit@v1, frozen protocol, scripts/gamma_audit.py, results/studies/gamma_audit/):
+  G1 mechanism (no costs/selection): last-half-hour slope on the day's move +0.067 on short-gamma days only (ES t 1.63,
+  NQ t 1.92; ~0 otherwise; same sign every sub-period, smaller since 2021) -> weakly present, ~23 days/yr, already
+  failed as a rule; no new directional rule allowed. G2: GEX improves out-of-sample volatility forecasts beyond HAR +
+  VIX (Clark-West t 7.3 ES / 5.9 NQ, R2 +2.1% / +1.3%).
+- 2026-09-29 GAMMA RISK (gamma_risk@v1, frozen, scripts/gamma_risk.py, results/studies/gamma_risk/): G2b - with free
+  variables (last-day and 5-day return, drawdown from 1-yr high, VIX/VIX3M) GEX adds NOTHING (CW t 1.27 / -0.13); the
+  free variables add 3x what GEX did -> raw option-chain reconstruction NOT justified ($0). G3 - skipping the top-fifth
+  forecast-risk days on the Lucid drift bet: +$140/eval overall (block bootstrap) but -$73 in 2020-25 -> REJECTED by the
+  frozen bar; skipped days carry 57% of the 100 worst days but earn MORE drift (risk premium). GEX adds $0 over the
+  simpler forecast. Gamma line CLOSED. Independent review: 0 MAJOR; MINOR fixed in the record - G3 re-scaled NET P&L
+  (costs inflated early years); re-run with gross-only scaling changes no decision (ledger corrections.jsonl).
+  Descriptive (gross scaled, costs not): at today's NQ (~30,600) the always-long drift bet is ~+$200-250/eval list,
+  +$285-315 discounted, pass ~34% (2014-25 / 2018-25 history); 2022 alone ~-$166.
+  Verdict: STOP CONDITION A for Track A edge research ("no robust edge found in the tested opportunity set"); Track B
+  is capital-limited (docs/research_memory.md). Two free, low-prior checks remain (futures basis/leverage demand, COT).
+- 2026-09-29 OWNER: "see if YOU have an edge; try long shots; tell me what data you need" + a video method (keep a
+  strategy library, trade what performed best in the last week/month). (1) ROTATION (rotation@v1, frozen,
+  scripts/study_rotation.py, results/studies/rotation/): weekly top-5 of the screen500 / screen1500 libraries by
+  trailing 5/20/60-session P&L (+ 6-month-profitable filter), NQ/ES 2010-12..2025-08, rule P&L matrices equal to the
+  screens' own numbers: NO EDGE - 0/16 even positive (ES t -3.9..-6.0, NQ -0.05..-2.2); rank persistence exists but in
+  the LOSERS (busy rules keep paying costs), recent winners revert; worse than random picks in L2. (2) CLAUDE AS THE
+  TRADER (claude_calls@v1, results/forward/claude_calls_protocol.md, grader scripts/forward_claude.py + tests): a
+  scheduled cloud task (Sun-Thu 17:05 ET, bound to the owner's PC, trig_01HVLxwGawQpjyks4JzJCJFu) writes one call
+  file per Lucid session (long/short/flat, confidence, reason) into results/forward/claude_calls/ before the 18:00
+  reopen; the PC grader (run after forward_1213.py) fills 1 MNQ 18:00 -> 16:44 with the research engine and grades
+  skill = call - always-long; early stop at 30 calls if t <= -1, decision at 60 (t >= 1.65), confirm at 120 (t >= 2).
+  (3) BASIS (basis@v1, frozen, scripts/study_basis.py + scripts/fetch_basis_inputs.py): HMV 2023 leverage-demand basis
+  (ln(F/S)/T + q - r, z vs trailing year) -> next-20-day returns and a long/flat Lucid rule; waiting for the free Yahoo
+  fetch on the PC (^GSPC ^NDX ^IRX, SPY/QQQ dividends; sandbox cannot reach Yahoo).
+- 2026-09-29 BLIND TRADER TEST (claude_blind@v1, frozen, scripts/claude_blind.py, results/studies/claude_blind/): 400
+  blinded snapshots (no dates/levels/name; 60 daily bars + last session 30-min bars + VIX rank/changes), 20 fresh
+  Claude agents x 20, judgment only. NO EVIDENCE of skill: long 387 / flat 10 / short 3; skill vs always-long -0.29
+  bp/call t -0.27, 45th percentile of random re-assignment; 13 deviations 5 right / 8 wrong. Descriptive: Claude's
+  confidence is anti-correlated with the next session (conf 3 -14 bp, conf 1 +14 bp, t -1.6) - calm uptrends feel
+  safe but fear pays (same as gamma_risk G3). Flaw found by an agent: nearby same-market episodes in one batch can
+  expose an outcome (60 exposed; excluding them t +0.08) - future batches keep them >= 90 days apart.

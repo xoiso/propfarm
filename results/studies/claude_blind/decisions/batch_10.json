@@ -1,0 +1,22 @@
+[
+{"id": 181, "direction": "long", "confidence": 3, "recognized": false, "reason": "Steady uptrend near highs, low VIX, strong late push into close."},
+{"id": 182, "direction": "long", "confidence": 1, "recognized": false, "reason": "Capitulation-style selloff, VIX spike; bounce odds offset weak close."},
+{"id": 183, "direction": "long", "confidence": 3, "recognized": false, "reason": "Dip fully recovered, new highs, VIX collapsing to yearly lows."},
+{"id": 184, "direction": "long", "confidence": 2, "recognized": false, "reason": "Holiday-thin session; bounce off lows holding, VIX easing."},
+{"id": 185, "direction": "long", "confidence": 2, "recognized": false, "reason": "Range-bound near highs, low VIX; reversal day not decisive."},
+{"id": 186, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong recovery uptrend, VIX at yearly low, quiet half session."},
+{"id": 187, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered to highs after crash; consolidating, no breakdown."},
+{"id": 188, "direction": "long", "confidence": 3, "recognized": false, "reason": "Persistent V-recovery uptrend, higher lows, steady close near highs."},
+{"id": 189, "direction": "long", "confidence": 3, "recognized": false, "reason": "Strong intraday recovery off lows, VIX near yearly low."},
+{"id": 190, "direction": "flat", "confidence": 1, "recognized": false, "reason": "Huge VIX spike, close at lows into weekend; stand aside."},
+{"id": 191, "direction": "long", "confidence": 2, "recognized": false, "reason": "Quiet range, low VIX, firm afternoon; default drift long."},
+{"id": 192, "direction": "long", "confidence": 2, "recognized": false, "reason": "Volatile but rebuilding from lows; gap faded, no breakdown."},
+{"id": 193, "direction": "long", "confidence": 2, "recognized": false, "reason": "Slow uptrend, low VIX; after-hours dip recovered."},
+{"id": 194, "direction": "flat", "confidence": 2, "recognized": false, "reason": "Downtrend, new closing low, heavy selling into weekend, VIX rising."},
+{"id": 195, "direction": "long", "confidence": 1, "recognized": false, "reason": "Grinding downtrend but VIX extreme; oversold bounce potential."},
+{"id": 196, "direction": "long", "confidence": 2, "recognized": false, "reason": "Two-day sharp reversal off lows, VIX falling, closed strong."},
+{"id": 197, "direction": "long", "confidence": 3, "recognized": false, "reason": "Low-volatility grind higher, VIX near yearly low."},
+{"id": 198, "direction": "long", "confidence": 1, "recognized": false, "reason": "Whipsaw high-vol range; no clear edge, default long."},
+{"id": 199, "direction": "long", "confidence": 3, "recognized": false, "reason": "Orderly uptrend, low VIX, dip bought intraday."},
+{"id": 200, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy downtrend, VIX easing; oversold, no decisive signal."}
+]

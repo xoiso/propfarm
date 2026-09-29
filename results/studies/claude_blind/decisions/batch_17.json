@@ -1,0 +1,22 @@
+[
+{"id": 321, "direction": "long", "confidence": 2, "recognized": false, "reason": "Steady uptrend, closed at session high, VIX falling"},
+{"id": 322, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovered from selloff, VIX collapsing, late rally into close"},
+{"id": 323, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong multi-day momentum, low VIX"},
+{"id": 324, "direction": "long", "confidence": 3, "recognized": true, "reason": "Capitulation reversal, big close-at-high rally, VIX easing from extreme"},
+{"id": 325, "direction": "long", "confidence": 2, "recognized": false, "reason": "Low-vol uptrend, minor pullback within trend"},
+{"id": 326, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range after three down days, mild mean-reversion bias"},
+{"id": 327, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong reversal day closing at high, VIX falling"},
+{"id": 328, "direction": "long", "confidence": 1, "recognized": false, "reason": "Pullback in uptrend, elevated VIX, late stabilization"},
+{"id": 329, "direction": "long", "confidence": 3, "recognized": false, "reason": "Hammer reversal closing at high, low-VIX uptrend"},
+{"id": 330, "direction": "long", "confidence": 2, "recognized": false, "reason": "Quiet grind at highs, VIX drifting lower"},
+{"id": 331, "direction": "short", "confidence": 2, "recognized": true, "reason": "Bear trend, big down day closing near lows, VIX spiking"},
+{"id": 332, "direction": "long", "confidence": 1, "recognized": false, "reason": "Weak close but low-VIX range near highs"},
+{"id": 333, "direction": "long", "confidence": 2, "recognized": false, "reason": "Sharp two-day recovery closing at high"},
+{"id": 334, "direction": "long", "confidence": 1, "recognized": false, "reason": "Two-day pullback in uptrend, late bounce, VIX rising"},
+{"id": 335, "direction": "long", "confidence": 3, "recognized": false, "reason": "V-recovery closing at high, low VIX"},
+{"id": 336, "direction": "long", "confidence": 1, "recognized": false, "reason": "Shock selloff with VIX spike; bounce odds slightly favor long"},
+{"id": 337, "direction": "long", "confidence": 2, "recognized": false, "reason": "Overnight flush fully reversed, closed at high"},
+{"id": 338, "direction": "long", "confidence": 2, "recognized": false, "reason": "Dip bought, closed at high, VIX falling"},
+{"id": 339, "direction": "flat", "confidence": 1, "recognized": false, "reason": "Lower-highs downtrend, weak Friday close, no clear edge"},
+{"id": 340, "direction": "long", "confidence": 1, "recognized": false, "reason": "Consolidating after big rebound in choppy high-vol regime"}
+]

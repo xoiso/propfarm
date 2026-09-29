@@ -1,0 +1,22 @@
+[
+{"id": 121, "direction": "long", "confidence": 1, "recognized": false, "reason": "Bearish engulfing, VIX up, but uptrend intact; dip likely mean-reverts"},
+{"id": 122, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy range, late-session bid off lows; no edge beyond drift"},
+{"id": 123, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong V-recovery trend; outside-day pullback after gap, trend still up"},
+{"id": 124, "direction": "long", "confidence": 3, "recognized": false, "reason": "Five-day rally closing at highs, breaking range, VIX collapsing"},
+{"id": 125, "direction": "long", "confidence": 2, "recognized": false, "reason": "Bear-market bounce, VIX easing, quiet holiday-period tape grinding up"},
+{"id": 126, "direction": "long", "confidence": 2, "recognized": false, "reason": "Low VIX, steady recovery approaching prior highs"},
+{"id": 127, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong rally from lows, holding highs, VIX falling over week"},
+{"id": 128, "direction": "long", "confidence": 2, "recognized": false, "reason": "Capitulation-style hammer, late reversal on heavy volume, oversold"},
+{"id": 129, "direction": "long", "confidence": 2, "recognized": false, "reason": "Post-crash recovery, three up days, VIX dropping sharply"},
+{"id": 130, "direction": "long", "confidence": 2, "recognized": false, "reason": "Extremely low VIX, persistent low-volatility grind higher"},
+{"id": 131, "direction": "long", "confidence": 1, "recognized": false, "reason": "Pullback stabilizing after heavy selling; no clear signal"},
+{"id": 132, "direction": "long", "confidence": 1, "recognized": false, "reason": "Uptrend intact though session faded to low close"},
+{"id": 133, "direction": "long", "confidence": 1, "recognized": false, "reason": "Choppy wide range, low VIX, no directional edge"},
+{"id": 134, "direction": "long", "confidence": 2, "recognized": false, "reason": "Strong up day breaking recent range, VIX down 10%"},
+{"id": 135, "direction": "long", "confidence": 2, "recognized": false, "reason": "Flush then close at day high, VIX falling"},
+{"id": 136, "direction": "long", "confidence": 2, "recognized": false, "reason": "Afternoon reversal off lows, closed at highs, VIX easing"},
+{"id": 137, "direction": "long", "confidence": 2, "recognized": false, "reason": "Ultra-low VIX, tight consolidation near highs after rally"},
+{"id": 138, "direction": "long", "confidence": 1, "recognized": false, "reason": "Rising range, VIX falling, mid-range close; drift only"},
+{"id": 139, "direction": "long", "confidence": 2, "recognized": false, "reason": "Rebound after sharp two-day selloff, closed at high, VIX dropping"},
+{"id": 140, "direction": "long", "confidence": 2, "recognized": false, "reason": "Recovery trend, strong up day near highs, VIX down"}
+]
