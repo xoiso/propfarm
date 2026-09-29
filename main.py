@@ -121,6 +121,8 @@ def cmd_fetch(a) -> None:
             rep = pipeline.crypto(s, a.start, a.end)
         elif a.asset == "equities":
             rep = pipeline.equities(s, a.start, a.end)
+        elif a.asset == "gex":
+            rep = pipeline.gex()
         else:
             rep = pipeline.regime()
         print("\n".join(rep))
@@ -278,7 +280,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("data").add_subparsers(dest="action", required=True)
     f = d.add_parser("fetch")
-    f.add_argument("--asset", choices=["futures", "crypto", "equities", "regime"], required=True)
+    f.add_argument("--asset", choices=["futures", "crypto", "equities", "regime", "gex"], required=True)
     f.add_argument("--symbols", nargs="+", default=[])
     f.add_argument("--start", default="2025-09-01")
     f.add_argument("--end", default=pd.Timestamp.now("UTC").strftime("%Y-%m-%d"))
@@ -289,6 +291,9 @@ def main() -> None:
     f.add_argument("--allow-card", action="store_true",
                    help="owner only: allow a download that could reach the bank card (credit-only by default)")
     f.set_defaults(fn=cmd_fetch)
+    ig = d.add_parser("import-gex", help="store a DIX.csv you downloaded yourself (if the free download is blocked)")
+    ig.add_argument("--file", required=True)
+    ig.set_defaults(fn=lambda a: print(pipeline.ingest_gex(pd.read_csv(a.file), a.file)))
     c = d.add_parser("cost", help="Databento price estimate, no download")
     c.add_argument("--symbols", nargs="+", required=True)
     c.add_argument("--start", required=True)

@@ -292,3 +292,21 @@ then parquet is used anywhere.
   VIX in its top 20%): t 2.26, NQ/ES/RTY all positive, nulls 100/99.9% - a near-miss, NOT a candidate by the frozen
   rules; only forward (paper) data could test it cleanly. Scoreboard: 23 families (35 evaluations) + 2,000 screened
   rules + 1 basket + 2 explorations + order-flow pilot, 0 PASS. Tests 145.
+- 2026-09-29 OWNER CHOSE: (1) new information and (3) paper-trade the screen1500 near-miss.
+  (3) FORWARD PAPER TEST of rule 1213 (scripts/forward_1213.py, results/forward/paper_1213_protocol.md, ledger family
+  paper_1213@v1): free Yahoo data on the owner's PC, weekday Task Scheduler run ~17:40 ET, explicit quarterly
+  contracts (NQZ26.CME...), research engine + costs, append-only CSVs, verdict latched: night-based t; early stop at
+  30+ trades if t <= -1; decision at 60 trades (PROMISING needs mean > 0 and night-t >= 1.65). First session
+  2026-09-30. ~1.5-2 years to a decision. Independent review before start (3 MAJOR fixed: correlated-trade t,
+  unlatched verdict, Yahoo roll gap).
+  (1) BATCH 10 gamma_momentum@v1 (propfarm/strategies/gamma.py): Baltussen, Da, Lammers & Martens 2021 - the previous
+  close -> 15:30 move continues into 16:00 on days after S&P dealers were SHORT gamma; the unconditional version
+  (late_day_momentum) failed. Gamma = SqueezeMetrics GEX (free, 2011+, published ~05:30 ET next morning):
+  `python main.py data fetch --asset gex --symbols all` (or `data import-gex --file DIX.csv`). 8 variants (neg | low20
+  x thr 0 | 0.25 x entry 15:30 | 15:45), exit 16:00, ablation gamma=any; nulls day_shuffle + random_direction;
+  ESX primary, MNQX, RTYX; same candidate rule. Frozen before the GEX data existed here. Independent review: no
+  lookahead; fixed pre-run: early-close previous close, 7-day staleness guard, ablation on the same GEX sessions,
+  strict GEX file validation. FRAMEWORK FIX from that review: the lab audit could not see leaks in external series
+  (poison only scaled values, so a sign never flipped; GEX treated as known at 16:00 instead of 05:30 next day). Now
+  poisoned rows are redrawn from the series itself, registry.EXT_AVAIL gives GEX its real publication time, and the
+  audit adds cutoffs 1 minute after the 15:30/15:45 decision clocks; a planted GEX leak went from 0 to 12-27 failures.

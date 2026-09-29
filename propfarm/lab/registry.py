@@ -27,17 +27,21 @@ from ..strategies import iso as ISO
 from ..strategies import daily as DY
 from ..strategies import rebalance as RB
 from ..strategies import macro as MC
+from ..strategies import gamma as GM
 from ..strategies import common as _common
 from ..strategies.common import Days
 
 
 EXT_CLOSE_ET = pd.Timedelta(hours=16)   # an external daily row dated D (Yahoo) is D's 16:00 ET close
+# Series published later than their date's close: available from (date 00:00 ET + offset). GEX dated D is published
+# ~05:30 ET on D+1 (review 2026-09-28: the audit must not treat it as known at 16:00 D).
+EXT_AVAIL = {"GEX": pd.Timedelta(hours=29, minutes=30)}
 
 
-def ext_known(df: pd.DataFrame, T: pd.Timestamp) -> np.ndarray:
-    """True for external daily rows whose close (16:00 ET on their date) had happened by T."""
+def ext_known(df: pd.DataFrame, T: pd.Timestamp, name: str | None = None) -> np.ndarray:
+    """True for external daily rows that had been published by T (16:00 ET on their date unless EXT_AVAIL says)."""
     d = df.index.tz_localize(None) if df.index.tz is not None else df.index
-    avail = (pd.DatetimeIndex(d).normalize().tz_localize(ET) + EXT_CLOSE_ET).tz_convert("UTC")
+    avail = (pd.DatetimeIndex(d).normalize().tz_localize(ET) + EXT_AVAIL.get(name, EXT_CLOSE_ET)).tz_convert("UTC")
     return np.asarray(avail <= T)
 
 
@@ -93,12 +97,15 @@ class Context:
         ext = {}
         for name, df in self.ext.items():
             df = df.copy()
-            unk = ~ext_known(df, T)
-            if unk.any():
-                f = np.exp(rng.normal(0, 0.03, unk.sum()))
+            unk = ~ext_known(df, T, name)
+            pool = df["close"].dropna().to_numpy() if "close" in df else np.array([])
+            if unk.any() and len(pool):
+                # values drawn from the series itself: can flip signs and ranks (a positive scale factor could not
+                # change the sign of e.g. dealer gamma - review 2026-09-28)
+                vals = rng.choice(pool, unk.sum())
                 for col in ("open", "high", "low", "close"):
                     if col in df:
-                        df.loc[unk, col] = df.loc[unk, col].to_numpy() * f
+                        df.loc[unk, col] = vals
             ext[name] = df
         return Context(m1, d1, ext)
 
@@ -107,7 +114,7 @@ class Context:
         m1 = self.m1[self.m1.index + pd.Timedelta(minutes=1) <= T]
         td = pd.Timestamp(trading_day(pd.DatetimeIndex([T]))[0])
         d_idx = self.d1.index.tz_localize(None) if self.d1.index.tz is not None else self.d1.index
-        return Context(m1, self.d1[d_idx < td], {n: df[ext_known(df, T)] for n, df in self.ext.items()})
+        return Context(m1, self.d1[d_idx < td], {n: df[ext_known(df, T, n)] for n, df in self.ext.items()})
 
 
 ALL_NULLS = ("day_shuffle", "random_direction", "time_shift")
@@ -296,3 +303,11 @@ FAMILIES["macro_announcement"] = Family(
     {"announcement_timing": {"events": "every"}}, deps=(MC, RB, _common),
     nulls=("day_shuffle", "random_direction"))
 FAMILIES["macro_announcement"].retired = True   # evaluated 2026-09-28 on ESX/MNQX/RTYX: FAIL x3; keeps its hash
+
+# Batch 10 (2026-09-28): dealer-gamma intraday momentum - NEW INFORMATION (SqueezeMetrics GEX), not a new price pattern.
+# Frozen before the GEX data existed here. Same markets (ESX primary: S&P options), same candidate rule as batches 7-9.
+FAMILIES["gamma_momentum"] = Family(
+    "gamma_momentum", 1, _doc(GM.GammaMomentum), GM.GammaMomentum.GRID,
+    lambda c, p: GM.GammaMomentum.signals(c.days, c.ext["GEX"], **p),
+    {"gamma_filter": {"gamma": "any"}}, deps=(GM, RB, _common),
+    nulls=("day_shuffle", "random_direction"), ext=("GEX",))

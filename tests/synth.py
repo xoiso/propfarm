@@ -48,6 +48,15 @@ def make_ext(d1: pd.DataFrame, names, seed: int = 0) -> dict:
     dates = pd.bdate_range(pd.DatetimeIndex(d).min() - pd.Timedelta(days=45), pd.DatetimeIndex(d).max())
     out = {}
     for k, n in enumerate(names):
+        if n == "GEX":                                   # dealer gamma: crosses zero (own rng: others unchanged)
+            g = np.random.default_rng(seed + 4242)
+            x = np.zeros(len(dates))
+            for i in range(1, len(dates)):
+                x[i] = 0.9 * x[i - 1] + g.normal()
+            c = x * 1e3
+            out[n] = pd.DataFrame({"open": c, "high": c, "low": c, "close": c, "volume": 1.0},
+                                  index=dates.tz_localize("UTC").rename("ts"))
+            continue
         c = 100 * np.exp(np.cumsum(rng.normal(0, 0.01 if k % 2 == 0 else 0.004, len(dates))))
         o = np.r_[c[0], c[:-1]]
         out[n] = pd.DataFrame({"open": o, "high": np.maximum(o, c), "low": np.minimum(o, c), "close": c,

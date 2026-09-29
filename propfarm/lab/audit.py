@@ -23,7 +23,8 @@ def cutoffs(ctx: Context, n_random: int = 12, seed: int = 0) -> list[pd.Timestam
     lo, hi = len(idx) // 5, len(idx) - 2
     out = [idx[i] for i in rng.integers(lo, hi, n_random)]
     days = pd.DatetimeIndex(idx[lo:hi].tz_convert(ET).normalize().unique())
-    for clock in ("09:30", "09:45", "10:00", "15:30", "16:00", "18:00", "18:05", "18:06", "01:00", "01:01"):
+    for clock in ("09:30", "09:45", "10:00", "15:30", "15:31", "15:46", "16:00", "18:00", "18:05", "18:06", "01:00",
+                  "01:01"):                                # +1 min after decision clocks: truncate compares t < T
         d = days[rng.integers(0, len(days))]
         h, m = map(int, clock.split(":"))
         out.append((d + pd.Timedelta(hours=h, minutes=m)).tz_convert("UTC"))

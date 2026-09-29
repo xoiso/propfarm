@@ -16,3 +16,5 @@ regime:                       # free daily series from Yahoo (signals only, neve
 orderflow:                    # 'big' aggressive trades (institution-sized) per root, in contracts
   NQ: {big_lot: 10}
   MNQ: {big_lot: 50}
+gex:                          # free SqueezeMetrics dealer-gamma history: python main.py data fetch --asset gex --symbols all
+  url: https://squeezemetrics.com/monitor/static/DIX.csv

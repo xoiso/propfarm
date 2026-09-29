@@ -19,13 +19,13 @@ def load_research(symbol: str, vault_start: str | None = None) -> tuple[pd.DataF
 def read_ext(names) -> dict:
     """External daily signal series (config/data.yaml regime, e.g. SPY/IEF) - ALL rows. Refuses anything that was
     not stored by the Yahoo regime fetch (a same-named equities download would be a different series)."""
-    from ..data.pipeline import REGIME_SOURCE
+    from ..data.pipeline import GEX_SOURCE, REGIME_SOURCE
     out = {}
     for n in names:
         meta = store.read_meta(n)
-        if meta.get("source") != REGIME_SOURCE:
-            raise ValueError(f"{n}: not a Yahoo regime series (meta {meta or 'missing'}) - run: "
-                             f"python main.py data fetch --asset regime --symbols all")
+        if meta.get("source") not in (REGIME_SOURCE, GEX_SOURCE):
+            raise ValueError(f"{n}: not a regime/GEX series (meta {meta or 'missing'}) - run: python main.py data "
+                             f"fetch --asset {'gex' if n == 'GEX' else 'regime'} --symbols all")
         out[n] = store.read(n, "1d")
     return out
 

@@ -156,3 +156,48 @@ def regime() -> list[str]:
                           "first": str(df.index[0].date()), "last": str(df.index[-1].date())}, name)
         out.append(f"regime {name} ({ticker}) 1d stored: {len(df)} days {df.index[0]:%Y-%m-%d} -> {df.index[-1]:%Y-%m-%d}")
     return out
+
+
+GEX_SOURCE = "squeezemetrics"
+
+
+def ingest_gex(df: pd.DataFrame, origin: str) -> str:
+    """SqueezeMetrics DIX/GEX history (columns date, price, dix, gex). Stored as a daily ext series: close = gex
+    (S&P 500 option dealers' gamma exposure, $ per SPX point; < 0 = dealers must trade WITH moves). The value dated D
+    is published ~05:30 ET on the next morning, so it may only drive decisions from the session AFTER D (families use
+    closes strictly before the session date and decide intraday, after 05:30)."""
+    df = df.rename(columns={c: c.strip().lower() for c in df.columns})
+    if not {"date", "gex"} <= set(df.columns):
+        raise ValueError(f"unexpected GEX columns {list(df.columns)} - expected date, price, dix, gex")
+    idx = pd.DatetimeIndex(pd.to_datetime(df["date"].astype(str).str[:10], format="%Y-%m-%d"))   # strict ISO dates
+    if (idx.dayofweek >= 5).any() or not idx.is_monotonic_increasing:
+        raise ValueError("GEX dates are not increasing weekdays - was the file re-saved by a spreadsheet? not stored")
+    idx = idx.tz_localize("UTC").rename("ts")
+    out = pd.DataFrame({"close": pd.to_numeric(df["gex"], errors="coerce").to_numpy()}, index=idx)
+    for c in ("dix", "price"):
+        if c in df:
+            out[c] = pd.to_numeric(df[c], errors="coerce").to_numpy()
+    out = out[~out.index.duplicated(keep="last")].sort_index().dropna(subset=["close"])
+    if len(out) < 1000:
+        raise ValueError(f"GEX history too short ({len(out)} rows) - not stored")
+    gaps = out.index.to_series().diff().dt.days
+    if gaps.max() > 10 or not ((out["close"] < 0).any() and (out["close"] > 0).any()):
+        raise ValueError(f"GEX looks wrong (largest gap {gaps.max()} days, both signs present: "
+                         f"{(out['close'] < 0).any() and (out['close'] > 0).any()}) - not stored")
+    store.write(out, "GEX", "1d")
+    store.write_meta({"source": GEX_SOURCE, "origin": origin, "rows": len(out), "first": str(out.index[0].date()),
+                      "last": str(out.index[-1].date()), "published": "~05:30 ET the morning after each trading day"},
+                     "GEX")
+    neg = float((out["close"] < 0).mean())
+    return f"GEX stored: {len(out)} days {out.index[0]:%Y-%m-%d} -> {out.index[-1]:%Y-%m-%d} (negative on {neg:.0%} of days)"
+
+
+def gex() -> list[str]:
+    """Free download of the SqueezeMetrics history (no account, no charge)."""
+    import io
+
+    import requests
+    url = CFG["gex"]["url"]
+    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (propfarm research)"}, timeout=60)
+    r.raise_for_status()
+    return [ingest_gex(pd.read_csv(io.StringIO(r.text)), url)]
