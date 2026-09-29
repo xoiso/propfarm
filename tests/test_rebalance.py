@@ -118,7 +118,7 @@ def test_no_lookahead_through_external_series_and_leak_is_caught():
 
 def test_family_declares_ext_and_day_hold_nulls():
     f = FAMILIES["month_end_rebalance"]
-    assert f.ext == ("SPY", "IEF") and set(f.nulls) == {"day_shuffle", "random_direction"} and not f.retired
+    assert f.ext == ("SPY", "IEF") and set(f.nulls) == {"day_shuffle", "random_direction"} and f.retired
     assert FAMILIES["panic_reversal"].retired
     g = Family(f.name, f.version, f.hypothesis, f.grid, f.fn, f.ablations, deps=f.deps, nulls=f.nulls)
     assert g.spec_hash() != f.spec_hash()                  # the external series are part of the frozen spec

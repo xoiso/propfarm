@@ -26,6 +26,7 @@ from ..strategies import trend as T
 from ..strategies import iso as ISO
 from ..strategies import daily as DY
 from ..strategies import rebalance as RB
+from ..strategies import macro as MC
 from ..strategies import common as _common
 from ..strategies.common import Days
 
@@ -279,3 +280,19 @@ FAMILIES["month_end_rebalance"] = Family(
     lambda c, p: RB.MonthEndRebalance.signals(c.days, c.ext["SPY"], c.ext["IEF"], **p),
     {"rebalance_signal": {"sig": "none"}, "month_end_timing": {"window": 23}}, deps=(RB, _common),
     nulls=("day_shuffle", "random_direction"), ext=("SPY", "IEF"))
+FAMILIES["month_end_rebalance"].retired = True   # evaluated 2026-09-28 on ESX/MNQX/RTYX: FAIL x3; keeps its hash
+
+# Batch 9 (2026-09-28): macro announcement premium. Frozen before any run; the research-period release calendar is
+# frozen by hash inside the hypothesis text. Same markets and candidate rule as batches 7-8. Owner told: if this one
+# fails too, the recommendation is to pause the Lucid bot research.
+def _macro_hyp() -> str:
+    from ..engine import vault as _v
+    return _doc(MC.MacroAnnouncement) + f" [research-period calendar sha256 {MC.calendar_hash(str(_v.config()['start']))}]"
+
+
+FAMILIES["macro_announcement"] = Family(
+    "macro_announcement", 1, _macro_hyp(), MC.MacroAnnouncement.GRID,
+    lambda c, p: MC.MacroAnnouncement.signals(c.days, **p),
+    {"announcement_timing": {"events": "every"}}, deps=(MC, RB, _common),
+    nulls=("day_shuffle", "random_direction"))
+FAMILIES["macro_announcement"].retired = True   # evaluated 2026-09-28 on ESX/MNQX/RTYX: FAIL x3; keeps its hash

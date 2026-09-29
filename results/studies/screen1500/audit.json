@@ -1,0 +1,27 @@
+{
+ "rules_sha256": "e6faf2618a270f469b1b7ffd86d64e5deb6df3616700f54e162ffd429cb3b326",
+ "pinned": {
+  "propfarm/strategies/wide.py": "a4834cdb468897b3",
+  "propfarm/strategies/common.py": "cf544c6086d2cce4",
+  "propfarm/strategies/macro.py": "5bb6d3d971a554fb",
+  "propfarm/strategies/rebalance.py": "ed75f2ba439604c9",
+  "propfarm/engine/fast.py": "60ed36123c9cbc96",
+  "propfarm/engine/backtest.py": "2a5cbd923c12cf0b",
+  "propfarm/engine/vault.py": "3c586d01b4a2c372",
+  "propfarm/data/sessions.py": "b431c9f98d3519ee",
+  "propfarm/lab/execution.py": "69ff90c240b3114c",
+  "propfarm/lab/data.py": "c1f8c67dd747d79b",
+  "propfarm/lab/registry.py": "075414505f5b1cbb",
+  "propfarm/lab/audit.py": "4967572021d1edf7",
+  "tests/synth.py": "8d6888d3c9f6c22a",
+  "config/execution.yaml": "efb2e18855498dee",
+  "config/instruments.yaml": "9924ddde37f555fa",
+  "config/macro_calendar.yaml": "ae3bf020aea47614",
+  "config/vault.yaml": "720d734326180120",
+  "scripts/screen1500.py": "a04318a8db504a2e"
+ },
+ "cases": 1500,
+ "cutoffs": 52,
+ "failures": [],
+ "seconds": 1888
+}

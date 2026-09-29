@@ -257,3 +257,38 @@ then parquet is used anywhere.
   equities fetch refuses regime names). Framework: Context.ext (external daily series, row dated D = D's 16:00 ET
   close; poisoned/truncated by the audit), Family.ext (in the spec only when used), lab.data.read_ext/load_ext.
   panic_reversal retired. Tests 133.
+- 2026-09-28 BATCH 8 RESULT month_end_rebalance@v1: FAIL on all three (ESX -$1.50/trade t -0.16, nulls 63/56%, money
+  gate -$115; MNQX +$13.95 t 0.83, nulls 80/86%; RTYX -$8.24 t -0.64). NYSE calendar matched every SPY date
+  2010-2025 before the run. Post-hoc descriptive: both legs have the paper's sign but t ~1 - the paper's edge is in
+  the stock-minus-bond spread, which Lucid can't trade. Retired. Scoreboard: 22 families (32 evaluations) + 500-rule
+  screen + 1 basket + 2 explorations, 0 PASS. Files: results/studies/month_end_rebalance/.
+- 2026-09-28 BATCH 9 macro_announcement@v1 (Savor & Wilson 2013 announcement premium + Lucca & Moench 2015 pre-FOMC
+  drift; long the Lucid session containing a scheduled CPI / jobs / FOMC release, exit at the flat or 5 min before
+  the release; calendar config/macro_calendar.yaml from BLS archives + federalreserve.gov, research-period calendar
+  frozen by hash in the spec, spec 17c7bedae4b98ed1; independent pre-freeze review, 3 minor fixes pre-run): FAIL x3.
+  ESX +$4.20/trade t 0.53, day_shuffle 65%; MNQX +$5.23 t 0.42, 56%; RTYX -$0.54. Long on EVERY day earned the same
+  (ES +$4.02, NQ +$6.24): announcement days are not special in 2012-2025. Retired. Files: results/studies/macro_announcement/.
+- 2026-09-28 STOP POINT (told to the owner in advance): if batch 9 failed, recommend PAUSING the Lucid bot research.
+  Final scoreboard: 23 families (35 evaluations) + 500-rule screen + 1 basket + 2 explorations + order-flow pilot,
+  0 PASS. What the evidence says: simple intraday price rules on NQ/ES/RTY earn ~0 before costs; documented premia
+  either need instruments Lucid bans (bonds, spreads, multi-asset books), die on the daily round trip, or reduce to
+  the long equity drift (day_hold study: Sharpe ~0.44-0.49, missed its own bar, loses in 2022-type years). Keep: the
+  lab, data, ledger, money model. Reopen only with a genuinely new information source, frozen before looking.
+- 2026-09-28 FOUND (screen1500 pre-freeze review): stored futures are DIFFERENCE back-adjusted (d1 has `adj`; real
+  price = close - adj; MNQX 2010-06 adj +3,477 on a real ~1,797, ES +372.5). Point P&L is exact, but PERCENT features on
+  the stored closes are distorted in early years (NQ 2010 log returns ~0.35x; drawdown/near-high ratios; Days.sig_pct
+  drifts). Earlier families that used percent features on d1 (e.g. panic_reversal's z is a ratio, mostly unaffected;
+  sig_pct filters) carried this noise - all are retired and failed; no verdict re-opened. Also: MNQX research-period
+  `adj` still includes 998 pts from vault-period rolls (levels only). New code must use real-price returns
+  (wide._real_lr).
+- 2026-09-29 SCREEN1500 (owner: "1500 more strats, all different, outside the box"): propfarm/strategies/wide.py +
+  scripts/screen1500.py + results/studies/screen1500/. 93 non-chart conditions (calendar incl. moon/DST/OPEX/holidays/
+  macro days; own-market state on REAL-price returns; VIX level/jumps/term structure, DXY, TNX, TLT, HYG, stock-bond
+  correlation; Nasdaq-vs-S&P; Asia/overnight/Europe/morning moves) x long/short x 8 windows; 500 singles + 1000 pairs,
+  seed 20260929. Same two-round design as screen500 (Bonferroni round 2, day_shuffle + random_direction nulls on gross,
+  1000 reps). Independent pre-freeze review (found the back-adjustment issue above; all fixed pre-freeze), audit 0
+  failures (1500 rules x 52 cutoffs), fast path == engine. RESULT: NOTHING CONFIRMED. Round 1: 5/1500 survive (median
+  t -1.15; median gross -$0.04/trade). Round 2 bar t 2.33: best = rule 1213 (long overnight when above 50-day avg AND
+  VIX in its top 20%): t 2.26, NQ/ES/RTY all positive, nulls 100/99.9% - a near-miss, NOT a candidate by the frozen
+  rules; only forward (paper) data could test it cleanly. Scoreboard: 23 families (35 evaluations) + 2,000 screened
+  rules + 1 basket + 2 explorations + order-flow pilot, 0 PASS. Tests 145.

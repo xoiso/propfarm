@@ -1,0 +1,129 @@
+{
+  "family": "month_end_rebalance@v1",
+  "spec_hash": "865db85efcf81416",
+  "hypothesis": "Month-end rebalancing flow (Harvey, Mazzoleni & Melone 2025). Hypothesis: in the last days of a month, fixed-weight funds sell stocks after stocks beat bonds that month and buy after stocks lagged; the price pressure pays the other side. So in the last `window` NYSE trading days of the month, holding the equity-index future AGAINST the month's stock-minus-bond performance (short after stocks outperformed, long after they lagged) earns more than holding on random days or in a random direction. Counter-view: the effect is published (2025) and may be arbitraged; the stock side alone is noisier than the paper's stock-minus-bond trade; month-end is also when other flows (window dressing, turn-of-month buying) hit. Signal: dev = stock weight of a 60/40 SPY/IEF mix (dividend-adjusted, rebalanced at the previous month's last close) minus 0.6, from the latest close BEFORE the session (no trade if that close is > 7 days old or the previous month has no close). Only sessions that are NYSE trading days (CME holiday sessions have no cash close and no rebalancing). Rules: |dev| >= min_dev, then: reversal = yes and the session is the FIRST NYSE session of a new month -> direction = +sign(dev of the finished month) (the pressure unwinds once rebalancing is done); otherwise, session among the last `window` NYSE days of its month -> direction = -sign(dev). Market order at the 18:00 reopen, held to the 16:44 Lucid flat (no stop; the Lucid daily loss limit applies in every simulated eval). Ablations: sig = none -> always long on the same days (keeps the min_dev filter: no flow direction); window = 23 -> the window signal on every NYSE day of the month (no month-end timing).",
+  "grid": {
+    "window": [
+      3,
+      5
+    ],
+    "min_dev": [
+      0.0,
+      0.005
+    ],
+    "reversal": [
+      "no",
+      "yes"
+    ]
+  },
+  "ablations": {
+    "rebalance_signal": {
+      "sig": "none"
+    },
+    "month_end_timing": {
+      "window": 23
+    }
+  },
+  "kill_criteria": {
+    "version": 5,
+    "lucid": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "flat_by_et": "16:44",
+      "base_contracts_micros": 1,
+      "eval_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "horizon_days": 60,
+        "start_every_days": 5,
+        "pass_rate_ge": 0.4,
+        "pass_ge_fail": true
+      },
+      "money_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "funded_rules": "lucid_pro_50k_funded",
+        "fee": "list",
+        "ev_per_eval_ge": 150,
+        "sims": 10000,
+        "seed": 7
+      }
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "06d2f2f6cf6dd0da",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-28T22:21:14+00:00"
+}
