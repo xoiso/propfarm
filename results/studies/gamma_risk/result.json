@@ -1,0 +1,363 @@
+{
+  "protocol_sha256": "e99bf636509d560368f295882b7e726d9874d7effe25bc51a73da902c32adee1",
+  "code_hash": "8652eced0c6ae755",
+  "script_sha256": "d9cf1db5c31865e2",
+  "G2b": {
+    "ES": {
+      "G2_replay": {
+        "n_oos": 2903,
+        "oos_r2_gain": 0.020716304809204722,
+        "cw_t_nw5": 7.273435589900257,
+        "cw_t_plain": 8.07137010428596
+      },
+      "free_vars_vs_base": {
+        "n_oos": 2903,
+        "oos_r2_gain": 0.05715549903910688,
+        "cw_t_nw5": 9.650284551267198,
+        "cw_t_plain": 11.110062820580309
+      },
+      "G2b": {
+        "n_oos": 2903,
+        "oos_r2_gain": -0.0028013631521892624,
+        "cw_t_nw5": 1.2682233492712636,
+        "cw_t_plain": 1.3179360003498688
+      }
+    },
+    "NQ": {
+      "G2_replay": {
+        "n_oos": 2903,
+        "oos_r2_gain": 0.013268570558184645,
+        "cw_t_nw5": 5.90231786513896,
+        "cw_t_plain": 6.5355206743433225
+      },
+      "free_vars_vs_base": {
+        "n_oos": 2903,
+        "oos_r2_gain": 0.04208372626952561,
+        "cw_t_nw5": 8.674526657527414,
+        "cw_t_plain": 9.62876558731879
+      },
+      "G2b": {
+        "n_oos": 2903,
+        "oos_r2_gain": -0.003667480734595774,
+        "cw_t_nw5": -0.13080817053557958,
+        "cw_t_plain": -0.13745955713719563
+      }
+    }
+  },
+  "G3": {
+    "p_ref": 23454.5,
+    "eval_days": 3004,
+    "missing_forecast_days": 0,
+    "rules": {
+      "R0": {
+        "skipped": 0,
+        "full": {
+          "days": 3004,
+          "traded_days": 3003,
+          "net_per_day": 26.041138057511233,
+          "sharpe": 0.6616815366631688,
+          "max_dd": 19500.800932118298,
+          "total": 78227.57872476375
+        },
+        "halves": {
+          "2014-2019": {
+            "days": 1541,
+            "traded_days": 1540,
+            "net_per_day": 22.27074712885103,
+            "sharpe": 0.73893274781717,
+            "max_dd": 12239.474304758602,
+            "total": 34319.22132555944
+          },
+          "2020-2025": {
+            "days": 1463,
+            "traded_days": 1463,
+            "net_per_day": 30.01254777799338,
+            "sharpe": 0.6363310383632288,
+            "max_dd": 19500.80093211832,
+            "total": 43908.35739920432
+          }
+        },
+        "raw_dollars": {
+          "days": 3004,
+          "traded_days": 3003,
+          "net_per_day": 9.564380825565907,
+          "sharpe": 0.48318419160871884,
+          "max_dd": 12529.000000000211,
+          "total": 28731.399999999987
+        },
+        "money_block": {
+          "size": 1,
+          "policy": "cap",
+          "p_pass": 0.3338,
+          "ev_per_eval": 193.22250000000003,
+          "ev_per_eval_discounted": 269.8225,
+          "payout_to_trader_if_funded": 1154.0518274415817,
+          "days_per_attempt": 32.9143
+        },
+        "money_iid": {
+          "size": 1,
+          "policy": "cap",
+          "p_pass": 0.31,
+          "ev_per_eval": 141.45,
+          "ev_per_eval_discounted": 218.04999999999998,
+          "payout_to_trader_if_funded": 1075.6451612903227,
+          "days_per_attempt": 27.8713
+        },
+        "money_block_halves": {
+          "2014-2019": {
+            "size": 1,
+            "policy": "cap",
+            "p_pass": 0.31985,
+            "ev_per_eval": 132.58499999999998,
+            "ev_per_eval_discounted": 209.18499999999997,
+            "payout_to_trader_if_funded": 1014.8038142879475,
+            "days_per_attempt": 39.377
+          },
+          "2020-2025": {
+            "size": 1,
+            "policy": "cap",
+            "p_pass": 0.3521,
+            "ev_per_eval": 246.6375,
+            "ev_per_eval_discounted": 323.23749999999995,
+            "payout_to_trader_if_funded": 1245.775347912525,
+            "days_per_attempt": 27.344
+          }
+        },
+        "money_block_2022": {
+          "size": 2,
+          "policy": "asap",
+          "p_pass": 0.2018,
+          "ev_per_eval": -169.06064304726243,
+          "ev_per_eval_discounted": -92.46064304726244,
+          "payout_to_trader_if_funded": 113.67372127223771,
+          "days_per_attempt": 5.37335
+        }
+      },
+      "R1": {
+        "skipped": 659,
+        "full": {
+          "days": 3004,
+          "traded_days": 2344,
+          "net_per_day": 19.300101569223017,
+          "sharpe": 0.70809877188842,
+          "max_dd": 20937.513523730267,
+          "total": 57977.50511394595
+        },
+        "halves": {
+          "2014-2019": {
+            "days": 1541,
+            "traded_days": 1204,
+            "net_per_day": 23.641598242401137,
+            "sharpe": 1.118748174817768,
+            "max_dd": 4566.99493826156,
+            "total": 36431.70289154015
+          },
+          "2020-2025": {
+            "days": 1463,
+            "traded_days": 1140,
+            "net_per_day": 14.727137540947236,
+            "sharpe": 0.45332715798115436,
+            "max_dd": 20937.51352373025,
+            "total": 21545.802222405808
+          }
+        },
+        "raw_dollars": {
+          "days": 3004,
+          "traded_days": 2344,
+          "net_per_day": 6.201298268974695,
+          "sharpe": 0.4289621403566555,
+          "max_dd": 12810.250000000087,
+          "total": 18628.699999999986
+        },
+        "money_block": {
+          "size": 1,
+          "policy": "cap",
+          "p_pass": 0.3613,
+          "ev_per_eval": 333.2175,
+          "ev_per_eval_discounted": 409.8175,
+          "payout_to_trader_if_funded": 1453.6880708552449,
+          "days_per_attempt": 52.80615
+        },
+        "money_iid": {
+          "size": 1,
+          "policy": "cap",
+          "p_pass": 0.3537,
+          "ev_per_eval": 295.6875,
+          "ev_per_eval_discounted": 372.2875,
+          "payout_to_trader_if_funded": 1378.8167938931297,
+          "days_per_attempt": 48.5216
+        },
+        "money_block_halves": {
+          "2014-2019": {
+            "size": 1,
+            "policy": "cap",
+            "p_pass": 0.4203,
+            "ev_per_eval": 664.305,
+            "ev_per_eval_discounted": 740.905,
+            "payout_to_trader_if_funded": 2037.3661670235547,
+            "days_per_attempt": 81.94035
+          },
+          "2020-2025": {
+            "size": 1,
+            "policy": "cap",
+            "p_pass": 0.32685,
+            "ev_per_eval": 174.16500000000002,
+            "ev_per_eval_discounted": 250.76500000000001,
+            "payout_to_trader_if_funded": 1120.2845341899954,
+            "days_per_attempt": 36.3897
+          }
+        },
+        "money_block_2022": {
+          "size": 2,
+          "policy": "asap",
+          "p_pass": 0.2015,
+          "ev_per_eval": -180.78550775840105,
+          "ev_per_eval_discounted": -104.18550775840104,
+          "payout_to_trader_if_funded": 55.65504834540425,
+          "days_per_attempt": 10.0545
+        },
+        "removed_by_year": {
+          "2014": 66,
+          "2015": 67,
+          "2016": 39,
+          "2017": 29,
+          "2018": 125,
+          "2019": 10,
+          "2020": 81,
+          "2021": 20,
+          "2022": 102,
+          "2023": 3,
+          "2024": 62,
+          "2025": 55
+        },
+        "removed_days": {
+          "mean": 30.72848802855509,
+          "sd": 963.021248062004,
+          "worst": -4938.3759094886855,
+          "share_of_100_worst_days": 0.57
+        },
+        "kept_days": {
+          "mean": 24.723882777802114,
+          "sd": 489.60223709650234
+        },
+        "overlap_with_below_ma200": 0.41274658573596357
+      },
+      "R2": {
+        "skipped": 656,
+        "full": {
+          "days": 3004,
+          "traded_days": 2347,
+          "net_per_day": 18.727480952687753,
+          "sharpe": 0.6845747735613933,
+          "max_dd": 18816.48865884042,
+          "total": 56257.352781874004
+        },
+        "halves": {
+          "2014-2019": {
+            "days": 1541,
+            "traded_days": 1214,
+            "net_per_day": 22.04557690790163,
+            "sharpe": 1.0359757174854174,
+            "max_dd": 4935.906448442205,
+            "total": 33972.234015076414
+          },
+          "2020-2025": {
+            "days": 1463,
+            "traded_days": 1133,
+            "net_per_day": 15.23248036008038,
+            "sharpe": 0.4678426174190689,
+            "max_dd": 18816.488658840397,
+            "total": 22285.118766797597
+          }
+        },
+        "raw_dollars": {
+          "days": 3004,
+          "traded_days": 2347,
+          "net_per_day": 6.001448069241007,
+          "sharpe": 0.41431441551755244,
+          "max_dd": 11556.100000000079,
+          "total": 18028.349999999984
+        },
+        "money_block": {
+          "size": 1,
+          "policy": "cap",
+          "p_pass": 0.36525,
+          "ev_per_eval": 331.53,
+          "ev_per_eval_discounted": 408.13,
+          "payout_to_trader_if_funded": 1433.347022587269,
+          "days_per_attempt": 54.14905
+        },
+        "money_iid": {
+          "size": 1,
+          "policy": "cap",
+          "p_pass": 0.35255,
+          "ev_per_eval": 302.1,
+          "ev_per_eval_discounted": 378.70000000000005,
+          "payout_to_trader_if_funded": 1401.503332860587,
+          "days_per_attempt": 48.57695
+        },
+        "money_block_halves": {
+          "2014-2019": {
+            "size": 1,
+            "policy": "cap",
+            "p_pass": 0.42285,
+            "ev_per_eval": 674.07,
+            "ev_per_eval_discounted": 750.6700000000001,
+            "payout_to_trader_if_funded": 2048.1731110322808,
+            "days_per_attempt": 82.4474
+          },
+          "2020-2025": {
+            "size": 1,
+            "policy": "cap",
+            "p_pass": 0.3294,
+            "ev_per_eval": 176.2575,
+            "ev_per_eval_discounted": 252.8575,
+            "payout_to_trader_if_funded": 1117.964480874317,
+            "days_per_attempt": 37.25675
+          }
+        },
+        "money_block_2022": {
+          "size": 1,
+          "policy": "asap",
+          "p_pass": 0.1216,
+          "ev_per_eval": -179.32423230369346,
+          "ev_per_eval_discounted": -102.72423230369347,
+          "payout_to_trader_if_funded": 104.24151066041559,
+          "days_per_attempt": 15.62625
+        },
+        "removed_by_year": {
+          "2014": 62,
+          "2015": 65,
+          "2016": 38,
+          "2017": 27,
+          "2018": 124,
+          "2019": 10,
+          "2020": 81,
+          "2021": 23,
+          "2022": 103,
+          "2023": 6,
+          "2024": 61,
+          "2025": 56
+        },
+        "removed_days": {
+          "mean": 33.49119808367338,
+          "sd": 961.9071934739326,
+          "worst": -4938.3759094886855,
+          "share_of_100_worst_days": 0.55
+        },
+        "kept_days": {
+          "mean": 23.959690281888417,
+          "sd": 491.0966520473856
+        },
+        "overlap_with_below_ma200": 0.4192073170731707
+      }
+    },
+    "decision": {
+      "RISK_FILTER_WORKS": false,
+      "GEX_ADDS_MONEY": false
+    }
+  },
+  "G2b_decision": {
+    "GEX_UNIQUE": false
+  }
+}

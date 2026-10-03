@@ -311,3 +311,4 @@ FAMILIES["gamma_momentum"] = Family(
     lambda c, p: GM.GammaMomentum.signals(c.days, c.ext["GEX"], **p),
     {"gamma_filter": {"gamma": "any"}}, deps=(GM, RB, _common),
     nulls=("day_shuffle", "random_direction"), ext=("GEX",))
+FAMILIES["gamma_momentum"].retired = True   # evaluated 2026-09-29 on ESX/MNQX/RTYX: FAIL/INCONCLUSIVE/FAIL; keeps hash

@@ -1,0 +1,23 @@
+{
+ "candidate_id": "rule1213_mnq_2026_09",
+ "opened_utc": "2026-09-29T03:39:39+00:00",
+ "exceptional": "rule did not pass screen1500; owner asked for faster unseen-data evidence (2026-09-28)",
+ "protocol_sha256": "4586e8ee9944268da1f7152215eb282504be20a031bdb425b64bbbe0f59c4a5d",
+ "data_hash_m1": "29949194b0e702a5",
+ "data_hash_vix": "e3216769b1ccd3ef",
+ "vault_sessions": 252,
+ "rule": {
+  "trades": 3,
+  "net": 2043.8999999999999,
+  "mean": 681.3,
+  "t": 1.5369560182210842,
+  "win_rate": 0.6666666666666666
+ },
+ "baseline_always_long_overnight": {
+  "trades": 252,
+  "net": 8681.599999999999,
+  "mean": 34.45079365079364,
+  "t": 1.30083404269986
+ },
+ "verdict": "SUPPORTS"
+}

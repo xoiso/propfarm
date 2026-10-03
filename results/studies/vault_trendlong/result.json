@@ -1,0 +1,46 @@
+{
+ "candidate_id": "trendlong_ma200_mnq_2026_09",
+ "opened_utc": "2026-09-29T03:47:25+00:00",
+ "exceptional": "drift-harvest bet, not a lab PASS; one look before putting it to the owner",
+ "protocol_sha256": "8bc4116c57f3ea6b072946179b6b29d729ad05fb85a4ff8cfae1bed1368bb042",
+ "data_hash_m1": "29949194b0e702a5",
+ "rules": {
+  "ma200": {
+   "days": 259,
+   "trades": 239,
+   "net": 6899.949999999999,
+   "mean": 26.640733590733586,
+   "t": 0.6735454092059308,
+   "max_dd": 8004.70000000001,
+   "money": {
+    "size": 3,
+    "policy": "cap",
+    "p_pass": 0.3161,
+    "ev_per_eval_discounted": 241.09,
+    "ev_per_eval": 164.49,
+    "payout_to_trader_if_funded": 1127.7760202467573,
+    "p_any_payout_if_funded": 0.17573552673204682,
+    "days_per_attempt": 18.91775
+   },
+   "read": "WEAK"
+  },
+  "long": {
+   "days": 259,
+   "trades": 259,
+   "net": 10358.449999999999,
+   "mean": 39.99401544401544,
+   "t": 0.9654488794845326,
+   "max_dd": 8004.700000000028,
+   "money": {
+    "size": 3,
+    "policy": "cap",
+    "p_pass": 0.3225,
+    "ev_per_eval_discounted": 287.89,
+    "ev_per_eval": 211.29000000000002,
+    "payout_to_trader_if_funded": 1250.5116279069769,
+    "p_any_payout_if_funded": 0.17534883720930233,
+    "days_per_attempt": 17.4032
+   }
+  }
+ }
+}

@@ -1,0 +1,126 @@
+{
+  "family": "gamma_momentum@v1",
+  "spec_hash": "f5eac0b0f284dfa0",
+  "hypothesis": "Negative-gamma intraday momentum (Baltussen, Da, Lammers & Martens 2021). Hypothesis: on sessions that follow a day when S&P option dealers were short gamma, the move from the previous 16:00 cash close to `entry` continues into the 16:00 close, because dealers' hedging trades in the same direction. Rules (NYSE sessions only): gamma = neg -> the latest published GEX (dated before the session) is below 0 | low20 -> it is in the lowest 20% of its previous year (no trade if the latest GEX is > 7 days old). r = last price before `entry` / previous NYSE session's cash close (16:00, or its last bar on an early-close day) - 1; |r| >= thr x sigma (thr 0 = any move). Trade sign(r) with a market order at `entry` (15:30 = the paper's last half hour | 15:45), exit at 16:00. No stop (the Lucid daily loss limit applies in every simulated eval). Skipped: early-close days (no bar at `entry`). Ablation: gamma = any -> the same rule on every session with GEX available (the unconditional momentum that failed before; the filter must beat it).",
+  "grid": {
+    "gamma": [
+      "neg",
+      "low20"
+    ],
+    "thr": [
+      0.0,
+      0.25
+    ],
+    "entry": [
+      "15:30",
+      "15:45"
+    ]
+  },
+  "ablations": {
+    "gamma_filter": {
+      "gamma": "any"
+    }
+  },
+  "kill_criteria": {
+    "version": 5,
+    "lucid": {
+      "profiles": [
+        "lucid_pro_50k",
+        "lucid_pro_50k_owner"
+      ],
+      "flat_by_et": "16:44",
+      "base_contracts_micros": 1,
+      "eval_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "horizon_days": 60,
+        "start_every_days": 5,
+        "pass_rate_ge": 0.4,
+        "pass_ge_fail": true
+      },
+      "money_gate": {
+        "sizes_micros": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25,
+          30,
+          40
+        ],
+        "funded_rules": "lucid_pro_50k_funded",
+        "fee": "list",
+        "ev_per_eval_ge": 150,
+        "sims": 10000,
+        "seed": 7
+      }
+    },
+    "evidence_floor": {
+      "min_oos_trades": 100,
+      "min_folds": 3
+    },
+    "fail_if_any": {
+      "oos_expectancy_net_le": 0.0,
+      "oos_t_stat_lt": 1.0,
+      "cost_stress_expectancy_le": 0.0,
+      "null_pctile_lt": 0.9,
+      "robustness_frac_lt": 0.5,
+      "folds_positive_frac_lt": 0.5,
+      "catastrophic_regime": {
+        "min_trades": 30,
+        "t_stat_le": -2.0
+      }
+    },
+    "pass_requires_all": {
+      "oos_t_stat_ge": 2.0,
+      "oos_profit_factor_ge": 1.2,
+      "dsr_ge": 0.95,
+      "null_pctile_ge": 0.95,
+      "robustness_frac_ge": 0.7,
+      "folds_positive_frac_ge": 0.6,
+      "cost_stress_expectancy_gt": 0.0
+    }
+  },
+  "kill_criteria_hash": "06d2f2f6cf6dd0da",
+  "research_config": {
+    "walk_forward": {
+      "train_days": 504,
+      "val_days": 126,
+      "test_days": 126,
+      "final_test_min_days": 60
+    },
+    "selection": {
+      "score": "t_stat",
+      "min_train_trades": 40,
+      "min_val_trades": 10,
+      "val_rule": "expectancy_gt_0"
+    },
+    "nulls": {
+      "reps": 200,
+      "seed": 12345
+    }
+  },
+  "research_config_hash": "0a8ed5401cc59e9b",
+  "registered_utc": "2026-09-29T03:48:24+00:00"
+}

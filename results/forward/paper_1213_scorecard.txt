@@ -1,4 +1,4 @@
-Rule 1213 forward paper test - 2026-09-29 09:39 UTC
-sessions decided: 0; signals: 0; late decisions: 0
+Rule 1213 forward paper test - 2026-10-02 21:40 UTC
+sessions decided: 4; signals: 0; late decisions: 0
 paper trades filled: 0 / 60 needed (0 nights); no_data: 0; net $0.00; $0.00/trade; night t nan
 verdict: RUNNING

@@ -44,3 +44,5 @@
 {"ts": "2026-09-29T06:09:10+00:00", "family": "rotation@v1", "stage": "exploration", "protocol_sha256": "de065a67030ce667305d80244d1c8f5a587d4f719ef5552d5261d4a48fdbd542", "verdict": "NO EDGE"}
 {"ts": "2026-09-29T09:23:24+00:00", "family": "claude_blind@v1", "stage": "exploration", "protocol_sha256": "3785aefafc1754ebb37af75201cb4d70d9e4a2f5d2d2fd82412e079c5984191a", "verdict": "NO EVIDENCE of discretionary skill"}
 {"ts": "2026-09-29T09:42:18+00:00", "family": "basis@v1", "stage": "exploration", "protocol_sha256": "b64f937a4433754de0c19f0cbed782001febec65002c932a82ee1b4c4af0f325", "verdict": "REJECTED"}
+{"ts": "2026-10-03T04:30:21+00:00", "family": "lucid_play@v1", "stage": "exploration", "protocol_sha256": "c6814714437ed67f159b7c12c6e6a52511513b032baca0978141f2e44f254796", "verdict": {"zero_edge": "NO STRUCTURAL EDGE (Lucid ~fair to a no-edge trader; winners are variance)", "drift": "BETTER PLAY"}}
+{"ts": "2026-10-03T04:36:05+00:00", "family": "liquidity@v1", "stage": "exploration", "protocol_sha256": "a0220daf11a5bb4513976d431dfd840e2d9a882f68c67bf0ceedaa13599d7aa0", "verdict": "NOTHING CONFIRMED", "discovery_passes": []}

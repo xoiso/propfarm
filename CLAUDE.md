@@ -367,3 +367,19 @@ then parquet is used anywhere.
   confidence is anti-correlated with the next session (conf 3 -14 bp, conf 1 +14 bp, t -1.6) - calm uptrends feel
   safe but fear pays (same as gamma_risk G3). Flaw found by an agent: nearby same-market episodes in one batch can
   expose an outcome (60 exposed; excluding them t +0.08) - future batches keep them >= 90 days apart.
+- 2026-10-03 LUCID PLAY (lucid_play@v1; protocol written 09-29, logged 10-03 before code; scripts/study_lucid_play.py,
+  results/studies/lucid_play/): real 1m NQ paths 2011-25 at NQ 30,590, eval/funded policies (1-micro hold vs bracket
+  sized from account state), select 2011-18, validate 2019-25. ZERO-EDGE: NO STRUCTURAL EDGE (best +$60/eval list,
+  +$137 discounted; naive -$27). DRIFT: BETTER PLAY - eval bracket (TP = rest of target, SL $600, 10 micros, pass 43%
+  in ~4 days) + funded 1-micro long, payouts at cap: +$291/eval list vs +$181 naive (+$367 discounted). Caveat: Lucid
+  may treat all-or-nothing eval brackets as gambling - verify before use.
+- 2026-10-03 LIQUIDITY (liquidity@v1, frozen, scripts/study_liquidity.py, results/studies/liquidity/): ICT/TJR sweeps of
+  PDH/L, overnight, Asia (20-24 ET), London (02-05 ET) levels 09:30-12:00, reclaim vs acceptance, 2R bracket: gross ~0R
+  in all 8 cells on NQ and ES (hit 25-33%), net -0.1..-0.8R (tight stops vs costs); SMT/equal/early/trend subsets
+  nothing. "Reversal times": extremes cluster at 09:30/10:00 but fading into them loses gross. NOTHING CONFIRMED.
+- 2026-10-03 VRP check (descriptive): VIX > next-21-day realized ES vol on 84% of days 2010-25 (+3.7 pts) -> option
+  buyers pay a premium on average; matters only for Track B (Lucid has no options).
+- 2026-10-03 Handoff ZIP for ChatGPT (scripts/make_handoff.py, research period only, vault withheld): first build
+  256 MB; a rebuild was BLOCKED by the safety classifier as possible data exfiltration - waits for Iso's explicit OK.
+  Claude-calls scheduled task was auto-suspended (PC offline 09-30); re-enabled trig_01S16gvNxEyrQnom1Uyytzjs; the old
+  trigger trig_01HVLxwGawQpjyks4JzJCJFu (no folder access) is disabled - Iso can delete it.
