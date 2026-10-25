@@ -28,6 +28,7 @@ from ..strategies import daily as DY
 from ..strategies import rebalance as RB
 from ..strategies import macro as MC
 from ..strategies import gamma as GM
+from ..strategies import confluence as CF
 from ..strategies import common as _common
 from ..strategies.common import Days
 
@@ -312,3 +313,12 @@ FAMILIES["gamma_momentum"] = Family(
     {"gamma_filter": {"gamma": "any"}}, deps=(GM, RB, _common),
     nulls=("day_shuffle", "random_direction"), ext=("GEX",))
 FAMILIES["gamma_momentum"].retired = True   # evaluated 2026-09-29 on ESX/MNQX/RTYX: FAIL/INCONCLUSIVE/FAIL; keeps hash
+
+# Batch 11 (2026-10-25): SIGMA CONFLUENCE - owner's point that real traders combine stdev bands with key levels, which the
+# lab had only tested separately (iv_walls = band alone; iso_levels / sweep_reclaim / liquidity = levels alone). Frozen
+# before any run. Ablations need=level / need=band show whether the confluence adds anything over either piece.
+# Evaluate on MNQX first, then ESX / RTYX (candidate rule as batches 7-10: PASS v5 on one AND positive stitched-test net
+# on the other two). Never open the vault for it before a walk-forward PASS.
+FAMILIES["sigma_confluence"] = Family(
+    "sigma_confluence", 1, _doc(CF), CF.GRID, lambda c, p: CF.signals(c.days, **p),
+    {"level_only": {"need": "level"}, "band_only": {"need": "band"}}, deps=(CF, _common))
